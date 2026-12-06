@@ -1,0 +1,25 @@
+@page "/ef_departments"
+@using BlazorApp00.Components.EFComponents
+@using Entities
+@using EFClasses
+
+<PageTitle>EF - Bölümler</PageTitle>
+<EFTable TItem="Department" Title="EF - Bölümler" Columns="columns">
+    <EditFields Context="entity">
+        <label>
+            Bölüm adı
+            <InputText class="form-control" @bind-Value="entity.Name" />
+        </label>
+    </EditFields>
+</EFTable>
+
+@code
+{
+    private readonly EFColumn<Department>[] columns =
+    [
+        new(nameof(Department.Id), "Id"),
+        new(nameof(Department.Name), "Bölüm adı", Editable: true),
+        new(nameof(Department.CreatedBy), "Oluşturan"),
+        new(nameof(Department.CreatedDateTime), "Oluşturulma zamanı", Filterable: false)
+    ];
+}

@@ -1,0 +1,134 @@
+@page "/students"
+
+@* Sayfa başlığı *@
+<XPageTitle Title="Öğrenciler"
+            Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />
+
+@* Listeleme: filtreleme, sıralama ve sayfalama *@
+<XFilter TItem="Entity"
+         Model="dbModel"
+         Fields="fields"
+         OnChanged="LoadAsync" />
+
+<XSort TItem="Entity"
+       Model="dbModel"
+       Fields="fields"
+       OnChanged="LoadAsync" />
+
+<XPager TItem="Entity"
+        Model="dbModel"
+        OnChanged="LoadAsync" />
+
+@* Kayıt formu *@
+@if (form.Row is { } formRow && formRow.Operation is { } operation)
+{
+    <XForm @key="formRow"
+           TItem="Entity"
+           Item="formRow.Item"
+           Fields="fields"
+           Operation="operation"
+           IsBusy="dbModel.IsBusy"
+           OnSave="form.Save"
+           OnClose="form.Close" />
+}
+
+@* Kayıt listesi ve tablo işlemleri *@
+<XTable TItem="Entity"
+        Model="dbModel"
+        Fields="fields"
+        ShowSelection="true"
+        ShowFormActions="true"
+        ShowInlineActions="true"
+        OnNew="() => form.Open(Operation.Insert)"
+        OnUpdate="item => form.Open(Operation.Update, item)"
+        OnDelete="item => form.Open(Operation.Delete, item)"
+        OnSave="() => dbProvider.SetItemsAsync(dbModel)" />
+
+@using System.Diagnostics
+@using BlazorApp00.Components.XComponents
+@using DbModels
+@using DbProviders
+@using Helpers
+@using Entities
+@using Entity=Entities.Student
+@using Enums
+@using Extensions
+@using FieldDefinitions
+
+@inject IDbModel<Entity> dbModel
+@inject IDbProvider<Entity> dbProvider
+@inject IDbModel<Department> departmentModel
+@inject IDbProvider<Department> departmentProvider
+
+@code
+{
+    #region Alan tanımları
+
+    private readonly FieldDefinition[] fields =
+    [
+        new(nameof(Entity.Id), "Id", "2-7,12,18-24,36"),
+        new(nameof(Entity.FirstName), "Ad", "ad1,ad2"),
+        new(nameof(Entity.LastName), "Soyad", "soyad1,soyad2"),
+        new(
+            nameof(Entity.Gender),
+            "Cinsiyet",
+            Options: Enum.GetValues<Gender>()
+                .Select(gender => new FieldOption(
+                    gender.ToInt().ToString(),
+                    gender.DisplaySymbolText()))
+                .ToArray()),
+        new(nameof(Entity.DepartmentId), "Bölüm", Options: [])
+    ];
+
+    #endregion
+
+    #region Veri yükleme
+
+    private double? lastLoadMilliseconds;
+
+    protected override async Task OnInitializedAsync()
+    {
+        form = new XFormHelper<Entity>(dbModel);
+        dbModel.GetProcedure = "School.Sp_Get_Students";
+        dbModel.SetProcedure = "School.Sp_Set_Students";
+        await LoadAsync();
+        await LoadDepartmentsAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        form.Close();
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await dbProvider.GetItemsAsync(dbModel);
+        }
+        finally
+        {
+            stopwatch.Stop();
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    private async Task LoadDepartmentsAsync()
+    {
+        departmentModel.GetProcedure = "School.Sp_Get_Departments";
+        departmentModel.Pagination.PageSize = 1000;
+        await departmentProvider.GetItemsAsync(departmentModel);
+        fields[4] = fields[4] with
+        {
+            Options = departmentModel.Items
+                .Select(item => new FieldOption(item.Item.Id.ToString(), item.Item.ToString()))
+                .ToArray()
+        };
+    }
+
+    #endregion
+
+    #region XForm işlemleri
+
+    private XFormHelper<Entity> form = default!;
+
+    #endregion
+
+}

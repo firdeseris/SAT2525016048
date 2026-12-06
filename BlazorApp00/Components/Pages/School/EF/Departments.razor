@@ -1,0 +1,104 @@
+@page "/departments"
+
+@* Sayfa başlığı *@
+<XPageTitle Title="Bölümler"
+            Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />
+
+@* Listeleme: filtreleme, sıralama ve sayfalama *@
+<XFilter TItem="Entity"
+         Model="dbModel"
+         Fields="fields"
+         OnChanged="LoadAsync" />
+
+<XSort TItem="Entity"
+       Model="dbModel"
+       Fields="fields"
+       OnChanged="LoadAsync" />
+
+<XPager TItem="Entity"
+        Model="dbModel"
+        OnChanged="LoadAsync" />
+
+@* Kayıt formu *@
+@if (form.Row is { } formRow && formRow.Operation is { } operation)
+{
+    <XForm @key="formRow"
+           TItem="Entity"
+           Item="formRow.Item"
+           Fields="fields"
+           Operation="operation"
+           IsBusy="dbModel.IsBusy"
+           OnSave="form.Save"
+           OnClose="form.Close" />
+}
+
+@* Kayıt listesi ve tablo işlemleri *@
+<XTable TItem="Entity"
+        Model="dbModel"
+        Fields="fields"
+        OnNew="() => form.Open(Operation.Insert)"
+        OnUpdate="item => form.Open(Operation.Update, item)"
+        OnDelete="item => form.Open(Operation.Delete, item)"
+        OnSave="() => dbProvider.SetItemsAsync(dbModel)" />
+
+@using System.Diagnostics
+@using BlazorApp00.Components.XComponents
+@using FieldDefinitions
+@using DbModels
+@using DbProviders
+@using Helpers
+@using Entity=Entities.Department
+@using Enums
+
+@inject IDbModel<Entity> dbModel
+@inject IDbProvider<Entity> dbProvider
+
+@code
+{
+    #region Alan tanımları
+
+    // Alan tanımları sonradan değiştirilmediği için static ile tüm bileşen örneklerinde aynı dizi paylaşılır.
+    private static readonly FieldDefinition[] fields =
+    [
+        new(nameof(Entity.Id), "Id", "2-7,12,18-24,36"),
+        new(nameof(Entity.Name), "Bölüm Adı", "ad1,ad2")
+    ];
+
+    #endregion
+
+    #region Veri yükleme
+
+    private double? lastLoadMilliseconds;
+
+    protected override Task OnInitializedAsync()
+    {
+        form = new XFormHelper<Entity>(dbModel);
+        dbModel.GetProcedure = "School.Sp_Get_Departments";
+        dbModel.SetProcedure = "School.Sp_Set_Departments";
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        form.Close();
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await dbProvider.GetItemsAsync(dbModel);
+        }
+        finally
+        {
+            stopwatch.Stop();
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    #endregion
+
+    #region XForm işlemleri
+
+    private XFormHelper<Entity> form = default!;
+
+    #endregion
+
+}

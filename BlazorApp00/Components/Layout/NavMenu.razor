@@ -1,0 +1,163 @@
+﻿@implements IDisposable
+ 
+@inject NavigationManager NavigationManager
+ 
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">BlazorApp00</a>
+    </div>
+</div>
+ 
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+ 
+<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+    <nav class="flex-column">
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                <span>Home</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_departments">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>EF Bölümler</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_students">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>EF Öğrenciler</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="departments">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Bölümler</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Öğrenciler</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-modals">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Öğrenciler - Modal</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_file">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Dosya Logları</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_db">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Veritabanı Logları</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_trigger">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Tetikleyici Logları</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-logs">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Öğrenciler - Loglama</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
+                <span>Counter</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Weather</span>
+            </NavLink>
+        </div>
+ 
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="auth">
+                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span>
+                <span>Auth Required</span>
+            </NavLink>
+        </div>
+ 
+        <AuthorizeView>
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Manage">
+                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span>
+                        <span>@context.User.Identity?.Name</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <form action="Account/Logout" method="post">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                        <button type="submit" class="nav-link d-flex align-items-center gap-2 text-nowrap">
+                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span>
+                            <span>Logout</span>
+                        </button>
+                    </form>
+                </div>
+            </Authorized>
+            <NotAuthorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Register">
+                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span>
+                        <span>Register</span>
+                    </NavLink>
+                </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Login">
+                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span>
+                        <span>Login</span>
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</div>
+ 
+@code {
+    private string? currentUrl;
+ 
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+ 
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+ 
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}
+ 

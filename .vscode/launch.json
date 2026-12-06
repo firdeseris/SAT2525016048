@@ -17,6 +17,23 @@
                 "action": "openExternally",
                 "pattern": "\\bNow listening on:\\s+(https://\\S+)"
             }
+        },
+        {
+            "name": "BlazorApp00",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "BlazorApp00: Derle",
+            "program": "${workspaceFolder}/BlazorApp00/bin/Debug/net8.0/BlazorApp00.dll",
+            "cwd": "${workspaceFolder}/BlazorApp00",
+            "args": [],
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "launchSettingsProfile": "https",
+            "launchSettingsFilePath": "${workspaceFolder}/BlazorApp00/Properties/launchSettings.json",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+(https://\\S+)"
+            }
         }
     ]
 }

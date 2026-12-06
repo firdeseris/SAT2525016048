@@ -1,0 +1,64 @@
+@page "/ef_students"
+@using BlazorApp00.Components.EFComponents
+@using DbContexts
+@using Entities
+@using EFClasses
+@using Enums
+@using Extensions
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<XDbContext> Factory
+
+<PageTitle>EF - Öğrenciler</PageTitle>
+<EFTable TItem="Student"
+         Title="EF - Öğrenciler"
+         Columns="columns"
+         Include="IncludeDepartment"
+         BeforeEdit="LoadDepartments">
+    <EditFields Context="entity">
+        <label>Ad<InputText class="form-control" @bind-Value="entity.FirstName" /></label>
+        <label>Soyad<InputText class="form-control" @bind-Value="entity.LastName" /></label>
+        <label>
+            Cinsiyet
+            <InputSelect class="form-select" @bind-Value="entity.Gender">
+                @foreach (var gender in Enum.GetValues<Gender>())
+                {
+                    <option value="@gender.ToInt()">@gender.DisplaySymbolText()</option>
+                }
+            </InputSelect>
+        </label>
+        <label>
+            Bölüm
+            <InputSelect class="form-select" @bind-Value="entity.DepartmentId">
+                <option value="">Bölüm seçin</option>
+                @foreach (var department in departments)
+                {
+                    <option value="@department.Id">@department.Name</option>
+                }
+            </InputSelect>
+        </label>
+    </EditFields>
+</EFTable>
+
+@code
+{
+    private readonly EFColumn<Student>[] columns =
+    [
+        new(nameof(Student.Id), "Id"),
+        new(nameof(Student.FirstName), "Ad", Editable: true),
+        new(nameof(Student.LastName), "Soyad", Editable: true),
+        new(nameof(Student.Gender), "Cinsiyet", Editable: true, Filterable: false,
+            Display: student => student.Gender.ToEnum<Gender>().DisplaySymbolText()),
+        new(nameof(Student.DepartmentId), "Bölüm Id", Editable: true),
+        new("Department.Name", "Bölüm"),
+        new(nameof(Student.CreatedBy), "Oluşturan"),
+        new(nameof(Student.CreatedDateTime), "Oluşturulma zamanı", Filterable: false)
+    ];
+    private Department[] departments = [];
+    private static IQueryable<Student> IncludeDepartment(IQueryable<Student> query) => query.Include(student => student.Department);
+
+    private async Task LoadDepartments()
+    {
+        await using var db = await Factory.CreateDbContextAsync();
+        departments = await db.Departments.AsNoTracking().OrderBy(department => department.Name).ThenBy(department => department.Id).ToArrayAsync();
+    }
+}

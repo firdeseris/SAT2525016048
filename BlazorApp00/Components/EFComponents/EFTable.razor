@@ -1,0 +1,216 @@
+@typeparam TItem where TItem : class, IBaseEntity, new()
+@using DbContexts
+@using Entities
+@using EFClasses
+@using Enums
+@using Extensions
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<XDbContext> Factory
+
+<h1>@Title</h1>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <label>
+        Filtre alanı
+        <select class="form-select" @bind="filterProperty" disabled="@busy">
+            @foreach (var column in Columns.Where(column => column.Filterable))
+            {
+                <option value="@column.Property">@column.Title</option>
+            }
+        </select>
+    </label>
+    <label>
+        Değer
+        <input class="form-control" @bind="filterValue" disabled="@busy" />
+    </label>
+    <button class="btn btn-secondary align-self-end" @onclick="ResetPage" disabled="@busy">Filtrele</button>
+    <label>
+        Sıralama
+        <select class="form-select" @bind="sortProperty" @bind:after="ResetPage" disabled="@busy">
+            @foreach (var column in Columns)
+            {
+                <option value="@column.Property">@column.Title</option>
+            }
+        </select>
+    </label>
+    <label>
+        Yön
+        <select class="form-select" @bind="descending" @bind:after="ResetPage" disabled="@busy">
+            <option value="false">Artan</option>
+            <option value="true">Azalan</option>
+        </select>
+    </label>
+    <label>
+        Sayfa boyutu
+        <select class="form-select" @bind="pageSize" @bind:after="ResetPage" disabled="@busy">
+            @foreach (var size in new[] { 5, 10, 20, 50, 100 })
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+</div>
+
+<div class="d-flex align-items-center gap-2 mb-3">
+    <button class="btn btn-outline-secondary" @onclick="Previous" disabled="@(busy || pageNumber <= 1)">Önceki</button>
+    <span>Sayfa @pageNumber / @totalPages · @totalCount kayıt</span>
+    <button class="btn btn-outline-secondary" @onclick="Next" disabled="@(busy || pageNumber >= totalPages)">Sonraki</button>
+    <button class="btn btn-@Operation.Insert.Color() ms-auto" @onclick="() => Open(Operation.Insert)" disabled="@busy">Yeni</button>
+</div>
+
+@if (message is not null)
+{
+    <p role="status">@message</p>
+}
+
+@if (operation.HasValue)
+{
+    <EditForm Model="current" OnSubmit="Save" class="border rounded p-3 mb-3">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <p>Id: @current.Id</p>
+        <fieldset class="d-flex flex-wrap gap-2" disabled="@(busy || operation == Operation.Delete)">
+            @EditFields(current)
+        </fieldset>
+        <div class="d-flex gap-2 mt-2">
+            <button class="btn btn-@(operation.Value.Color())" type="submit" disabled="@busy">@(operation == Operation.Delete ? "Sil" : "Kaydet")</button>
+            <button class="btn btn-secondary" type="button" @onclick="Cancel" disabled="@busy">Vazgeç</button>
+        </div>
+    </EditForm>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            @foreach (var column in Columns)
+            {
+                <th>@column.Title</th>
+            }
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in items)
+        {
+            <tr @key="item.Id">
+                @foreach (var column in Columns)
+                {
+                    <td>@column.Text(item)</td>
+                }
+                <td>
+                    <button class="btn btn-sm btn-outline-@Operation.Update.Color()" @onclick="() => Open(Operation.Update, item.Id)" disabled="@busy">Güncelle</button>
+                    <button class="btn btn-sm btn-outline-@Operation.Delete.Color()" @onclick="() => Open(Operation.Delete, item.Id)" disabled="@busy">Sil</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code
+{
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<EFColumn<TItem>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public RenderFragment<TItem> EditFields { get; set; } = default!;
+    [Parameter] public Func<IQueryable<TItem>, IQueryable<TItem>>? Include { get; set; }
+    [Parameter] public EventCallback BeforeEdit { get; set; }
+
+    private TItem[] items = [];
+    private TItem current = new();
+    private Operation? operation;
+    private string filterProperty = "";
+    private string filterValue = "";
+    private string sortProperty = nameof(IBaseEntity.Id);
+    private bool descending;
+    private int pageNumber = 1;
+    private int pageSize = 5;
+    private int totalCount;
+    private int totalPages = 1;
+    private bool busy;
+    private string? message;
+
+    protected override void OnInitialized() => filterProperty = Columns.First(column => column.Filterable).Property;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Initialize() : Task.CompletedTask;
+
+    private async Task Initialize()
+    {
+        await Load();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private Task ResetPage() { pageNumber = 1; return Load(); }
+    private Task Previous() { pageNumber = Math.Max(1, pageNumber - 1); return Load(); }
+    private Task Next() { pageNumber = Math.Min(totalPages, pageNumber + 1); return Load(); }
+    private void Cancel() { operation = null; current = new(); }
+
+    private async Task Load()
+    {
+        if (busy) return;
+        busy = true;
+        message = null;
+        Cancel();
+        try { await Read(); }
+        catch (Exception) { message = "Kayıtlar okunamadı. Filtreyi ve bağlantıyı kontrol edin."; }
+        finally { busy = false; }
+    }
+
+    private async Task Read()
+    {
+        await using var db = await Factory.CreateDbContextAsync();
+        IQueryable<TItem> query = db.Set<TItem>().AsNoTracking();
+        if (Include is not null) query = Include(query);
+        query = EFQuery.Filter(query, Columns.Single(column => column.Property == filterProperty), filterValue);
+        totalCount = await query.CountAsync();
+        totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+        pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+        items = await EFQuery.Sort(query, Columns.Single(column => column.Property == sortProperty), descending)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToArrayAsync();
+    }
+
+    private async Task Open(Operation action, int id = 0)
+    {
+        if (busy) return;
+        busy = true;
+        message = null;
+        try
+        {
+            await BeforeEdit.InvokeAsync();
+            await using var db = await Factory.CreateDbContextAsync();
+            current = action == Operation.Insert ? new() : await db.Set<TItem>().AsNoTracking().SingleAsync(item => item.Id == id);
+            operation = action;
+        }
+        catch (Exception) { message = "Kayıt açılamadı. Listeyi yenileyin."; }
+        finally { busy = false; }
+    }
+
+    private async Task Save(EditContext context)
+    {
+        if (busy || !operation.HasValue || operation != Operation.Delete && !context.Validate()) return;
+        busy = true;
+        message = null;
+        var saved = false;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            var entity = operation == Operation.Insert ? new TItem() : await db.Set<TItem>().SingleAsync(item => item.Id == current.Id);
+            if (operation == Operation.Delete)
+                db.Remove(entity);
+            else
+            {
+                EFQuery.CopyEditableValues(entity, current, Columns);
+                if (operation == Operation.Insert) db.Add(entity);
+            }
+            await db.SaveChangesAsync();
+            saved = true;
+            Cancel();
+            await Read();
+            message = "Kayıt işlemi tamamlandı.";
+        }
+        catch (Exception)
+        {
+            message = saved ? "Kayıt tamamlandı; liste yenilenemedi." : "Kayıt yapılamadı. Alanları ve bağlantıyı kontrol edin.";
+        }
+        finally { busy = false; }
+    }
+}

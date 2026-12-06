@@ -1,0 +1,283 @@
+@page "/students-logs"
+ 
+@* Sayfa başlığı *@
+<XPageTitle Title="Öğrenciler - Loglama"
+
+            Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />
+ 
+@* Listeleme: filtreleme, sıralama ve sayfalama *@
+<XFilter TItem="Entity"
+
+         Model="dbModel"
+
+         Fields="fields"
+
+         OnChanged="LoadAsync" />
+ 
+<XSort TItem="Entity"
+
+       Model="dbModel"
+
+       Fields="fields"
+
+       OnChanged="LoadAsync" />
+ 
+<XPager TItem="Entity"
+
+        Model="dbModel"
+
+        OnChanged="LoadAsync" />
+ 
+@* Kayıt formu *@
+
+@if (form.Row is { } formRow && formRow.Operation is { } operation)
+
+{
+<XForm @key="formRow"
+
+           TItem="Entity"
+
+           Item="formRow.Item"
+
+           Fields="fields"
+
+           Operation="operation"
+
+           IsBusy="dbModel.IsBusy"
+
+           OnSave="form.Save"
+
+           OnClose="form.Close" />
+
+}
+ 
+@* Kayıt listesi ve tablo işlemleri *@
+<XTable TItem="Entity"
+
+        Model="dbModel"
+
+        Fields="fields"
+
+        ShowSelection="true"
+
+        ShowFormActions="true"
+
+        ShowInlineActions="true"
+
+        OnNew="() => form.Open(Operation.Insert)"
+
+        OnUpdate="item => form.Open(Operation.Update, item)"
+
+        OnDelete="item => form.Open(Operation.Delete, item)"
+
+        OnSave="SaveAsync" />
+ 
+@using System.Diagnostics
+
+@using BlazorApp00.Components.XComponents
+
+@using DbModels
+
+@using DbProviders
+
+@using Helpers
+
+@using Entities
+
+@using Entity=Entities.Student
+
+@using Enums
+
+@using Extensions
+
+@using FieldDefinitions
+ 
+@inject Logging.LogService logService
+
+@inject IDbProvider<Entity> dbProvider
+
+@inject IDbProvider<Department> departmentProvider
+ 
+@code
+
+{
+
+    #region Alan tanımları
+ 
+    private readonly DbModel<Entity> dbModel = new();
+ 
+    private readonly DbModel<Department> departmentModel = new();
+ 
+    private readonly FieldDefinition[] fields =
+
+    [
+
+        new(nameof(Entity.Id), "Id", "2-7,12,18-24,36"),
+
+        new(nameof(Entity.FirstName), "Ad", "ad1,ad2"),
+
+        new(nameof(Entity.LastName), "Soyad", "soyad1,soyad2"),
+
+        new(
+
+            nameof(Entity.Gender),
+
+            "Cinsiyet",
+
+            Options: Enum.GetValues<Gender>()
+
+                .Select(gender => new FieldOption(
+
+                    gender.ToInt().ToString(),
+
+                    gender.DisplaySymbolText()))
+
+                .ToArray()),
+
+        new(nameof(Entity.DepartmentId), "Bölüm", Options: [])
+
+    ];
+ 
+    #endregion
+ 
+    #region Veri yükleme
+ 
+    private double? lastLoadMilliseconds;
+ 
+    protected override async Task OnInitializedAsync()
+
+    {
+
+        form = new XFormHelper<Entity>(dbModel);
+
+        dbModel.GetProcedure = "School.Sp_Get_Students";
+
+        dbModel.SetProcedure = "School.Sp_Set_Students";
+
+        await LoadAsync();
+
+        await LoadDepartmentsAsync();
+
+    }
+ 
+    private async Task LoadAsync()
+
+    {
+
+        form.Close();
+
+        var stopwatch = Stopwatch.StartNew();
+
+        try
+
+        {
+
+            await dbProvider.GetItemsAsync(dbModel);
+
+            var message = dbModel.IsError
+
+                ? dbModel.Message ?? "Listeleme hatası."
+
+                : $"Öğrenciler listelendi. Sayfa: {dbModel.Pagination.PageNumber}, toplam: {dbModel.Pagination.TotalRecordCount}.";
+
+            await logService.WriteAsync(
+
+                "List",
+
+                message,
+
+                dbModel.IsError,
+
+                category: nameof(Students_Logs));
+
+        }
+
+        finally
+
+        {
+
+            stopwatch.Stop();
+
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+
+        }
+
+    }
+ 
+    private async Task LoadDepartmentsAsync()
+
+    {
+
+        departmentModel.GetProcedure = "School.Sp_Get_Departments";
+
+        departmentModel.Pagination.PageSize = 1000;
+
+        await departmentProvider.GetItemsAsync(departmentModel);
+
+        fields[4] = fields[4] with
+
+        {
+
+            Options = departmentModel.Items
+
+                .Select(item => new FieldOption(item.Item.Id.ToString(), item.Item.ToString()))
+
+                .ToArray()
+
+        };
+
+    }
+ 
+    #endregion
+ 
+    #region Kaydetme ve loglama
+ 
+    private async Task SaveAsync()
+
+    {
+
+        if (dbModel.IsBusy || !dbModel.HasChanges)
+
+        {
+
+            return;
+
+        }
+ 
+        var operations = string.Join(
+
+            ", ",
+
+            dbModel.Items
+
+                .Where(row => row.Operation.HasValue)
+
+                .GroupBy(row => row.Operation!.Value)
+
+                .Select(group => $"{group.Key}: {group.Count()}"));
+
+        await dbProvider.SetItemsAsync(dbModel);
+
+        await logService.WriteAsync(
+
+            "Save",
+
+            $"{operations}. {dbModel.Message}",
+
+            dbModel.IsError,
+
+            category: nameof(Students_Logs));
+
+    }
+ 
+    #endregion
+ 
+    #region XForm işlemleri
+ 
+    private XFormHelper<Entity> form = default!;
+ 
+    #endregion
+ 
+}
+
+ 
