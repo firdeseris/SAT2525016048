@@ -1,0 +1,128 @@
+YÖNERGE UYGULAMA PLANI
+
+Kapsam: Bu planı izleyerek boş bir çalışma klasöründen başlayıp yönergelerdeki örnek projeyi tamamla. Çalışma klasörü ve proje adlarında Workspace Guide 01 Structure kurallarını izle. Farklı bir konuda geliştireceğin kendi projen için de bu planı temel alarak ayrı bir iş planı dosyası oluştur. Yönergeleri kendi projen üzerinde uygularken veri modellerini, bağlantıları ve dosya yollarını seçtiğin konuya uyarla.
+
+Başlangıç notu: Bu plan sıfırdan proje oluşturmak içindir. Mevcut projen üzerinde güncelleme yapacaksan ilgili değişiklik iş planını kullan; veritabanını, kayıtlarını ve migration geçmişini koru. Eski projeni arşivleyip sıfırdan başlamayı seçtiysen önce eski veritabanını ve kalıcı dosyalarını yedekleyip _Old ekiyle arşivle. Yeni proje için proje adıyla aynı adı taşıyan temiz bir veritabanı ve yeni bir kalıcı dosya alanı hazırla. Eski veritabanını silmek gerekmez.
+
+Her görevin planlanan tarihi aşağıda verilmiştir. Görev tamamlandığında [ ] işaretini [x] yap ve Tamamlanan Tarih alanına gerçek tamamlanma tarihini yaz. Bütün saatler Türkiye saatidir.
+
+Plan aralığı: 07.12.2026 09:00 – 22.12.2026 17:00
+Çalışma klasörü yönergeleri ve ilk 7 proje yönergesi için son tarih: 09.12.2026 17:00
+
+HAZIRLIK
+
+[ ] 01. Çalışma klasörünü aç — Öğrenci numarana göre SAT önekiyle adlandırılan ana çalışma klasörünü VS Code ile aç. Workspace Guide 01 Structure girişindeki klasör ve proje adlandırma kurallarını uygula.
+Planlanan Tarih     : 07.12.2026 09:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 02. Yönergeleri hazırla — Çalışma klasörü yönergelerini Documents/Workspace/Guides altında, geliştirme yönergelerini Documents içindeki ilgili projeye ait Development Guides klasöründe tut. Kod eklerini de birlikte kopyala ve Dev Guide Usage.txt dosyasını oku.
+Planlanan Tarih     : 07.12.2026 09:30
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 03. Geliştirme araçlarını hazırla — Yönergelerde belirtilen .NET SDK, dotnet-ef, C# eklentisi ve SQL Server ortamını hazırla. Kendi sunucu, bağlantı ve kullanıcı bilgilerini belirle.
+Planlanan Tarih     : 07.12.2026 10:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+ÇALIŞMA KLASÖRÜ YÖNERGELERİ
+
+[ ] 04. Workspace Guide 01 Structure — Ortak klasör düzenini oluştur; projeleri, belgeleri, SQL betiklerini ve kalıcı dosyaları ilgili konumlara yerleştir.
+Planlanan Tarih     : 07.12.2026 11:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 05. Workspace Guide 02 VS Code — Ortak .vscode klasörünü ve görev/çalıştırma ayarlarının üst yapısını hazırla.
+Planlanan Tarih     : 07.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 06. Workspace Guide 03 Git — Kurulum yardımcı yönergesini kontrol et. Çalışma kökünde ortak Git deposunu hazırla, uzak depoya bağla ve ilk gönderimi yap.
+Planlanan Tarih     : 07.12.2026 14:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+İLK 7 PROJE YÖNERGESİ
+
+[ ] 07. Dev Guide 01-1 Project Creation — İlgili Blazor projesini Projects altında oluştur. Veritabanı adını proje adıyla aynı olacak şekilde belirle. Portları, bağlantıları, VS Code kayıtlarını ve kimlik yönetimi tablolarını hazırla.
+Planlanan Tarih     : 07.12.2026 16:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 08. Dev Guide 02-1 Entity Framework — Veri modellerini, veri bağlamını ve tablolarını hazırla. EF üzerinden temel kayıt işlemlerini uygula.
+Planlanan Tarih     : 08.12.2026 09:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 09. Dev Guide 03-1 Database Architecture — SQL yordamlarını ve veri erişim katmanlarını hazırla. GET/SET akışını sade ekranlarda uygula.
+Planlanan Tarih     : 08.12.2026 11:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 10. Dev Guide 04-1 Shared Components — Ortak filtre, sıralama, sayfalama, tablo, form ve sekme bileşenlerini ekranlara bağla.
+Planlanan Tarih     : 08.12.2026 15:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 11. Dev Guide 05-1 Modals — Modal altyapısını ekle; kayıt işlemlerini pencere üzerinden uygula.
+Planlanan Tarih     : 09.12.2026 09:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 12. Dev Guide 06-1 Persistent Files — İlgili projeye ait kalıcı dosya alanını ve başlangıç verilerini hazırla; dosya yollarını düzenle.
+Planlanan Tarih     : 09.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 13. Dev Guide 07-1 Logging — İşlem kayıtlarını, log tablolarını ve görüntüleme ekranlarını ekle; log üretimini kontrol et.
+Planlanan Tarih     : 09.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+DİĞER PROJE YÖNERGELERİ
+
+[ ] 14. Dev Guide 08-1 User and Role Management — Kullanıcı/rol yönetimini ekle; yönetici hesabını ve giriş işlemlerini hazırla.
+Planlanan Tarih     : 10.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 15. Dev Guide 09-1 Navigation and Authorization — Menü verilerini, menü yönetimini ve sayfa erişim izinlerini düzenle.
+Planlanan Tarih     : 11.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 16. Dev Guide 10-1 Localization (RESX) — Kaynak dosyalarını, RESX dil seçiciyi ve yerelleştirme örneğini uygula.
+Planlanan Tarih     : 14.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 17. Dev Guide 10-2 Localization (JSON) — JSON dil dosyalarını, dil seçiciyi, çeviri yönetimini ve menü çevirilerini ekle.
+Planlanan Tarih     : 14.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 18. Dev Guide 11-1 API Services — API işlemlerini ve ekranlarını ekle. Authorize ile korunan çağrılar için kullanıcı oturumunun aktarımını hazırla.
+Planlanan Tarih     : 15.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 19. Dev Guide 12-1 File Upload — Uygulamanın kayıtlarına uygun dosya/resim yükleme ve kaldırma işlemlerini ekle; normal ve API yöntemlerini dene.
+Planlanan Tarih     : 16.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 20. Dev Guide 13-1 Reports — Filtrelenip sıralanan kayıtlar üzerinden rapor oluştur; önizleme, PDF ve CSV indirme işlemlerini dene.
+Planlanan Tarih     : 17.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 21. Dev Guide 14-1 Charts (ChartJS) — Verilere uygun grafik sorgusunu ve Chart.js ekranını hazırla.
+Planlanan Tarih     : 18.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 22. Dev Guide 14-2 Charts (ScottPlot) — ScottPlot servisini ve ekranını ekle; verileri ikinci grafik aracıyla göster.
+Planlanan Tarih     : 18.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 23. Dev Guide 15-1 Docker — İlgili projeye ait veritabanı, port ve kalıcı dosya ayarlarıyla A/B yayınlarını hazırla; imajı oluştur ve yayınları başlat.
+Planlanan Tarih     : 21.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+TAMAMLAMA
+
+[ ] 24. Son kullanım kontrolü — Bitmiş uygulamayı ilgili projenin kullanım kılavuzlarıyla kontrol et. Hesap, kayıt, yetki, dosya, rapor, grafik ve yayın işlemlerini doğrula; kılavuzları son duruma göre tamamla.
+Planlanan Tarih     : 22.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 25. Rapor ve sunum — Sonuç raporunu ve uygulama sunusunu projenin Reports & Presentations klasöründe hazırla.
+Planlanan Tarih     : 22.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+UYGULAMA NOTLARI
+
+- Örnek projeyi yönergelerdeki yapısıyla tamamla. Kendi projen için uygularken işlemleri seçtiğin konuya ve veri yapısına uyarla.
+- Her geliştirme yönergesinden sonra projeyi derle ve ilgili ekranı dene.
+- Terminal komutlarında kendi platformuna ait dosyayı kullan; SQL betiklerini kendi projenin DbScripts klasöründe tut.
+- İki yerelleştirme ve iki grafik yönergesini de uygula. Ortak dosya, using, servis ve script kayıtlarını birer kez tut.
+- Sonraki çalışmalarda Git yönergesindeki PULL/PUSH akışını kullan.

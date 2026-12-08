@@ -1,0 +1,2 @@
+﻿Timestamp,Level,Category,Operation,Message
+"2026-12-08T17:27:30.0031814Z","Information","Students_Logs","List","Kullanıcı: Anonim | Öğrenciler listelendi. Sayfa: 1, toplam: 17."

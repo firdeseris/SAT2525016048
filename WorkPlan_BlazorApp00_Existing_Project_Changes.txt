@@ -1,0 +1,169 @@
+ESKİ BLAZORAPP00 PROJESİNİ YENİ ÇALIŞMA DÜZENİNE GEÇİRME
+
+Kapsam: Eski 01–07 yönergelerini uygulayarak projelerini oluşturmuş öğrenciler içindir.
+
+Veritabanı kuralı: Bu iş planıyla mevcut projeyi güncellerken veritabanını, içindeki kayıtları, Migrations klasörünü ve migration geçmişini koru. Mevcut veritabanını silme, yeniden adlandırma veya yeniden oluşturma.
+
+Alternatif — yalnızca sıfırdan başlayacaksan: İstersen bu iş planını uygulamak yerine mevcut proje klasörünü _Other_Projects altına taşıyıp klasör adına _Old eki ekleyebilirsin. Örnek konum: _Other_Projects/BlazorApp00_Old. Ardından WorkPlan_BlazorApp00.txt dosyasını izleyerek Projects altında sıfırdan yeni bir proje oluşturabilirsin. Sıfırdan kurulumdan önce uygulamayı durdur; eski veritabanını ve kalıcı dosyalarını yedekle. Eski veritabanını BlazorApp00_Old adıyla, eski kalıcı dosya klasörünü de _Old ekiyle arşivle. Yeni BlazorApp00 projesi için BlazorApp00 adlı temiz bir veritabanı ve yeni bir kalıcı dosya alanı hazırla. Proje adı ile veritabanı adı aynı olmalıdır. Eski veritabanını silmek gerekmez; yedekleyip arşivlemek yeterlidir. Bu paragraftaki arşivleme ve temiz veritabanı oluşturma işlemleri, mevcut projeyi güncelleme adımlarında uygulanmaz.
+
+======================================================================
+ÖNEMLİ NOT
+
+Bu iş planını uygulamayacaksan,
+bu dosyayı çalışma klasöründen SİLEBİLİRSİN.
+======================================================================
+
+Bu iş planıyla devam edeceksen BlazorApp00 projesinin doğrudan ana çalışma klasöründe, veritabanı ve okul tablolarının da oluşturulmuş olduğu kabul edilir. Tamamlanan maddeleri [x] olarak işaretle; her görevin Tamamlanan Tarih alanına gerçek tamamlanma tarihini yaz. Bütün saatler Türkiye saatidir.
+
+Plan aralığı: 07.12.2026 09:00 – 09.12.2026 17:00
+
+Örnek taşıma: SAT2525016000/BlazorApp00 -> SAT2525016000/Projects/BlazorApp00
+Kendi projen için uygularken aşağıdaki BlazorApp00 örneklerini proje adına göre düzenle; proje adı ile veritabanı adı aynı olmalıdır.
+
+Eski ve yeni yönergelerin karşılıkları:
+- Eski 01: Yeni 01-1 proje/Identity ve 02-1 okul modeli/veritabanı hazırlığına ayrıldı.
+- Eski 02: Ortak EF ekranları yeni 04-1 içindedir; yeni 02-1'de ayrıca EF Simple ekranları bulunur.
+- Eski 03: Veri erişim altyapısı yeni 03-1, ortak arayüz bileşenleri yeni 04-1 içindedir. Yeni 03-1'e DB Simple ekranları eklendi.
+- Eski 04: Sekme bileşenleri yeni 04-1 içine alındı.
+- Eski 05, 06 ve 07: Yeni 05-1 Modals, 06-1 Persistent Files ve 07-1 Logging yönergelerine karşılık gelir.
+
+1. KLASÖRLERİ TAŞI VE BELGELERİ YERLEŞTİR
+
+[X] 01. Çalışmayı durdur ve yedek al — Çalışan uygulamayı ve hata ayıklamayı durdur. Mevcut projenin, BlazorApp00 veritabanının ve Files içindeki kalıcı dosyaların yedeğini al.
+Planlanan Tarih     : 07.12.2026 09:00
+Tamamlanan Tarih    : 09.12.2026 00:36
+
+[X] 02. Ana klasörleri hazırla — Çalışma kökünde Projects, DbScripts, Documents, Files, _Other_Projects ve _Others klasörlerini oluştur veya mevcut olanları kullan. VS Code ile ana çalışma klasörünü açık tut.
+Planlanan Tarih     : 07.12.2026 09:30
+Tamamlanan Tarih    : 09.12.2026 00:45
+
+[X] 03. BlazorApp00 projesini taşı — Kökteki BlazorApp00 klasörünü bütünüyle Projects altına taşı. Yeni konum Projects/BlazorApp00/BlazorApp00.csproj olmalıdır. Core, Components, Data, Migrations, Properties, InitData ve wwwroot gibi proje içeriği birlikte taşınır. Projeyi yeniden oluşturma.
+Planlanan Tarih     : 07.12.2026 10:00
+Tamamlanan Tarih    : 09.12.2026 00:54
+
+[X] 04. Diğer projeleri taşı — Yönergelerdeki örnek proje ve farklı konuda geliştireceğin kendi projen dışındaki yazılım projelerini tüm dosyalarıyla _Other_Projects altına taşı. Kendi proje çalışmanı Projects altında tut. Örneğin kökteki BlazorAppDeneme klasörünün yeni yeri _Other_Projects/BlazorAppDeneme olur.
+Planlanan Tarih     : 07.12.2026 10:30
+Tamamlanan Tarih    :: 09.12.2026 00:56
+
+[X] 05. SQL betiklerini ayır — Eski _DbScripts klasöründeki BlazorApp00 betiklerini DbScripts/BlazorApp00 altına taşı. 03_1–03_4 yordam betikleri ile 07_1 log betiğini burada tut. Bu işlem yalnızca dosya konumunu değiştirir; mevcut veritabanını değiştirmez.
+Planlanan Tarih     : 07.12.2026 11:00
+Tamamlanan Tarih    : 09.12.2026 01:00
+
+[X] 06. Diğer bütün içerikleri arşivle — Yeni çalışma düzenine ait olmayan diğer bütün dosya ve klasörleri _Others altına taşı. Ders notları, alıştırmalar, eski yönerge paketleri, Yonerge_Dosyalar, eski yapı listeleri ve yardımcı dosyalar buna dahildir. SQL dosyaları ayrılmış eski _DbScripts klasörünü de burada saklayabilirsin. WorkPlan iş planları, .vscode, varsa çalışma kökündeki .git/.gitignore ve yeni çalışma düzeninin ana klasör/dosyaları kökte kalır. Mevcut Files/BlazorApp00A kalıcı dosya klasörünü arşive taşıma.
+Planlanan Tarih     : 07.12.2026 11:30
+Tamamlanan Tarih    : 09.12.2026 01:08
+
+[X] 07. Güncel belgeleri yerleştir — Yeni Workspace Guides paketini Documents/Workspace/Guides, BlazorApp00 geliştirme yönergelerini Documents/BlazorApp00/Development Guides altında tut. Kod ekleri kendi yönerge klasörleriyle birlikte bulunmalıdır. Dev Guide Usage.txt dosyasını oku.
+Planlanan Tarih     : 07.12.2026 13:00
+Tamamlanan Tarih    : 09.12.2026 01:12
+
+2. TAŞIMA SONRASI YOLLARI DÜZELT
+
+[X] 08. Çalışma yapısını kontrol et — Workspace Guide 01 Structure yönergesiyle ana klasör düzenini tamamla. Güncel Workspace Structure.txt dosyasını çalışma köküne yerleştir. Yönerge örneğini ve kendi proje çalışmanı Projects altında; bunların dışındaki yazılım projelerini _Other_Projects, kalan diğer içerikleri _Others altında tut. WorkPlan dosyaları çalışma kökünde kalır.
+Planlanan Tarih     : 07.12.2026 13:30
+Tamamlanan Tarih    : 09.12.2026 01:18
+
+[X] 09. VS Code kayıtlarını güncelle — Workspace Guide 02 VS Code ve Dev Guide 01-1 Project Creation eklerini kullan. Mevcut .vscode/tasks.json içindeki yalnızca BlazorApp00 görevini, launch.json içindeki yalnızca BlazorApp00 çalıştırma kaydını güncelle; dosyaları boş şablonla yenileme. Görevdeki proje yolu, program, cwd ve launchSettingsFilePath artık Projects/BlazorApp00 üzerinden gitmelidir. preLaunchTask ve label eşleşmesini koru.
+Planlanan Tarih     : 07.12.2026 14:00
+Tamamlanan Tarih    : 09.12.2026 01:30
+
+    Eski: ${workspaceFolder}/BlazorApp00/...
+    Yeni: ${workspaceFolder}/Projects/BlazorApp00/...
+
+[X] 10. Kalıcı dosya yolunu düzelt — Projects/BlazorApp00/appsettings.json içindeki ExternalFileStorage:RootPath değerini ../Files/BlazorApp00A yerine ../../Files/BlazorApp00A yap. Core/FileStorage/ExternalFileStorageService.cs dosyasını yeni 06-1 kod ekiyle güncelle; varsayılan yol da yeni konuma uygun olur. Böylece önceden oluşturulmuş App_Data, Languages, Logs ve StaticFiles aynı çalışma kökündeki Files/BlazorApp00A altında kullanılmaya devam eder. Mevcut dosyaların üzerine boş InitData kopyalama.
+Planlanan Tarih     : 07.12.2026 14:30
+Tamamlanan Tarih    : 09.12.2026 01:51
+
+[X] 11. Proje konumunu ve veritabanını koru — Terminali Projects/BlazorApp00 konumunda açıp dotnet restore ve dotnet build çalıştır. Klasör taşıma nedeniyle namespace, proje adı veya ConnectionStrings içindeki veritabanı adını değiştirme. ApplicationDbContext, XDbContext, mevcut Migrations klasörü ve veritabanındaki migration geçmişi korunur. Güncelleme sırasında mevcut veritabanını silme veya yeniden oluşturma; mevcut kayıtlarla devam et. Yeni 01-1/02-1 yönergelerindeki proje oluşturma, migration silme ve Migration1 oluşturma adımlarını tekrar uygulama.
+Planlanan Tarih     : 07.12.2026 15:30
+Tamamlanan Tarih    : 09.12.2026 01:58
+
+[ ] 12. Git düzenini hazırla — Workspace Guide 03 Git yönergesini ana çalışma kökünde uygula. Git/GitHub CLI yoksa önce kurulum yardımcı yönergesini izle. Çalışma kökünde mevcut depo varsa aynı depoyla devam et; yoksa burada oluştur. Sonraki değişiklikleri bu ortak depoda takip et.
+Planlanan Tarih     : 07.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+3. ESKİ 01–07 İLE YENİ 01-1–07-1 ARASINDAKİ FARKLARI TAMAMLA
+Yeni kod ekleri: Documents/BlazorApp00/Development Guides içindeki ilgili Dev Guide klasörleri.
+
+[ ] 13. EF Simple ekranlarını ekle — Yeni 02-1 yönergesinin Adım-10 ve Adım-11 işlemlerini uygula. Components/Pages/School/EF içine EF_Departments_Simple.razor ve EF_Students_Simple.razor ekle; menü bağlantılarını birer kez ekle. Eski yönergeden gelen modeller ve XDbContext zaten vardır. Yeni 02-1'in başlangıç XDbContext dosyasıyla mevcut dosyayı yenileme; 07'de eklenen log eşlemelerini koru.
+Planlanan Tarih     : 08.12.2026 09:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 14. DB Simple ekranlarını ve kayıt düzeltmesini ekle — Yeni 03-1 eklerinden Departments_Simple.razor ve Students_Simple.razor dosyalarını Components/Pages/School içine ekle; menü bağlantılarını ekle. Core/DbProviders/DbProvider.cs dosyasını güncel kod ekiyle yenile. Başarılı kayıt sonrasındaki liste yenileme hatası aynı işlemin tekrar gönderilmesine neden olmamalıdır. Eski 03'teki dört SQL yordamı yeni eklerle aynıdır; bunlar zaten uygulanmışsa sırf taşıma nedeniyle yeniden çalıştırma.
+Planlanan Tarih     : 08.12.2026 10:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 15. Ortak EF ekranlarını güncelle — Yeni 04-1 yönergesinin Adım-01–04 işlemlerini mevcut proje üzerinde uygula. Core/EFClasses içine EFModel.cs; Components/EFComponents içine EFFilter.razor, EFSort.razor ve EFPager.razor ekle. EFTable.razor ile EF_Departments.razor ve EF_Students.razor dosyalarını yeni eklerle birlikte güncelle. EFColumn.cs ve EFQuery.cs mevcutsa aynı dosyaları kullan. Simple bağlantılarını koruyup ortak EF bağlantılarını tekrar oluşturmadan düzenle.
+Planlanan Tarih     : 08.12.2026 11:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 16. Ortak X tablosunu güncelle — Yeni 04-1 ekindeki XTable.razor dosyasını Components/XComponents altında güncelle. Bu sürüm, form işlemleri sütununda bekleyen işlemi iptal etme düğmesini de içerir. Eski 03'ten gelen diğer X bileşenleri ve yardımcı sınıflar ile eski 04'ten gelen XTabs dosyaları güncel eklerle aynıysa tekrar ekleme. _Imports.razor içindeki XComponents ve XTabs using kayıtlarını birer kez tut.
+Planlanan Tarih     : 08.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 17. Modal ve log altyapısını kontrol et — Eski 05 ve 07'deki ekler yeni 05-1 ve 07-1 ile aynıdır. ModalService, XModal, log servisleri ve log tabloları zaten hazırlanmışsa tekrar kayıt ekleme. XDbContext içinde log DbSet/eşlemelerinin ve Student için UseSqlOutputClause(false) ayarının korunduğunu kontrol et. Log SQL betiğini yalnızca eksik kurulum varsa uygula.
+Planlanan Tarih     : 08.12.2026 13:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 18. Geçişi doğrula — Projeyi derle ve çalıştır. Mevcut bölüm/öğrenci kayıtlarını, EF Simple, DB Simple, ortak EF/DB, modal ve log ekranlarını kontrol et. Kalıcı dosya ve eski logların doğru konumdan okunduğunu doğrula. Bundan sonra yeni 08-1 yönergesiyle devam et.
+Planlanan Tarih     : 08.12.2026 14:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+4. YENİ YÖNERGELERLE DEVAM ET
+Konum: Documents/BlazorApp00/Development Guides
+
+[ ] 19. Dev Guide 08-1 User and Role Management — Kullanıcı ve rol yönetimini ekle; yönetici hesabını hazırla, yeni giriş/kayıt davranışını uygula.
+Planlanan Tarih     : 08.12.2026 14:45
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 20. Dev Guide 09-1 Navigation and Authorization — Menü yönetimini ve sayfa yetkilerini ekle. Bu adımda NavMenu yenilenir; önceki elle eklenmiş bağlantıların karşılığı güncel menü verisinde bulunmalıdır.
+Planlanan Tarih     : 08.12.2026 15:30
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 21. Dev Guide 10-1 Localization (RESX) — Kaynak dosyalarını, RESX dil seçiciyi ve işlem tablosunu ekle.
+Planlanan Tarih     : 08.12.2026 16:15
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 22. Dev Guide 10-2 Localization (JSON) — JSON dil dosyalarını, dil seçiciyi, çeviri yönetimini ve menü çevirilerini ekle. Ortak using ve kültür kayıtlarını birer kez tut.
+Planlanan Tarih     : 08.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 23. Dev Guide 11-1 API Services — Authorize ile korunan API'leri, ApiSessionState ve App/Routes oturum aktarımını ekle. Giriş yapan kullanıcıyla API ekranını, anonim kullanıcıyla erişimin engellenmesini kontrol et.
+Planlanan Tarih     : 09.12.2026 09:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 24. Dev Guide 12-1 File Upload — Resim yükleme/kaldırma ve API gönderimini ekle. XTable.razor dosyasını bu yönergenin daha yeni ekiyle güncellerken iptal düğmesini koru.
+Planlanan Tarih     : 09.12.2026 10:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 25. Dev Guide 13-1 Reports — XFilter, XSort, XPager ve XTable içeren rapor ekranını ekle. Seçili öğrencileri listedeki sırayla PDF/CSV raporuna al.
+Planlanan Tarih     : 09.12.2026 11:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 26. Dev Guide 14-1 Charts (ChartJS) — Grafik SQL yordamını ve Chart.js ekranını ekle.
+Planlanan Tarih     : 09.12.2026 12:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 27. Dev Guide 14-2 Charts (ScottPlot) — ScottPlot grafik servisini ve ekranını ekle. Ortak grafik modellerini ve SQL yordamını birer kez tut.
+Planlanan Tarih     : 09.12.2026 13:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 28. Dev Guide 15-1 Docker — B veritabanını hazırla; yeni Projects konumuna uygun A/B ayarlarıyla imajı oluştur ve container'ları başlat. Kalıcı dosya bağlamaları ../../Files/BlazorApp00A ve ../../Files/BlazorApp00B üzerinden yapılır.
+Planlanan Tarih     : 09.12.2026 14:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 29. Bitmiş uygulamayı kontrol et — Documents/BlazorApp00/User Guides altındaki 00–14 kullanım kılavuzlarını tamamlanmış projede izle. Kullanım kılavuzlarının uygulamanın son haliyle uyumlu olduğunu doğrula.
+Planlanan Tarih     : 09.12.2026 15:30
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+[ ] 30. Rapor ve sunumu hazırla — Proje sonuç raporu ile uygulama sunusunu Documents/BlazorApp00/Reports & Presentations altında tut.
+Planlanan Tarih     : 09.12.2026 17:00
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+
+UYGULAMA NOTLARI
+
+- Bu liste mevcut projeyi günceller. Boş klasörden başlayan WorkPlan_BlazorApp00.txt dosyasındaki ilk proje/veritabanı oluşturma işlemlerini tekrar uygulama.
+- Kod eklerindeki tam dosyalar gerçek uzantılarıyla verilir. .txt uzantılı parçaları ilgili bölüme birleştir; Program.cs, appsettings.json, .csproj ve _Imports.razor dosyalarını bir kod parçasıyla bütünüyle değiştirme.
+- Projende ek geliştirmeler yaptıysan dosyaları karşılaştırarak birleştir. Aynı using, servis, menü bağlantısı veya bileşen kaydını tekrar ekleme.
+- 10-1/10-2 ve 14-1/14-2 ayrı seçenekler olarak da kullanılabilir. Bu liste, tamamlanmış örnek projedeki her iki yerelleştirme ve her iki grafik seçeneğini kapsar.
+- Her aşamadan sonra derle ve ilgili ekranı dene. Terminal komutlarında kendi platformunun Mac, WinPS veya WinCMD dosyasını kullan.

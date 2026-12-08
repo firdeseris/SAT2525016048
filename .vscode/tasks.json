@@ -28,7 +28,7 @@
             "command": "dotnet",
             "args": [
                 "build",
-                "${workspaceFolder}/BlazorApp00/BlazorApp00.csproj",
+                "${workspaceFolder}/Projects/BlazorApp00/BlazorApp00.csproj",
                 "--configuration",
                 "Debug",
                 "/property:GenerateFullPaths=true",
