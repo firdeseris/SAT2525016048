@@ -78,16 +78,16 @@ Tamamlanan Tarih    : 09.12.2026 01:51
 Planlanan Tarih     : 07.12.2026 15:30
 Tamamlanan Tarih    : 09.12.2026 01:58
 
-[ ] 12. Git düzenini hazırla — Workspace Guide 03 Git yönergesini ana çalışma kökünde uygula. Git/GitHub CLI yoksa önce kurulum yardımcı yönergesini izle. Çalışma kökünde mevcut depo varsa aynı depoyla devam et; yoksa burada oluştur. Sonraki değişiklikleri bu ortak depoda takip et.
+ [X] 12. Git düzenini hazırla — Workspace Guide 03 Git yönergesini ana çalışma kökünde uygula. Git/GitHub CLI yoksa önce kurulum yardımcı yönergesini izle. Çalışma kökünde mevcut depo varsa aynı depoyla devam et; yoksa burada oluştur. Sonraki değişiklikleri bu ortak depoda takip et.
 Planlanan Tarih     : 07.12.2026 17:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 02:37
 
 3. ESKİ 01–07 İLE YENİ 01-1–07-1 ARASINDAKİ FARKLARI TAMAMLA
 Yeni kod ekleri: Documents/BlazorApp00/Development Guides içindeki ilgili Dev Guide klasörleri.
 
-[ ] 13. EF Simple ekranlarını ekle — Yeni 02-1 yönergesinin Adım-10 ve Adım-11 işlemlerini uygula. Components/Pages/School/EF içine EF_Departments_Simple.razor ve EF_Students_Simple.razor ekle; menü bağlantılarını birer kez ekle. Eski yönergeden gelen modeller ve XDbContext zaten vardır. Yeni 02-1'in başlangıç XDbContext dosyasıyla mevcut dosyayı yenileme; 07'de eklenen log eşlemelerini koru.
+[X] 13. EF Simple ekranlarını ekle — Yeni 02-1 yönergesinin Adım-10 ve Adım-11 işlemlerini uygula. Components/Pages/School/EF içine EF_Departments_Simple.razor ve EF_Students_Simple.razor ekle; menü bağlantılarını birer kez ekle. Eski yönergeden gelen modeller ve XDbContext zaten vardır. Yeni 02-1'in başlangıç XDbContext dosyasıyla mevcut dosyayı yenileme; 07'de eklenen log eşlemelerini koru.
 Planlanan Tarih     : 08.12.2026 09:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 03:22
 
 [ ] 14. DB Simple ekranlarını ve kayıt düzeltmesini ekle — Yeni 03-1 eklerinden Departments_Simple.razor ve Students_Simple.razor dosyalarını Components/Pages/School içine ekle; menü bağlantılarını ekle. Core/DbProviders/DbProvider.cs dosyasını güncel kod ekiyle yenile. Başarılı kayıt sonrasındaki liste yenileme hatası aynı işlemin tekrar gönderilmesine neden olmamalıdır. Eski 03'teki dört SQL yordamı yeni eklerle aynıdır; bunlar zaten uygulanmışsa sırf taşıma nedeniyle yeniden çalıştırma.
 Planlanan Tarih     : 08.12.2026 10:00

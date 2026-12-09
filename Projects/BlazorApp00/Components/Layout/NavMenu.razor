@@ -1,15 +1,15 @@
 ﻿@implements IDisposable
- 
+
 @inject NavigationManager NavigationManager
- 
+
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">BlazorApp00</a>
     </div>
 </div>
- 
+
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
- 
+
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="flex-column">
         <div class="nav-item px-3">
@@ -18,91 +18,119 @@
                 <span>Home</span>
             </NavLink>
         </div>
- 
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_departments_simple">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>EF Bölümler (Basit)</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_students_simple">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>EF Öğrenciler (Basit)</span>
+            </NavLink>
+        </div>
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_departments">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>EF Bölümler</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_students">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>EF Öğrenciler</span>
             </NavLink>
         </div>
- 
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="departments-simple">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Bölümler (Basit)</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-simple">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
+                <span>Öğrenciler (Basit)</span>
+            </NavLink>
+        </div>
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="departments">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Bölümler</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Öğrenciler</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-modals">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Öğrenciler - Modal</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_file">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Dosya Logları</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_db">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Veritabanı Logları</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_trigger">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Tetikleyici Logları</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-logs">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Öğrenciler - Loglama</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="counter">
                 <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
                 <span>Counter</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="weather">
                 <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
                 <span>Weather</span>
             </NavLink>
         </div>
- 
+
         <div class="nav-item px-3">
             <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="auth">
                 <span class="bi bi-lock-nav-menu" aria-hidden="true"></span>
                 <span>Auth Required</span>
             </NavLink>
         </div>
- 
+
         <AuthorizeView>
             <Authorized>
                 <div class="nav-item px-3">
@@ -139,25 +167,24 @@
         </AuthorizeView>
     </nav>
 </div>
- 
+
 @code {
     private string? currentUrl;
- 
+
     protected override void OnInitialized()
     {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
     }
- 
+
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
         StateHasChanged();
     }
- 
+
     public void Dispose()
     {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
- 

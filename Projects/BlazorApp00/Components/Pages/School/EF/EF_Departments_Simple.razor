@@ -1,0 +1,293 @@
+@page "/ef_departments_simple"
+
+@using DbContexts
+
+@using Microsoft.EntityFrameworkCore
+
+@using Entities
+
+@using Entity=Entities.Department
+
+@using Enums
+
+@using Extensions
+
+@inject IDbContextFactory<XDbContext> Factory
+ 
+ 
+<PageTitle>Bölümler (EF Simple)</PageTitle>
+<h1>Bölümler (EF Simple)</h1>
+ 
+@* EF sorgusunun filtre, sıralama ve sayfalama ölçütleri. *@
+<fieldset disabled="@busy">
+<legend>Filtre</legend>
+<label>Id<input type="number" @bind='filterId' /></label>
+<label>Bölüm adı<input @bind='filterName' /></label>
+<button type="button" @onclick="FilterAsync">Listele</button>
+</fieldset>
+ 
+<fieldset disabled="@busy">
+<label>Sıralama
+<select @bind="orderBy" @bind:after="FilterAsync">
+
+            @foreach (var field in sortFields)
+
+            {
+<option value="@($"{field.Name} ASC")">@field.Label ↑</option>
+<option value="@($"{field.Name} DESC")">@field.Label ↓</option>
+
+            }
+</select>
+</label>
+<label>Sayfa boyutu
+<select @bind="pageSize" @bind:after="FilterAsync">
+
+            @foreach (var size in new[] { 5, 10, 20, 50 })
+
+            {
+<option value="@size">@size</option>
+
+            }
+</select>
+</label>
+<button type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">Önceki</button>
+<span>@pageNumber / @totalPages · @totalCount kayıt</span>
+<button type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">Sonraki</button>
+</fieldset>
+ 
+@* Ekleme, güncelleme ve silme aynı formda yapılır. *@
+
+@if (formOperation is { } operation)
+
+{
+<EditForm @key="editItem" Model="editItem" OnSubmit="SaveAsync">
+<DataAnnotationsValidator />
+<ValidationSummary />
+<fieldset disabled="@(busy || operation == Operation.Delete)">
+<legend>@operation.DisplayText()</legend>
+<label>Bölüm adı<InputText @bind-Value="editItem.Name" /></label>
+</fieldset>
+<button type="submit" disabled="@busy">Kaydet</button>
+<button type="button" @onclick="CloseForm" disabled="@busy">Kapat</button>
+</EditForm>
+
+}
+ 
+<p>
+<button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">Yeni</button>
+</p>
+
+@if (!string.IsNullOrWhiteSpace(message))
+
+{
+<p role="status">@message</p>
+
+}
+ 
+<table class="table">
+<thead>
+<tr><th>Id</th><th>Bölüm adı</th><th>İşlemler</th></tr>
+</thead>
+<tbody>
+
+        @foreach (var row in items)
+
+        {
+<tr @key="row.Id">
+<td>@row.Id</td>
+<td>@row.Name</td>
+<td>
+<button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">Güncelle</button>
+<button type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">Sil</button>
+</td>
+</tr>
+
+        }
+</tbody>
+</table>
+ 
+@code
+
+{
+
+    private static readonly (string Name, string Label)[] sortFields = [(nameof(Entity.Id), "Id"), (nameof(Entity.Name), "Bölüm adı")];
+
+    private int? filterId;
+
+    private string filterName = "";
+
+    private string orderBy = "Id ASC";
+
+    private int pageNumber = 1, pageSize = 10, totalCount, totalPages = 1;
+
+    private bool busy;
+
+    private string? message;
+
+    private List<Entity> items = [];
+
+    private Operation? formOperation;
+
+    private Entity editItem = new();
+ 
+    protected override Task OnInitializedAsync() => LoadAsync();
+ 
+    private async Task LoadAsync()
+
+    {
+
+        if (busy) return;
+
+        busy = true;
+
+        message = null;
+
+        CloseForm();
+
+        try
+
+        {
+
+            await using var db = await Factory.CreateDbContextAsync();
+ 
+            var query = db.Departments.AsNoTracking();
+
+            if (filterId is { } id) query = query.Where(item => item.Id == id);
+
+            if (!string.IsNullOrWhiteSpace(filterName)) query = query.Where(item => item.Name != null && item.Name.Contains(filterName.Trim()));
+
+            totalCount = await query.CountAsync();
+
+            totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+
+            query = orderBy switch
+
+            {
+
+                "Id ASC" => query.OrderBy(item => item.Id),
+
+                "Id DESC" => query.OrderByDescending(item => item.Id),
+
+                "Name ASC" => query.OrderBy(item => item.Name).ThenBy(item => item.Id),
+
+                "Name DESC" => query.OrderByDescending(item => item.Name).ThenBy(item => item.Id),
+
+                _ => query.OrderBy(item => item.Id)
+
+            };
+
+            items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+
+        }
+
+        catch (Exception) { message = "Kayıtlar okunamadı. Bağlantıyı ve filtreleri kontrol edin."; }
+
+        finally { busy = false; }
+
+    }
+ 
+    private Task FilterAsync() { pageNumber = 1; return LoadAsync(); }
+ 
+    private Task GoToPageAsync(int page)
+
+    {
+
+        pageNumber = Math.Clamp(page, 1, totalPages);
+
+        return LoadAsync();
+
+    }
+ 
+    private void OpenForm(Operation operation, Entity? item = null)
+
+    {
+
+        if (busy) return;
+
+        formOperation = operation;
+
+        editItem = item is null ? new Entity() : Clone(item);
+
+    }
+ 
+    private void CloseForm() => formOperation = null;
+ 
+    private async Task SaveAsync(EditContext context)
+
+    {
+
+        if (busy || formOperation is null) return;
+
+        if (formOperation != Operation.Delete && !context.Validate()) return;
+
+        busy = true;
+
+        message = null;
+
+        var saved = false;
+
+        try
+
+        {
+
+            await using var db = await Factory.CreateDbContextAsync();
+
+            var entity = formOperation == Operation.Insert ? new Entity()
+
+                : await db.Departments.FindAsync(editItem.Id) ?? throw new InvalidOperationException("Kayıt bulunamadı.");
+
+            if (formOperation == Operation.Delete) db.Remove(entity);
+
+            else
+
+            {
+
+                entity.Name = editItem.Name;
+
+                if (formOperation == Operation.Insert) db.Add(entity);
+
+            }
+
+            await db.SaveChangesAsync();
+
+            saved = true;
+
+        }
+
+        catch (Exception) { message = "Kayıt yapılamadı. Alanları ve bağlantıyı kontrol edin."; }
+
+        finally { busy = false; }
+
+        if (saved)
+
+        {
+
+            CloseForm();
+
+            await LoadAsync();
+
+            message ??= "Kayıt işlemi tamamlandı.";
+
+        }
+
+    }
+ 
+    private static Entity Clone(Entity item) => new()
+
+    {
+
+        Id = item.Id,
+
+        Name = item.Name,
+
+        CreatedBy = item.CreatedBy,
+
+        CreatedDateTime = item.CreatedDateTime
+
+    };
+
+}
+
+ 
