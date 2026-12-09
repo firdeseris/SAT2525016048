@@ -1,0 +1,26 @@
+@typeparam TItem
+@using EFClasses
+
+<fieldset disabled="@Model.IsBusy">
+    <legend>Filtre</legend>
+    <select aria-label="Filtre alanı" @bind="Model.FilterProperty">
+        @foreach (var column in Model.Columns.Where(column => column.Filterable))
+        {
+            <option value="@column.Property">@column.Title</option>
+        }
+    </select>
+    <input aria-label="Filtre değeri" @bind="Model.FilterValue" />
+    <button type="button" @onclick="FilterAsync">Listele</button>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task FilterAsync()
+    {
+        Model.PageNumber = 1;
+        return OnChanged.InvokeAsync();
+    }
+}

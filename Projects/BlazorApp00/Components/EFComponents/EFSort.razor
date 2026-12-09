@@ -1,0 +1,29 @@
+@typeparam TItem
+@using EFClasses
+
+<fieldset disabled="@Model.IsBusy">
+    <label>Sıralama
+        <select @bind="Model.SortProperty" @bind:after="SortAsync">
+            @foreach (var column in Model.Columns)
+            {
+                <option value="@column.Property">@column.Title</option>
+            }
+        </select>
+    </label>
+    <select aria-label="Sıralama yönü" @bind="Model.Descending" @bind:after="SortAsync">
+        <option value="false">Artan</option>
+        <option value="true">Azalan</option>
+    </select>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task SortAsync()
+    {
+        Model.PageNumber = 1;
+        return OnChanged.InvokeAsync();
+    }
+}

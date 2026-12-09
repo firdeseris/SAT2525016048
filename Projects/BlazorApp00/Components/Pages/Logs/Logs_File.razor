@@ -1,15 +1,8 @@
 @page "/logs_file"
-
 @using Logging
-
 @using BlazorApp00.Components.XComponents
-
 @inject LogReader logReader
- 
+
 <XLogs TItem="LogEntry"
-
        Title="Dosya Logları"
-
        Load="logReader.ReadFileAsync" />
-
- 

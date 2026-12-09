@@ -89,25 +89,25 @@ Yeni kod ekleri: Documents/BlazorApp00/Development Guides içindeki ilgili Dev G
 Planlanan Tarih     : 08.12.2026 09:00
 Tamamlanan Tarih    : 09.12.2026 03:22
 
-[ ] 14. DB Simple ekranlarını ve kayıt düzeltmesini ekle — Yeni 03-1 eklerinden Departments_Simple.razor ve Students_Simple.razor dosyalarını Components/Pages/School içine ekle; menü bağlantılarını ekle. Core/DbProviders/DbProvider.cs dosyasını güncel kod ekiyle yenile. Başarılı kayıt sonrasındaki liste yenileme hatası aynı işlemin tekrar gönderilmesine neden olmamalıdır. Eski 03'teki dört SQL yordamı yeni eklerle aynıdır; bunlar zaten uygulanmışsa sırf taşıma nedeniyle yeniden çalıştırma.
+[X] 14. DB Simple ekranlarını ve kayıt düzeltmesini ekle — Yeni 03-1 eklerinden Departments_Simple.razor ve Students_Simple.razor dosyalarını Components/Pages/School içine ekle; menü bağlantılarını ekle. Core/DbProviders/DbProvider.cs dosyasını güncel kod ekiyle yenile. Başarılı kayıt sonrasındaki liste yenileme hatası aynı işlemin tekrar gönderilmesine neden olmamalıdır. Eski 03'teki dört SQL yordamı yeni eklerle aynıdır; bunlar zaten uygulanmışsa sırf taşıma nedeniyle yeniden çalıştırma.
 Planlanan Tarih     : 08.12.2026 10:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 03:32
 
-[ ] 15. Ortak EF ekranlarını güncelle — Yeni 04-1 yönergesinin Adım-01–04 işlemlerini mevcut proje üzerinde uygula. Core/EFClasses içine EFModel.cs; Components/EFComponents içine EFFilter.razor, EFSort.razor ve EFPager.razor ekle. EFTable.razor ile EF_Departments.razor ve EF_Students.razor dosyalarını yeni eklerle birlikte güncelle. EFColumn.cs ve EFQuery.cs mevcutsa aynı dosyaları kullan. Simple bağlantılarını koruyup ortak EF bağlantılarını tekrar oluşturmadan düzenle.
+[X] 15. Ortak EF ekranlarını güncelle — Yeni 04-1 yönergesinin Adım-01–04 işlemlerini mevcut proje üzerinde uygula. Core/EFClasses içine EFModel.cs; Components/EFComponents içine EFFilter.razor, EFSort.razor ve EFPager.razor ekle. EFTable.razor ile EF_Departments.razor ve EF_Students.razor dosyalarını yeni eklerle birlikte güncelle. EFColumn.cs ve EFQuery.cs mevcutsa aynı dosyaları kullan. Simple bağlantılarını koruyup ortak EF bağlantılarını tekrar oluşturmadan düzenle.
 Planlanan Tarih     : 08.12.2026 11:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 13:55
 
-[ ] 16. Ortak X tablosunu güncelle — Yeni 04-1 ekindeki XTable.razor dosyasını Components/XComponents altında güncelle. Bu sürüm, form işlemleri sütununda bekleyen işlemi iptal etme düğmesini de içerir. Eski 03'ten gelen diğer X bileşenleri ve yardımcı sınıflar ile eski 04'ten gelen XTabs dosyaları güncel eklerle aynıysa tekrar ekleme. _Imports.razor içindeki XComponents ve XTabs using kayıtlarını birer kez tut.
+[X] 16. Ortak X tablosunu güncelle — Yeni 04-1 ekindeki XTable.razor dosyasını Components/XComponents altında güncelle. Bu sürüm, form işlemleri sütununda bekleyen işlemi iptal etme düğmesini de içerir. Eski 03'ten gelen diğer X bileşenleri ve yardımcı sınıflar ile eski 04'ten gelen XTabs dosyaları güncel eklerle aynıysa tekrar ekleme. _Imports.razor içindeki XComponents ve XTabs using kayıtlarını birer kez tut.
 Planlanan Tarih     : 08.12.2026 12:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 14:00
 
-[ ] 17. Modal ve log altyapısını kontrol et — Eski 05 ve 07'deki ekler yeni 05-1 ve 07-1 ile aynıdır. ModalService, XModal, log servisleri ve log tabloları zaten hazırlanmışsa tekrar kayıt ekleme. XDbContext içinde log DbSet/eşlemelerinin ve Student için UseSqlOutputClause(false) ayarının korunduğunu kontrol et. Log SQL betiğini yalnızca eksik kurulum varsa uygula.
+[X] 17. Modal ve log altyapısını kontrol et — Eski 05 ve 07'deki ekler yeni 05-1 ve 07-1 ile aynıdır. ModalService, XModal, log servisleri ve log tabloları zaten hazırlanmışsa tekrar kayıt ekleme. XDbContext içinde log DbSet/eşlemelerinin ve Student için UseSqlOutputClause(false) ayarının korunduğunu kontrol et. Log SQL betiğini yalnızca eksik kurulum varsa uygula.
 Planlanan Tarih     : 08.12.2026 13:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 14:07
 
-[ ] 18. Geçişi doğrula — Projeyi derle ve çalıştır. Mevcut bölüm/öğrenci kayıtlarını, EF Simple, DB Simple, ortak EF/DB, modal ve log ekranlarını kontrol et. Kalıcı dosya ve eski logların doğru konumdan okunduğunu doğrula. Bundan sonra yeni 08-1 yönergesiyle devam et.
+[X] 18. Geçişi doğrula — Projeyi derle ve çalıştır. Mevcut bölüm/öğrenci kayıtlarını, EF Simple, DB Simple, ortak EF/DB, modal ve log ekranlarını kontrol et. Kalıcı dosya ve eski logların doğru konumdan okunduğunu doğrula. Bundan sonra yeni 08-1 yönergesiyle devam et.
 Planlanan Tarih     : 08.12.2026 14:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 09.12.2026 14:48
 
 4. YENİ YÖNERGELERLE DEVAM ET
 Konum: Documents/BlazorApp00/Development Guides

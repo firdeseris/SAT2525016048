@@ -1,320 +1,195 @@
 @page "/students-modals"
- 
+
 @* Sayfa başlığı *@
 <XPageTitle Title="Öğrenciler - Modal"
-
             Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />
- 
+
 @* Listeleme: filtreleme, sıralama ve sayfalama *@
 <XFilter TItem="Entity"
-
          Model="dbModel"
-
          Fields="fields"
-
          OnChanged="LoadAsync" />
- 
+
 <XSort TItem="Entity"
-
        Model="dbModel"
-
        Fields="fields"
-
        OnChanged="LoadAsync" />
- 
+
 <XPager TItem="Entity"
-
         Model="dbModel"
-
         OnChanged="LoadAsync" />
- 
+
 @* Prompt: adı al, kalan öğrenci bilgilerini modal formda tamamla. *@
 <button type="button"
-
         class="btn btn-outline-secondary my-2"
-
         disabled="@dbModel.IsBusy"
-
         @onclick="QuickAddAsync">
-
     Ad ile hızlı ekle
 </button>
- 
+
 @* Kayıt listesi ve tablo işlemleri *@
 <XTable TItem="Entity"
-
         Model="dbModel"
-
         Fields="fields"
-
         ShowSelection="true"
-
         ShowFormActions="true"
-
         ShowInlineActions="true"
-
         OnNew="() => OpenFormAsync(Operation.Insert)"
-
         OnUpdate="item => OpenFormAsync(Operation.Update, item)"
-
         OnDelete="item => OpenFormAsync(Operation.Delete, item)"
-
         OnSave="SaveAsync" />
- 
+
 @using System.Diagnostics
-
 @using BlazorApp00.Components.XComponents
-
 @using DbModels
-
 @using DbProviders
-
 @using Helpers
-
 @using Entities
-
 @using Entity=Entities.Student
-
 @using Enums
-
 @using Extensions
-
 @using FieldDefinitions
- 
+
 @inject ModalService modal
-
 @inject IDbProvider<Entity> dbProvider
-
 @inject IDbProvider<Department> departmentProvider
- 
+
 @code
-
 {
-
     #region Alan tanımları
- 
+
     private readonly DbModel<Entity> dbModel = new();
- 
+
     private readonly DbModel<Department> departmentModel = new();
- 
+
     private readonly FieldDefinition[] fields =
-
     [
-
         new(nameof(Entity.Id), "Id", "2-7,12,18-24,36"),
-
         new(nameof(Entity.FirstName), "Ad", "ad1,ad2"),
-
         new(nameof(Entity.LastName), "Soyad", "soyad1,soyad2"),
-
         new(
-
             nameof(Entity.Gender),
-
             "Cinsiyet",
-
             Options: Enum.GetValues<Gender>()
-
                 .Select(gender => new FieldOption(
-
                     gender.ToInt().ToString(),
-
                     gender.DisplaySymbolText()))
-
                 .ToArray()),
-
         new(nameof(Entity.DepartmentId), "Bölüm", Options: [])
-
     ];
- 
+
     #endregion
- 
+
     #region Veri yükleme
- 
+
     private double? lastLoadMilliseconds;
- 
+
     protected override async Task OnInitializedAsync()
-
     {
-
         form = new XFormHelper<Entity>(dbModel);
-
         dbModel.GetProcedure = "School.Sp_Get_Students";
-
         dbModel.SetProcedure = "School.Sp_Set_Students";
-
         await LoadAsync();
-
         await LoadDepartmentsAsync();
-
     }
- 
+
     private async Task LoadAsync()
-
     {
-
         form.Close();
-
         var stopwatch = Stopwatch.StartNew();
-
         try
-
         {
-
             await dbProvider.GetItemsAsync(dbModel);
-
         }
-
         finally
-
         {
-
             stopwatch.Stop();
-
             lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
-
         }
-
     }
- 
+
     private async Task LoadDepartmentsAsync()
-
     {
-
         departmentModel.GetProcedure = "School.Sp_Get_Departments";
-
         departmentModel.Pagination.PageSize = 1000;
-
         await departmentProvider.GetItemsAsync(departmentModel);
-
         fields[4] = fields[4] with
-
         {
-
             Options = departmentModel.Items
-
                 .Select(item => new FieldOption(item.Item.Id.ToString(), item.Item.ToString()))
-
                 .ToArray()
-
         };
-
     }
- 
+
     #endregion
- 
+
     #region Kaydetme onayı ve sonuç mesajı
- 
+
     private async Task SaveAsync()
-
     {
-
         if (dbModel.IsBusy || !dbModel.HasChanges)
-
         {
-
             return;
-
         }
- 
+
         var operations = string.Join(
-
             ", ",
-
             dbModel.Items
-
                 .Where(row => row.Operation.HasValue)
-
                 .GroupBy(row => row.Operation!.Value)
-
                 .Select(group => $"{group.Key}: {group.Count()}"));
-
         var confirmation = await modal.Show(
-
             $"Değişiklikler kaydedilsin mi? {operations}",
-
             ModalType.Confirm,
-
             title: "Kaydetme onayı");
-
         if (!confirmation.Confirmed || dbModel.IsBusy || !dbModel.HasChanges)
-
         {
-
             return;
-
         }
- 
+
         await dbProvider.SetItemsAsync(dbModel);
-
         await modal.Show(
-
             dbModel.Message ?? (dbModel.IsError ? "Kaydetme hatası." : "Değişiklikler kaydedildi."),
-
             title: "İşlem sonucu",
-
             autoCloseSeconds: 3);
-
     }
- 
+
     #endregion
- 
+
     #region Modal form işlemleri
- 
+
     private XFormHelper<Entity> form = default!;
- 
+
     private Task OpenFormAsync(Operation operation, Entity? item = null) =>
-
         XFormModal.ShowAsync(this, modal, form, fields, operation, item, dbModel.IsBusy, "Öğrenci işlemi");
- 
+
     private async Task QuickAddAsync()
-
     {
-
         if (dbModel.IsBusy)
-
         {
-
             return;
-
         }
- 
+
         var result = await modal.Show("Öğrenci adı", ModalType.Prompt, title: "Yeni öğrenci");
-
         if (!result.Confirmed)
-
         {
-
             return;
-
         }
- 
+
         var name = (result.Value as string)?.Trim();
-
         if (string.IsNullOrEmpty(name) || name.Length > 50)
-
         {
-
             await modal.Show("Öğrenci adı 1-50 karakter olmalıdır.", title: "Geçersiz ad");
-
             return;
-
         }
- 
+
         // Bölüm gibi zorunlu alanları öğrenci formunda tamamla.
-
         await OpenFormAsync(Operation.Insert, new Entity
-
         {
-
             FirstName = name
-
         });
-
     }
- 
-    #endregion
- 
-}
 
- 
+    #endregion
+
+}

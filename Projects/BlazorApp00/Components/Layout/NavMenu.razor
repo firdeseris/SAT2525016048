@@ -8,159 +8,117 @@
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" @bind="isNavMenuOpen" />
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
+<div class="nav-scrollable">
     <nav class="flex-column">
         <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
-                <span>Home</span>
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        @* Konum: nav öğesinin içindeki bağlantı listesi. *@
+        <div class="nav-item px-3">
+            <NavLink class="nav-link"
+                    href="ef_departments">
+                EF Bölümler (Alt bileşenler)
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link"
+                    href="ef_students">
+                EF Öğrenciler (Alt bileşenler)
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link"
+                     href="ef_departments_simple">
+                EF Bölümler (Simple)
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link"
+                     href="ef_students_simple">
+                EF Öğrenciler (Simple)
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="departments-simple">Bölümler (Simple)</NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="students-simple">Öğrenciler (Simple)</NavLink>
+        </div>
+        <div class="nav-item px-3">
+                <NavLink class="nav-link" href="departments">Bölümler</NavLink>
+            </div>
+
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="students">Öğrenciler</NavLink>
+            </div>
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="students-modals">
+                    Öğrenciler - Modal
+                </NavLink>
+            </div>
+        <div class="nav-item px-3"><NavLink class="nav-link"
+         href="logs_file">Dosya Logları</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link"
+                href="logs_db">Veritabanı Logları</NavLink></div>
+        <div class="nav-item px-3"><NavLink class="nav-link"
+                href="logs_trigger">Tetikleyici Logları</NavLink></div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link"
+                    href="students-logs">
+                Öğrenciler - Loglama
+            </NavLink>
+        </div>
+
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="counter">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
             </NavLink>
         </div>
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_departments_simple">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>EF Bölümler (Basit)</span>
+            <NavLink class="nav-link" href="weather">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
             </NavLink>
         </div>
 
         <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_students_simple">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>EF Öğrenciler (Basit)</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_departments">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>EF Bölümler</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ef_students">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>EF Öğrenciler</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="departments-simple">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Bölümler (Basit)</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-simple">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Öğrenciler (Basit)</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="departments">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Bölümler</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Öğrenciler</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-modals">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Öğrenciler - Modal</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_file">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Dosya Logları</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_db">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Veritabanı Logları</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="logs_trigger">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Tetikleyici Logları</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="students-logs">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Öğrenciler - Loglama</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
-                <span>Counter</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span>
-                <span>Weather</span>
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span>
-                <span>Auth Required</span>
+            <NavLink class="nav-link" href="auth">
+                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
             </NavLink>
         </div>
 
         <AuthorizeView>
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span>
-                        <span>@context.User.Identity?.Name</span>
+                    <NavLink class="nav-link" href="Account/Manage">
+                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
                     <form action="Account/Logout" method="post">
                         <AntiforgeryToken />
                         <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link d-flex align-items-center gap-2 text-nowrap">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span>
-                            <span>Logout</span>
+                        <button type="submit" class="nav-link">
+                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
                         </button>
                     </form>
                 </div>
             </Authorized>
             <NotAuthorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span>
-                        <span>Register</span>
+                    <NavLink class="nav-link" href="Account/Register">
+                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
                     </NavLink>
                 </div>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span>
-                        <span>Login</span>
+                    <NavLink class="nav-link" href="Account/Login">
+                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
                     </NavLink>
                 </div>
             </NotAuthorized>
@@ -170,6 +128,7 @@
 
 @code {
     private string? currentUrl;
+    private bool isNavMenuOpen;
 
     protected override void OnInitialized()
     {
@@ -180,6 +139,7 @@
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        isNavMenuOpen = false;
         StateHasChanged();
     }
 
@@ -188,3 +148,4 @@
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 }
+

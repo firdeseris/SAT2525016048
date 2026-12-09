@@ -9,17 +9,20 @@
 @inject IDbContextFactory<XDbContext> Factory
 
 <PageTitle>EF - Öğrenciler</PageTitle>
-<EFTable TItem="Student"
-         Title="EF - Öğrenciler"
-         Columns="columns"
+<h1>EF - Öğrenciler</h1>
+<EFFilter TItem="Student" Model="model" OnChanged="LoadAsync" />
+<EFSort TItem="Student" Model="model" OnChanged="LoadAsync" />
+<EFPager TItem="Student" Model="model" OnChanged="LoadAsync" />
+<EFTable @ref="table" TItem="Student"
+         Model="model" OnStateChanged="Refresh"
          Include="IncludeDepartment"
          BeforeEdit="LoadDepartments">
     <EditFields Context="entity">
-        <label>Ad<InputText class="form-control" @bind-Value="entity.FirstName" /></label>
-        <label>Soyad<InputText class="form-control" @bind-Value="entity.LastName" /></label>
+        <label>Ad<InputText @bind-Value="entity.FirstName" /></label>
+        <label>Soyad<InputText @bind-Value="entity.LastName" /></label>
         <label>
             Cinsiyet
-            <InputSelect class="form-select" @bind-Value="entity.Gender">
+            <InputSelect @bind-Value="entity.Gender">
                 @foreach (var gender in Enum.GetValues<Gender>())
                 {
                     <option value="@gender.ToInt()">@gender.DisplaySymbolText()</option>
@@ -28,7 +31,7 @@
         </label>
         <label>
             Bölüm
-            <InputSelect class="form-select" @bind-Value="entity.DepartmentId">
+            <InputSelect @bind-Value="entity.DepartmentId">
                 <option value="">Bölüm seçin</option>
                 @foreach (var department in departments)
                 {
@@ -41,7 +44,7 @@
 
 @code
 {
-    private readonly EFColumn<Student>[] columns =
+    private static readonly EFColumn<Student>[] columns =
     [
         new(nameof(Student.Id), "Id"),
         new(nameof(Student.FirstName), "Ad", Editable: true),
@@ -61,4 +64,9 @@
         await using var db = await Factory.CreateDbContextAsync();
         departments = await db.Departments.AsNoTracking().OrderBy(department => department.Name).ThenBy(department => department.Id).ToArrayAsync();
     }
+
+    private readonly EFModel<Student> model = new() { Columns = columns };
+    private EFTable<Student>? table;
+    private Task LoadAsync() => table?.ReloadAsync() ?? Task.CompletedTask;
+    private void Refresh() => StateHasChanged();
 }

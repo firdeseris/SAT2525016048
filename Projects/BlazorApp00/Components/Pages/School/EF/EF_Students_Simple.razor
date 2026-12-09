@@ -1,386 +1,246 @@
 @page "/ef_students_simple"
-
 @using DbContexts
-
 @using Microsoft.EntityFrameworkCore
-
 @using Entities
-
 @using Entity=Entities.Student
-
 @using Enums
-
 @using Extensions
-
 @inject IDbContextFactory<XDbContext> Factory
- 
+
 <PageTitle>Öğrenciler (EF Simple)</PageTitle>
 <h1>Öğrenciler (EF Simple)</h1>
- 
+
 @* EF sorgusunun filtre, sıralama ve sayfalama ölçütleri. *@
 <fieldset disabled="@busy">
-<legend>Filtre</legend>
-<label>Id<input type="number" @bind='filterId' /></label>
-<label>Ad<input @bind='filterFirstName' /></label>
-<label>Soyad<input @bind='filterLastName' /></label>
-<label>Cinsiyet
-<select @bind='filterGender'>
-<option value="">Tümü</option>
-
+    <legend>Filtre</legend>
+    <label>Id<input type="number" @bind='filterId' /></label>
+    <label>Ad<input @bind='filterFirstName' /></label>
+    <label>Soyad<input @bind='filterLastName' /></label>
+    <label>Cinsiyet
+        <select @bind='filterGender'>
+            <option value="">Tümü</option>
             @foreach (var gender in Enum.GetValues<Gender>())
-
             {
-<option value="@gender.ToInt()">@gender.DisplayText()</option>
-
+                <option value="@gender.ToInt()">@gender.DisplayText()</option>
             }
-</select>
-</label>
-<label>Bölüm
-<select @bind='filterDepartmentId'>
-<option value="">Tümü</option>
-
+        </select>
+    </label>
+    <label>Bölüm
+        <select @bind='filterDepartmentId'>
+            <option value="">Tümü</option>
             @foreach (var department in departments)
-
             {
-<option value="@department.Id">@department.Name</option>
-
+                <option value="@department.Id">@department.Name</option>
             }
-</select>
-</label>
-<button type="button" @onclick="FilterAsync">Listele</button>
+        </select>
+    </label>
+    <button type="button" @onclick="FilterAsync">Listele</button>
 </fieldset>
- 
+
 <fieldset disabled="@busy">
-<label>Sıralama
-<select @bind="orderBy" @bind:after="FilterAsync">
-
+    <label>Sıralama
+        <select @bind="orderBy" @bind:after="FilterAsync">
             @foreach (var field in sortFields)
-
             {
-<option value="@($"{field.Name} ASC")">@field.Label ↑</option>
-<option value="@($"{field.Name} DESC")">@field.Label ↓</option>
-
+                <option value="@($"{field.Name} ASC")">@field.Label ↑</option>
+                <option value="@($"{field.Name} DESC")">@field.Label ↓</option>
             }
-</select>
-</label>
-<label>Sayfa boyutu
-<select @bind="pageSize" @bind:after="FilterAsync">
-
+        </select>
+    </label>
+    <label>Sayfa boyutu
+        <select @bind="pageSize" @bind:after="FilterAsync">
             @foreach (var size in new[] { 5, 10, 20, 50 })
-
             {
-<option value="@size">@size</option>
-
+                <option value="@size">@size</option>
             }
-</select>
-</label>
-<button type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">Önceki</button>
-<span>@pageNumber / @totalPages · @totalCount kayıt</span>
-<button type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">Sonraki</button>
+        </select>
+    </label>
+    <button type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">Önceki</button>
+    <span>@pageNumber / @totalPages · @totalCount kayıt</span>
+    <button type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">Sonraki</button>
 </fieldset>
- 
+
 @* Ekleme, güncelleme ve silme aynı formda yapılır. *@
-
 @if (formOperation is { } operation)
-
 {
-<EditForm @key="editItem" Model="editItem" OnSubmit="SaveAsync">
-<DataAnnotationsValidator />
-<ValidationSummary />
-<fieldset disabled="@(busy || operation == Operation.Delete)">
-<legend>@operation.DisplayText()</legend>
-<label>Ad<InputText @bind-Value="editItem.FirstName" /></label>
-<label>Soyad<InputText @bind-Value="editItem.LastName" /></label>
-<label>Cinsiyet
-<InputSelect @bind-Value="editItem.Gender">
-
+    <EditForm @key="editItem" Model="editItem" OnSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <fieldset disabled="@(busy || operation == Operation.Delete)">
+            <legend>@operation.DisplayText()</legend>
+            <label>Ad<InputText @bind-Value="editItem.FirstName" /></label>
+            <label>Soyad<InputText @bind-Value="editItem.LastName" /></label>
+            <label>Cinsiyet
+                <InputSelect @bind-Value="editItem.Gender">
                     @foreach (var gender in Enum.GetValues<Gender>())
-
                     {
-<option value="@gender.ToInt()">@gender.DisplayText()</option>
-
+                        <option value="@gender.ToInt()">@gender.DisplayText()</option>
                     }
-</InputSelect>
-</label>
-<label>Bölüm
-<InputSelect @bind-Value="editItem.DepartmentId">
-<option value="">Bölüm seçin</option>
-
+                </InputSelect>
+            </label>
+            <label>Bölüm
+                <InputSelect @bind-Value="editItem.DepartmentId">
+                    <option value="">Bölüm seçin</option>
                     @foreach (var department in departments)
-
                     {
-<option value="@department.Id">@department.Name</option>
-
+                        <option value="@department.Id">@department.Name</option>
                     }
-</InputSelect>
-</label>
-</fieldset>
-<button type="submit" disabled="@busy">Kaydet</button>
-<button type="button" @onclick="CloseForm" disabled="@busy">Kapat</button>
-</EditForm>
-
+                </InputSelect>
+            </label>
+        </fieldset>
+        <button type="submit" disabled="@busy">Kaydet</button>
+        <button type="button" @onclick="CloseForm" disabled="@busy">Kapat</button>
+    </EditForm>
 }
- 
+
 <p>
-<button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">Yeni</button>
+    <button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">Yeni</button>
 </p>
-
 @if (!string.IsNullOrWhiteSpace(message))
-
 {
-<p role="status">@message</p>
-
+    <p role="status">@message</p>
 }
- 
+
 <table class="table">
-<thead>
-<tr><th>Id</th><th>Ad</th><th>Soyad</th><th>Cinsiyet</th><th>Bölüm</th><th>İşlemler</th></tr>
-</thead>
-<tbody>
-
+    <thead>
+        <tr><th>Id</th><th>Ad</th><th>Soyad</th><th>Cinsiyet</th><th>Bölüm</th><th>İşlemler</th></tr>
+    </thead>
+    <tbody>
         @foreach (var row in items)
-
         {
-<tr @key="row.Id">
-<td>@row.Id</td>
-<td>@row.FirstName</td>
-<td>@row.LastName</td>
-<td>@(row.Gender.ToEnum<Gender>().DisplayText())</td>
-<td>@row.Department?.Name</td>
-<td>
-<button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">Güncelle</button>
-<button type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">Sil</button>
-</td>
-</tr>
-
+            <tr @key="row.Id">
+                <td>@row.Id</td>
+                <td>@row.FirstName</td>
+                <td>@row.LastName</td>
+                <td>@(row.Gender.ToEnum<Gender>().DisplayText())</td>
+                <td>@row.Department?.Name</td>
+                <td>
+                    <button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">Güncelle</button>
+                    <button type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">Sil</button>
+                </td>
+            </tr>
         }
-</tbody>
+    </tbody>
 </table>
- 
+
 @code
-
 {
-
     private static readonly (string Name, string Label)[] sortFields = [(nameof(Entity.Id), "Id"), (nameof(Entity.FirstName), "Ad"), (nameof(Entity.LastName), "Soyad"), (nameof(Entity.Gender), "Cinsiyet"), (nameof(Entity.DepartmentId), "Bölüm")];
-
     private int? filterId;
-
     private string filterFirstName = "";
-
     private string filterLastName = "";
-
     private byte? filterGender;
-
     private int? filterDepartmentId;
-
     private List<Department> departments = [];
-
     private string orderBy = "Id ASC";
-
     private int pageNumber = 1, pageSize = 10, totalCount, totalPages = 1;
-
     private bool busy;
-
     private string? message;
-
     private List<Entity> items = [];
-
     private Operation? formOperation;
-
     private Entity editItem = new();
- 
+
     protected override Task OnInitializedAsync() => LoadAsync();
- 
+
     private async Task LoadAsync()
-
     {
-
         if (busy) return;
-
         busy = true;
-
         message = null;
-
         CloseForm();
-
         try
-
         {
-
             await using var db = await Factory.CreateDbContextAsync();
-
             departments = await db.Departments.AsNoTracking().OrderBy(item => item.Name).ToListAsync();
-
             var query = db.Students.Include(item => item.Department).AsNoTracking();
-
             if (filterId is { } id) query = query.Where(item => item.Id == id);
-
             if (!string.IsNullOrWhiteSpace(filterFirstName)) query = query.Where(item => item.FirstName != null && item.FirstName.Contains(filterFirstName.Trim()));
-
             if (!string.IsNullOrWhiteSpace(filterLastName)) query = query.Where(item => item.LastName != null && item.LastName.Contains(filterLastName.Trim()));
-
             if (filterGender is { } gender) query = query.Where(item => item.Gender == gender);
-
             if (filterDepartmentId is { } departmentId) query = query.Where(item => item.DepartmentId == departmentId);
-
             totalCount = await query.CountAsync();
-
             totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-
             pageNumber = Math.Clamp(pageNumber, 1, totalPages);
-
             query = orderBy switch
-
             {
-
                 "Id ASC" => query.OrderBy(item => item.Id),
-
                 "Id DESC" => query.OrderByDescending(item => item.Id),
-
                 "FirstName ASC" => query.OrderBy(item => item.FirstName).ThenBy(item => item.Id),
-
                 "FirstName DESC" => query.OrderByDescending(item => item.FirstName).ThenBy(item => item.Id),
-
                 "LastName ASC" => query.OrderBy(item => item.LastName).ThenBy(item => item.Id),
-
                 "LastName DESC" => query.OrderByDescending(item => item.LastName).ThenBy(item => item.Id),
-
                 "Gender ASC" => query.OrderBy(item => item.Gender).ThenBy(item => item.Id),
-
                 "Gender DESC" => query.OrderByDescending(item => item.Gender).ThenBy(item => item.Id),
-
                 "DepartmentId ASC" => query.OrderBy(item => item.DepartmentId).ThenBy(item => item.Id),
-
                 "DepartmentId DESC" => query.OrderByDescending(item => item.DepartmentId).ThenBy(item => item.Id),
-
                 _ => query.OrderBy(item => item.Id)
-
             };
-
             items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
-
         }
-
         catch (Exception) { message = "Kayıtlar okunamadı. Bağlantıyı ve filtreleri kontrol edin."; }
-
         finally { busy = false; }
-
     }
- 
+
     private Task FilterAsync() { pageNumber = 1; return LoadAsync(); }
- 
+
     private Task GoToPageAsync(int page)
-
     {
-
         pageNumber = Math.Clamp(page, 1, totalPages);
-
         return LoadAsync();
-
     }
- 
+
     private void OpenForm(Operation operation, Entity? item = null)
-
     {
-
         if (busy) return;
-
         formOperation = operation;
-
         editItem = item is null ? new Entity() : Clone(item);
-
     }
- 
+
     private void CloseForm() => formOperation = null;
- 
+
     private async Task SaveAsync(EditContext context)
-
     {
-
         if (busy || formOperation is null) return;
-
         if (formOperation != Operation.Delete && !context.Validate()) return;
-
         busy = true;
-
         message = null;
-
         var saved = false;
-
         try
-
         {
-
             await using var db = await Factory.CreateDbContextAsync();
-
             var entity = formOperation == Operation.Insert ? new Entity()
-
                 : await db.Students.FindAsync(editItem.Id) ?? throw new InvalidOperationException("Kayıt bulunamadı.");
-
             if (formOperation == Operation.Delete) db.Remove(entity);
-
             else
-
             {
-
                 entity.FirstName = editItem.FirstName;
-
                 entity.LastName = editItem.LastName;
-
                 entity.Gender = editItem.Gender;
-
                 entity.DepartmentId = editItem.DepartmentId;
-
                 if (formOperation == Operation.Insert) db.Add(entity);
-
             }
-
             await db.SaveChangesAsync();
-
             saved = true;
-
         }
-
         catch (Exception) { message = "Kayıt yapılamadı. Alanları ve bağlantıyı kontrol edin."; }
-
         finally { busy = false; }
-
         if (saved)
-
         {
-
             CloseForm();
-
             await LoadAsync();
-
             message ??= "Kayıt işlemi tamamlandı.";
-
         }
-
     }
- 
+
     private static Entity Clone(Entity item) => new()
-
     {
-
         Id = item.Id,
-
         FirstName = item.FirstName,
-
         LastName = item.LastName,
-
         Gender = item.Gender,
-
         DepartmentId = item.DepartmentId,
-
         ImagePath = item.ImagePath,
-
         CreatedBy = item.CreatedBy,
-
         CreatedDateTime = item.CreatedDateTime
-
     };
-
 }
-
- 

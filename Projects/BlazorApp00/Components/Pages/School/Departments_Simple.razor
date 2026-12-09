@@ -1,306 +1,198 @@
 @page "/departments-simple"
-
 @using DbModels
-
 @using DbProviders
-
 @using Entities
-
 @using Entity=Entities.Department
-
 @using Enums
-
 @using Extensions
-
 @inject IDbModel<Entity> dbModel
-
 @inject IDbProvider<Entity> dbProvider
- 
- 
+
+
 <PageTitle>Bölümler (Simple)</PageTitle>
 <h1>Bölümler (Simple)</h1>
- 
+
 @* GET ölçütleri: Where ve Pagination doğrudan DbModel üzerinde tutulur. *@
 <fieldset disabled="@dbModel.IsBusy">
-<legend>Filtre</legend>
-<label>Id<input @bind='dbModel.Where["Id"]' /></label>
-<label>Bölüm adı<input @bind='dbModel.Where["Name"]' /></label>
-<button type="button" @onclick="FilterAsync">Listele</button>
+    <legend>Filtre</legend>
+    <label>Id<input @bind='dbModel.Where["Id"]' /></label>
+    <label>Bölüm adı<input @bind='dbModel.Where["Name"]' /></label>
+    <button type="button" @onclick="FilterAsync">Listele</button>
 </fieldset>
- 
+
 <fieldset disabled="@dbModel.IsBusy">
-<label>Sıralama
-<select @bind="dbModel.Pagination.OrderBy" @bind:after="FilterAsync">
-
+    <label>Sıralama
+        <select @bind="dbModel.Pagination.OrderBy" @bind:after="FilterAsync">
             @foreach (var field in sortFields)
-
             {
-<option value="@($"{field.Name} ASC")">@field.Label ↑</option>
-<option value="@($"{field.Name} DESC")">@field.Label ↓</option>
-
+                <option value="@($"{field.Name} ASC")">@field.Label ↑</option>
+                <option value="@($"{field.Name} DESC")">@field.Label ↓</option>
             }
-</select>
-</label>
-<label>Sayfa boyutu
-<select @bind="dbModel.Pagination.PageSize" @bind:after="FilterAsync">
-
+        </select>
+    </label>
+    <label>Sayfa boyutu
+        <select @bind="dbModel.Pagination.PageSize" @bind:after="FilterAsync">
             @foreach (var size in new[] { 5, 10, 20, 50 })
-
             {
-<option value="@size">@size</option>
-
+                <option value="@size">@size</option>
             }
-</select>
-</label>
-<button type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber - 1)" disabled="@(dbModel.Pagination.PageNumber <= 1)">Önceki</button>
-<span>@dbModel.Pagination.PageNumber / @dbModel.Pagination.TotalPageCount · @dbModel.Pagination.TotalRecordCount kayıt</span>
-<button type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber + 1)" disabled="@(dbModel.Pagination.PageNumber >= dbModel.Pagination.TotalPageCount)">Sonraki</button>
+        </select>
+    </label>
+    <button type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber - 1)" disabled="@(dbModel.Pagination.PageNumber <= 1)">Önceki</button>
+    <span>@dbModel.Pagination.PageNumber / @dbModel.Pagination.TotalPageCount · @dbModel.Pagination.TotalRecordCount kayıt</span>
+    <button type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber + 1)" disabled="@(dbModel.Pagination.PageNumber >= dbModel.Pagination.TotalPageCount)">Sonraki</button>
 </fieldset>
- 
+
 @* Form değişiklikleri önce DbModel.Items içine alınır. SET, Kaydet düğmesiyle çalışır. *@
-
 @if (formOperation is { } operation)
-
 {
-<EditForm @key="editItem" Model="editItem" OnSubmit="StageForm">
-<DataAnnotationsValidator />
-<ValidationSummary />
-<fieldset disabled="@(dbModel.IsBusy || operation == Operation.Delete)">
-<legend>@operation.DisplayText()</legend>
-<label>Bölüm adı<InputText @bind-Value="editItem.Name" /></label>
-</fieldset>
-<button type="submit" disabled="@dbModel.IsBusy">Listeye uygula</button>
-<button type="button" @onclick="CloseForm" disabled="@dbModel.IsBusy">Kapat</button>
-</EditForm>
-
+    <EditForm @key="editItem" Model="editItem" OnSubmit="StageForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <fieldset disabled="@(dbModel.IsBusy || operation == Operation.Delete)">
+            <legend>@operation.DisplayText()</legend>
+            <label>Bölüm adı<InputText @bind-Value="editItem.Name" /></label>
+        </fieldset>
+        <button type="submit" disabled="@dbModel.IsBusy">Listeye uygula</button>
+        <button type="button" @onclick="CloseForm" disabled="@dbModel.IsBusy">Kapat</button>
+    </EditForm>
 }
- 
-<p>
-<button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@dbModel.IsBusy">Yeni</button>
-<button type="button" @onclick="SaveAsync" disabled="@(dbModel.IsBusy || !dbModel.HasChanges)">Veritabanına kaydet</button>
 
+<p>
+    <button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@dbModel.IsBusy">Yeni</button>
+    <button type="button" @onclick="SaveAsync" disabled="@(dbModel.IsBusy || !dbModel.HasChanges)">Veritabanına kaydet</button>
     Listeye alınan değişiklikler Kaydet ile veritabanına gönderilir.
 </p>
-
 @if (!string.IsNullOrWhiteSpace(dbModel.Message))
-
 {
-<p role="status">@(dbModel.IsError ? "Hata: " : "")@dbModel.Message</p>
-
+    <p role="status">@(dbModel.IsError ? "Hata: " : "")@dbModel.Message</p>
 }
- 
+
 <table class="table">
-<thead>
-<tr><th>Id</th><th>Bölüm adı</th><th>Bekleyen işlem</th><th>İşlemler</th></tr>
-</thead>
-<tbody>
-
+    <thead>
+        <tr><th>Id</th><th>Bölüm adı</th><th>Bekleyen işlem</th><th>İşlemler</th></tr>
+    </thead>
+    <tbody>
         @foreach (var row in dbModel.Items)
-
         {
-<tr @key="row">
-<td>@row.Item.Id</td>
-<td>@row.Item.Name</td>
-<td>@row.Operation?.DisplayText()</td>
-<td>
-<button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@dbModel.IsBusy">Güncelle</button>
-<button type="button" @onclick="() => DeleteRow(row)" disabled="@dbModel.IsBusy">Sil</button>
-
+            <tr @key="row">
+                <td>@row.Item.Id</td>
+                <td>@row.Item.Name</td>
+                <td>@row.Operation?.DisplayText()</td>
+                <td>
+                    <button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@dbModel.IsBusy">Güncelle</button>
+                    <button type="button" @onclick="() => DeleteRow(row)" disabled="@dbModel.IsBusy">Sil</button>
                     @if (row.Operation.HasValue)
-
                     {
-<button type="button" @onclick="() => Cancel(row)" disabled="@dbModel.IsBusy">İptal</button>
-
+                        <button type="button" @onclick="() => Cancel(row)" disabled="@dbModel.IsBusy">İptal</button>
                     }
-</td>
-</tr>
-
+                </td>
+            </tr>
         }
-</tbody>
+    </tbody>
 </table>
- 
+
 @code
-
 {
-
     private static readonly (string Name, string Label)[] sortFields = [(nameof(Entity.Id), "Id"), (nameof(Entity.Name), "Bölüm adı")];
-
     private Operation? formOperation;
-
     private DbItem<Entity>? formSource;
-
     private Entity editItem = new();
- 
+
     protected override async Task OnInitializedAsync()
-
     {
-
         dbModel.GetProcedure = "School.Sp_Get_Departments";
-
         dbModel.SetProcedure = "School.Sp_Set_Departments";
-
         await LoadAsync();
- 
+
     }
- 
+
     // GET: UI -> DbModel (Where/Pagination) -> DbProvider -> UOW -> DB (SP).
-
     // Dönüş: DB (SP) -> UOW (DataTable) -> DbProvider -> DbModel (Items/Pagination) -> UI.
-
     private async Task LoadAsync()
-
     {
-
         if (dbModel.IsBusy) return;
-
         CloseForm();
-
         await dbProvider.GetItemsAsync(dbModel);
-
     }
- 
+
     private Task FilterAsync()
-
     {
-
         dbModel.Pagination.PageNumber = 1;
-
         return LoadAsync();
-
     }
- 
+
     private Task GoToPageAsync(int page)
-
     {
-
         dbModel.Pagination.PageNumber = Math.Clamp(page, 1, Math.Max(1, dbModel.Pagination.TotalPageCount));
-
         return LoadAsync();
-
     }
- 
+
     // SET: UI -> DbModel.Items (Operation) -> DbProvider -> UOW -> DB (SP).
-
     // DbProvider sonuç mesajını modele yazar; başarılı SET sonrasında GET ile listeyi yeniler.
-
     private async Task SaveAsync()
-
     {
-
         if (dbModel.IsBusy) return;
-
         await dbProvider.SetItemsAsync(dbModel);
-
         if (!dbModel.IsError) CloseForm();
-
     }
- 
+
     private void OpenForm(Operation operation, DbItem<Entity>? row = null)
-
     {
-
         if (dbModel.IsBusy) return;
-
         formSource = row;
-
         formOperation = row is not null && row.Original is null ? Operation.Insert : operation;
-
         editItem = row is null ? new Entity() : Clone(row.Item);
-
     }
- 
+
     private void StageForm(EditContext context)
-
     {
-
         if (dbModel.IsBusy || formOperation is null) return;
-
         if (formOperation != Operation.Delete && !context.Validate()) return;
-
         if (formSource is null)
-
         {
-
             dbModel.Items.Insert(0, new DbItem<Entity>(editItem, true));
-
         }
-
         else
-
         {
-
             formSource.Item = editItem;
-
             formSource.Operation = formOperation;
-
             formSource.Selected = true;
-
         }
-
         CloseForm();
-
     }
- 
+
     private void CloseForm()
-
     {
-
         formOperation = null;
-
         formSource = null;
-
     }
- 
+
     private void DeleteRow(DbItem<Entity> row)
-
     {
-
         if (dbModel.IsBusy) return;
-
         if (row.Original is null) Cancel(row);
-
         else OpenForm(Operation.Delete, row);
-
     }
- 
+
     private void Cancel(DbItem<Entity> row)
-
     {
-
         if (dbModel.IsBusy) return;
-
         if (ReferenceEquals(formSource, row)) CloseForm();
-
         if (row.Original is null) dbModel.Items.Remove(row);
-
         else
-
         {
-
             row.Item = row.Original;
-
             row.Operation = null;
-
             row.Selected = false;
-
         }
-
     }
- 
+
     private static Entity Clone(Entity item) => new()
-
     {
-
         Id = item.Id,
-
         Name = item.Name,
-
         CreatedBy = item.CreatedBy,
-
         CreatedDateTime = item.CreatedDateTime
-
     };
-
 }
-
- 

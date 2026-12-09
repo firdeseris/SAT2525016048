@@ -14,7 +14,7 @@ public class Student : BaseEntityCreated, IBaseEntityFirstAndLastName
     public string? FirstName { get; set; }
 
     public string? LastName { get; set; }
-    
+
     public byte Gender { get; set; }
 
     [Required(ErrorMessage = "Bölüm seçimi zorunludur.")]

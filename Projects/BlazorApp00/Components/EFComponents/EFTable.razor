@@ -8,79 +8,30 @@
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<XDbContext> Factory
 
-<h1>@Title</h1>
+<button type="button" @onclick="() => Open(Operation.Insert)" disabled="@Model.IsBusy">Yeni</button>
 
-<div class="d-flex flex-wrap gap-2 mb-3">
-    <label>
-        Filtre alanı
-        <select class="form-select" @bind="filterProperty" disabled="@busy">
-            @foreach (var column in Columns.Where(column => column.Filterable))
-            {
-                <option value="@column.Property">@column.Title</option>
-            }
-        </select>
-    </label>
-    <label>
-        Değer
-        <input class="form-control" @bind="filterValue" disabled="@busy" />
-    </label>
-    <button class="btn btn-secondary align-self-end" @onclick="ResetPage" disabled="@busy">Filtrele</button>
-    <label>
-        Sıralama
-        <select class="form-select" @bind="sortProperty" @bind:after="ResetPage" disabled="@busy">
-            @foreach (var column in Columns)
-            {
-                <option value="@column.Property">@column.Title</option>
-            }
-        </select>
-    </label>
-    <label>
-        Yön
-        <select class="form-select" @bind="descending" @bind:after="ResetPage" disabled="@busy">
-            <option value="false">Artan</option>
-            <option value="true">Azalan</option>
-        </select>
-    </label>
-    <label>
-        Sayfa boyutu
-        <select class="form-select" @bind="pageSize" @bind:after="ResetPage" disabled="@busy">
-            @foreach (var size in new[] { 5, 10, 20, 50, 100 })
-            {
-                <option value="@size">@size</option>
-            }
-        </select>
-    </label>
-</div>
-
-<div class="d-flex align-items-center gap-2 mb-3">
-    <button class="btn btn-outline-secondary" @onclick="Previous" disabled="@(busy || pageNumber <= 1)">Önceki</button>
-    <span>Sayfa @pageNumber / @totalPages · @totalCount kayıt</span>
-    <button class="btn btn-outline-secondary" @onclick="Next" disabled="@(busy || pageNumber >= totalPages)">Sonraki</button>
-    <button class="btn btn-@Operation.Insert.Color() ms-auto" @onclick="() => Open(Operation.Insert)" disabled="@busy">Yeni</button>
-</div>
-
-@if (message is not null)
+@if (Model.Message is not null)
 {
-    <p role="status">@message</p>
+    <p role="status">@Model.Message</p>
 }
 
 @if (operation.HasValue)
 {
-    <EditForm Model="current" OnSubmit="Save" class="border rounded p-3 mb-3">
+    <EditForm Model="current" OnSubmit="Save">
         <DataAnnotationsValidator />
         <ValidationSummary />
         <p>Id: @current.Id</p>
-        <fieldset class="d-flex flex-wrap gap-2" disabled="@(busy || operation == Operation.Delete)">
+        <fieldset disabled="@(Model.IsBusy || operation == Operation.Delete)">
             @EditFields(current)
         </fieldset>
-        <div class="d-flex gap-2 mt-2">
-            <button class="btn btn-@(operation.Value.Color())" type="submit" disabled="@busy">@(operation == Operation.Delete ? "Sil" : "Kaydet")</button>
-            <button class="btn btn-secondary" type="button" @onclick="Cancel" disabled="@busy">Vazgeç</button>
+        <div>
+            <button type="submit" disabled="@Model.IsBusy">@(operation == Operation.Delete ? "Sil" : "Kaydet")</button>
+            <button type="button" @onclick="Cancel" disabled="@Model.IsBusy">Vazgeç</button>
         </div>
     </EditForm>
 }
 
-<table class="table table-striped">
+<table class="table">
     <thead>
         <tr>
             @foreach (var column in Columns)
@@ -91,7 +42,7 @@
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in items)
+        @foreach (var item in Model.Items)
         {
             <tr @key="item.Id">
                 @foreach (var column in Columns)
@@ -99,8 +50,8 @@
                     <td>@column.Text(item)</td>
                 }
                 <td>
-                    <button class="btn btn-sm btn-outline-@Operation.Update.Color()" @onclick="() => Open(Operation.Update, item.Id)" disabled="@busy">Güncelle</button>
-                    <button class="btn btn-sm btn-outline-@Operation.Delete.Color()" @onclick="() => Open(Operation.Delete, item.Id)" disabled="@busy">Sil</button>
+                    <button @onclick="() => Open(Operation.Update, item.Id)" disabled="@Model.IsBusy">Güncelle</button>
+                    <button @onclick="() => Open(Operation.Delete, item.Id)" disabled="@Model.IsBusy">Sil</button>
                 </td>
             </tr>
         }
@@ -109,50 +60,38 @@
 
 @code
 {
-    [Parameter, EditorRequired] public string Title { get; set; } = "";
-    [Parameter, EditorRequired] public IReadOnlyList<EFColumn<TItem>> Columns { get; set; } = [];
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnStateChanged { get; set; }
+    private IReadOnlyList<EFColumn<TItem>> Columns => Model.Columns;
     [Parameter, EditorRequired] public RenderFragment<TItem> EditFields { get; set; } = default!;
     [Parameter] public Func<IQueryable<TItem>, IQueryable<TItem>>? Include { get; set; }
     [Parameter] public EventCallback BeforeEdit { get; set; }
 
-    private TItem[] items = [];
     private TItem current = new();
     private Operation? operation;
-    private string filterProperty = "";
-    private string filterValue = "";
-    private string sortProperty = nameof(IBaseEntity.Id);
-    private bool descending;
-    private int pageNumber = 1;
-    private int pageSize = 5;
-    private int totalCount;
-    private int totalPages = 1;
-    private bool busy;
-    private string? message;
 
-    protected override void OnInitialized() => filterProperty = Columns.First(column => column.Filterable).Property;
+    protected override void OnInitialized() => Model.FilterProperty = Columns.First(column => column.Filterable).Property;
 
     protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Initialize() : Task.CompletedTask;
 
     private async Task Initialize()
     {
-        await Load();
+        await ReloadAsync();
         await InvokeAsync(StateHasChanged);
     }
 
-    private Task ResetPage() { pageNumber = 1; return Load(); }
-    private Task Previous() { pageNumber = Math.Max(1, pageNumber - 1); return Load(); }
-    private Task Next() { pageNumber = Math.Min(totalPages, pageNumber + 1); return Load(); }
     private void Cancel() { operation = null; current = new(); }
 
-    private async Task Load()
+    public async Task ReloadAsync()
     {
-        if (busy) return;
-        busy = true;
-        message = null;
+        if (Model.IsBusy) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
         Cancel();
         try { await Read(); }
-        catch (Exception) { message = "Kayıtlar okunamadı. Filtreyi ve bağlantıyı kontrol edin."; }
-        finally { busy = false; }
+        catch (Exception) { Model.Message = "Kayıtlar okunamadı. Filtreyi ve bağlantıyı kontrol edin."; }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
     }
 
     private async Task Read()
@@ -160,19 +99,20 @@
         await using var db = await Factory.CreateDbContextAsync();
         IQueryable<TItem> query = db.Set<TItem>().AsNoTracking();
         if (Include is not null) query = Include(query);
-        query = EFQuery.Filter(query, Columns.Single(column => column.Property == filterProperty), filterValue);
-        totalCount = await query.CountAsync();
-        totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
-        pageNumber = Math.Clamp(pageNumber, 1, totalPages);
-        items = await EFQuery.Sort(query, Columns.Single(column => column.Property == sortProperty), descending)
-            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToArrayAsync();
+        query = EFQuery.Filter(query, Columns.Single(column => column.Property == Model.FilterProperty), Model.FilterValue);
+        Model.TotalCount = await query.CountAsync();
+        Model.TotalPages = Math.Max(1, (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize));
+        Model.PageNumber = Math.Clamp(Model.PageNumber, 1, Model.TotalPages);
+        Model.Items = await EFQuery.Sort(query, Columns.Single(column => column.Property == Model.SortProperty), Model.Descending)
+            .Skip((Model.PageNumber - 1) * Model.PageSize).Take(Model.PageSize).ToArrayAsync();
     }
 
     private async Task Open(Operation action, int id = 0)
     {
-        if (busy) return;
-        busy = true;
-        message = null;
+        if (Model.IsBusy) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
         try
         {
             await BeforeEdit.InvokeAsync();
@@ -180,15 +120,16 @@
             current = action == Operation.Insert ? new() : await db.Set<TItem>().AsNoTracking().SingleAsync(item => item.Id == id);
             operation = action;
         }
-        catch (Exception) { message = "Kayıt açılamadı. Listeyi yenileyin."; }
-        finally { busy = false; }
+        catch (Exception) { Model.Message = "Kayıt açılamadı. Listeyi yenileyin."; }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
     }
 
     private async Task Save(EditContext context)
     {
-        if (busy || !operation.HasValue || operation != Operation.Delete && !context.Validate()) return;
-        busy = true;
-        message = null;
+        if (Model.IsBusy || !operation.HasValue || operation != Operation.Delete && !context.Validate()) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
         var saved = false;
         try
         {
@@ -205,12 +146,12 @@
             saved = true;
             Cancel();
             await Read();
-            message = "Kayıt işlemi tamamlandı.";
+            Model.Message = "Kayıt işlemi tamamlandı.";
         }
         catch (Exception)
         {
-            message = saved ? "Kayıt tamamlandı; liste yenilenemedi." : "Kayıt yapılamadı. Alanları ve bağlantıyı kontrol edin.";
+            Model.Message = saved ? "Kayıt tamamlandı; liste yenilenemedi." : "Kayıt yapılamadı. Alanları ve bağlantıyı kontrol edin.";
         }
-        finally { busy = false; }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
     }
 }

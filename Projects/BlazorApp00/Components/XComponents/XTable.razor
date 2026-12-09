@@ -237,11 +237,21 @@
                             }
                         </td>
                     }
-                    @* Formda güncelleme ve silme *@
+                    @* Bekleyen işlemi iptal etme, formda güncelleme ve silme *@
                     @if (ShowFormActions)
                     {
                         <td class="text-nowrap">
                             <span class="d-inline-flex gap-1">
+                                @if (row.Operation.HasValue)
+                                {
+                                    <button type="button"
+                                            class="btn border-0 btn-outline-@UIAction.Cancel.Color()"
+                                            title="@UIAction.Cancel.DisplayText()"
+                                            @onclick="() => Cancel(row)"
+                                            disabled="@Model.IsBusy">
+                                        @UIAction.Cancel.Symbol()
+                                    </button>
+                                }
                                 <button type="button"
                                         class="btn border-0 btn-outline-@Operation.Update.Color()"
                                         title="Formda güncelle"
