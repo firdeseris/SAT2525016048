@@ -1,0 +1,375 @@
+@page "/manage/languages"
+@implements IDisposable
+@attribute [NavMenuAuthorize("manage/languages")]
+@using System.Data
+@inject LanguageAdministrationService Administration
+
+<XPageTitle Title="LanguageFiles" />
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert @(error ? "alert-danger" : "alert-success")"
+         role="alert">@message</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <button class="btn btn-primary"
+            disabled="@busy"
+            @onclick="SaveAsync">
+        Save
+    </button>
+    <button class="btn btn-outline-info"
+            disabled="@busy"
+            @onclick="LoadAsync">
+        Refresh
+    </button>
+    <button class="btn btn-outline-success"
+            disabled="@(busy || table is null)"
+            @onclick="AddRow">
+        AddKey
+    </button>
+    <button class="btn btn-outline-warning"
+            disabled="@(busy || selected.Count == 0)"
+            @onclick="EditSelected">
+        EditSelected
+    </button>
+    <button class="btn btn-outline-danger"
+            disabled="@(busy || selected.Count == 0)"
+            @onclick="DeleteSelected">
+        DeleteSelected
+    </button>
+</div>
+
+@if (table is not null)
+{
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <input class="form-control w-auto"
+               placeholder="KeyOrTranslation"
+               aria-label="Search"
+               value="@search"
+               @oninput="Search"
+               disabled="@busy" />
+        <input class="form-control w-auto"
+               placeholder="LanguageCode (it, en-US...)"
+               aria-label="NewLanguageCode"
+               @bind="newLanguage"
+               disabled="@busy" />
+        <button class="btn btn-outline-success"
+                disabled="@busy"
+                @onclick="AddLanguage">
+            AddLanguage
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>
+                        <input type="checkbox"
+                               aria-label="SelectPage"
+                               disabled="@busy"
+                               checked="@(PageRows.Any() && PageRows.All(selected.Contains))"
+                               @onchange="SelectPage" />
+                           </th>
+                    @foreach (DataColumn column in table.Columns)
+                    {
+                        <th>
+                            <button class="btn btn-link p-0 text-nowrap"
+                                    @onclick="() => Sort(column.ColumnName)">
+                                @(column.ColumnName == "Key" ? "Key" : LanguageFiles.Culture(column.ColumnName).EnglishName)
+                                @(sortColumn == column.ColumnName ? descending ? "▼" : "▲" : "")
+                            </button>
+                        </th>
+                    }
+                    <th>
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in PageRows)
+                {
+                    <tr @key="row"
+                        class="@(row.RowState == DataRowState.Unchanged ? "" : "table-warning")">
+                        <td>
+                            <input type="checkbox"
+                                   aria-label="SelectRow"
+                                   checked="@selected.Contains(row)"
+                                   disabled="@busy"
+                                   @onchange="e => Select(row, e.Value is true)" /></td>
+                        @foreach (DataColumn column in table.Columns)
+                        {
+                            <td>
+                                @if (editing.Contains(row))
+                                {
+                                    <input class="form-control form-control-sm"
+                                           style="min-width: 10rem"
+                                           aria-label="@column.ColumnName"
+                                           value="@row[column]"
+                                           @onchange="e => Change(row, column, e.Value?.ToString() ?? string.Empty)"
+                                           disabled="@busy" />
+                                }
+                                else
+                                {
+                                    @row[column]
+                                }
+                            </td>
+                        }
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-warning"
+                                    disabled="@busy"
+                                    @onclick="() => ToggleEdit(row)">
+                                @(editing.Contains(row) ? "Done" : "Edit")
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    disabled="@busy"
+                                    @onclick="() => Delete(row)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary"
+                disabled="@(page == 1)"
+                @onclick="() => page--">
+            Previous
+        </button>
+        <span>@(page) / @PageCount — @filtered.Length records</span>
+        <button class="btn btn-sm btn-outline-secondary"
+                disabled="@(page == PageCount)"
+                @onclick="() => page++">
+            Next
+        </button>
+        <select class="form-select form-select-sm w-auto"
+                aria-label="PageSize"
+                value="@pageSize"
+                @onchange="PageSizeChanged">
+            <option value="10">
+                10
+            </option>
+            <option value="25">
+                25
+            </option>
+            <option value="50">
+                50
+            </option>
+        </select>
+    </div>
+}
+
+@code
+{
+    private DataTable? table;
+
+    private DataRow[] filtered = [];
+
+    private readonly HashSet<DataRow> selected = [];
+
+    private readonly HashSet<DataRow> editing = [];
+
+    private string search = "";
+
+    private string sortColumn = "Key";
+
+    private string newLanguage = "";
+
+    private string message = "";
+
+    private bool descending;
+
+    private bool busy;
+
+    private bool error;
+
+    private int page = 1;
+
+    private int pageSize = 25;
+
+    private int PageCount => Math.Max(1, (filtered.Length + pageSize - 1) / pageSize);
+
+    private IEnumerable<DataRow> PageRows => filtered.Skip((page - 1) * pageSize).Take(pageSize);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        await LoadAsync();
+        StateHasChanged();
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        message = "";
+        error = false;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            error = true;
+            message = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task LoadAsync() => RunAsync(async () => SetTable(await Administration.LoadAsync()));
+
+    private Task SaveAsync() =>
+        RunAsync(async () =>
+    {
+        if (table is null)
+            return;
+        SetTable(await Administration.SaveAsync(table));
+        message = "Language files saved. Refresh the page to display new languages and translations.";
+    });
+
+    private void SetTable(DataTable value)
+    {
+        table?.Dispose();
+        table = value;
+        selected.Clear();
+        editing.Clear();
+        RefreshView();
+    }
+
+    private void RefreshView()
+    {
+        if (table is null)
+            return;
+        var rows = table.AsEnumerable()
+            .Where(row => row.RowState != DataRowState.Deleted)
+            .Where(row => table.Columns
+            .Cast<DataColumn>()
+            .Any(column => row[column].ToString()!.Contains(search, StringComparison.OrdinalIgnoreCase)));
+        filtered = (descending
+            ? rows.OrderByDescending(row => row[sortColumn].ToString(), StringComparer.CurrentCultureIgnoreCase)
+            : rows.OrderBy(row => row[sortColumn].ToString(), StringComparer.CurrentCultureIgnoreCase)).ToArray();
+        page = Math.Clamp(page, 1, PageCount);
+    }
+
+    private void Search(ChangeEventArgs args)
+    {
+        search = args.Value?.ToString() ?? "";
+        page = 1;
+        RefreshView();
+    }
+
+    private void Sort(string column)
+    {
+        descending = sortColumn == column && !descending;
+        sortColumn = column;
+        RefreshView();
+    }
+
+    private void PageSizeChanged(ChangeEventArgs args)
+    {
+        pageSize = int.Parse(args.Value!.ToString()!);
+        page = 1;
+    }
+
+    private void Select(DataRow row, bool value)
+    {
+        if (value)
+            selected.Add(row);
+        else
+            selected.Remove(row);
+    }
+
+    private void SelectPage(ChangeEventArgs args)
+    {
+        foreach (var row in PageRows)
+            Select(row, args.Value is true);
+    }
+
+    private void ToggleEdit(DataRow row)
+    {
+        if (!editing.Remove(row))
+            editing.Add(row);
+    }
+
+    private void EditSelected() => editing.UnionWith(selected);
+
+    private void Change(DataRow row, DataColumn column, string value)
+    {
+        try
+        {
+            if (column.ColumnName == "Key" && string.IsNullOrWhiteSpace(value))
+                throw new InvalidOperationException("The key cannot be empty.");
+            row[column] = column.ColumnName == "Key" ? value.Trim() : value;
+            message = "";
+            RefreshView();
+        }
+        catch (Exception ex) when (ex is ConstraintException or InvalidOperationException)
+        {
+            error = true;
+            message = ex.Message;
+        }
+    }
+
+    private void AddRow()
+    {
+        if (table is null)
+            return;
+        var key = "NewKey";
+        for (var i = 1; table.Rows.Find(key) is not null; i++)
+            key = "NewKey" + i;
+        var row = table.NewRow();
+        row["Key"] = key;
+        table.Rows.Add(row);
+        editing.Add(row);
+        search = "";
+        RefreshView();
+        page = Array.IndexOf(filtered, row) / pageSize + 1;
+    }
+
+    private void Delete(DataRow row)
+    {
+        selected.Remove(row);
+        editing.Remove(row);
+        row.Delete();
+        RefreshView();
+    }
+
+    private void DeleteSelected()
+    {
+        foreach (var row in selected.ToArray())
+            Delete(row);
+    }
+
+    private void AddLanguage()
+    {
+        if (table is null)
+            return;
+        try
+        {
+            var code = LanguageFiles.Culture(newLanguage.Trim()).Name;
+            if (code == "Key" || table.Columns.Contains(code))
+                throw new InvalidOperationException("This language already exists.");
+            var column = table.Columns.Add(code, typeof(string));
+            column.DefaultValue = "";
+            column.ExtendedProperties["New"] = true;
+            newLanguage = "";
+            message = "The new language will be created with Save. Enter translations in the edited rows.";
+            error = false;
+        }
+        catch (Exception ex) when (ex is CultureNotFoundException or InvalidOperationException)
+        {
+            error = true;
+            message = ex.Message;
+        }
+    }
+
+    public void Dispose() => table?.Dispose();
+}

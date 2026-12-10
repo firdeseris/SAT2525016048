@@ -1,33 +1,29 @@
 using Attributes;
-
+ 
 namespace Enums;
-
+ 
 public enum Operation
- 
+
 {
- 
-    [DisplayText("Ekleme")]
- 
-    [Symbol("+")]
- 
-    [Color("success")]
- 
+
+    [Color("success"), LocalizationAttribute("Insert")]
+
+    [Symbol("➕")]
+
     Insert = 1,
+ 
+    [Color("warning"), LocalizationAttribute("Update")]
 
-    [DisplayText("Güncelleme")]
- 
-    [Symbol("~")]
- 
-    [Color("warning")]
- 
+    [Symbol("✏️")]
+
     Update = 0,
+ 
+    [Color("danger"), LocalizationAttribute("Delete")]
 
-    [DisplayText("Silme")]
- 
-    [Symbol("-")]
- 
-    [Color("danger")]
- 
-    Delete = -1
- 
+    [Symbol("🗑️")]
+
+    Delete = -1,
+
 }
+
+ 

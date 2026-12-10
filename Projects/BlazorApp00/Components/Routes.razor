@@ -1,11 +1,45 @@
 ﻿@using BlazorApp00.Components.Account.Shared
+@implements IDisposable
+@inject NavMenuService menu
+
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
-            <NotAuthorized>
-                <RedirectToLogin />
+        <AuthorizeRouteView RouteData="routeData"
+                            DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized Context="state">
+                @if (state.User.Identity?.IsAuthenticated == true)
+                {
+                    <h1>
+                        Erişim reddedildi
+                    </h1>
+                    <p>Bu sayfaya erişim yetkiniz bulunmuyor.</p>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
             </NotAuthorized>
         </AuthorizeRouteView>
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        <FocusOnNavigate RouteData="routeData"
+                         Selector="h1" />
     </Found>
 </Router>
+
+@code
+{
+    private bool disposed;
+
+    protected override void OnInitialized() => menu.Changed += OnAccessChanged;
+
+    private void OnAccessChanged()
+    {
+        if (!disposed)
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        menu.Changed -= OnAccessChanged;
+    }
+}

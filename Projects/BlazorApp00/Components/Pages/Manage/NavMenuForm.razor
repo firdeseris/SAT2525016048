@@ -1,0 +1,120 @@
+@inject ModalService modal
+
+<div class="row g-2">
+    <div class="col-sm-6">
+        <label class="form-label"
+               for="menu-text">Title</label>
+        <input id="menu-text"
+               class="form-control"
+               maxlength="100"
+               @bind="Model.Text" />
+    </div>
+    <div class="col-sm-6">
+        <label class="form-label"
+               for="menu-group">Group</label>
+        <input id="menu-group"
+               class="form-control"
+               list="menu-groups"
+               @bind="Model.Group" />
+    </div>
+    <div class="col-12">
+        <label class="form-label"
+               for="menu-url">URL</label>
+        <input id="menu-url"
+               class="form-control"
+               @bind="Model.Url"
+               disabled="@protectedItem" />
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label"
+               for="menu-icon">Icon</label>
+        <input id="menu-icon"
+               class="form-control"
+               @bind="Model.Icon" />
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label"
+               for="menu-color">Color</label>
+        <input id="menu-color"
+               type="color"
+               class="form-control form-control-color"
+               @bind="Model.Color" />
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label"
+               for="menu-order">Order</label>
+        <input id="menu-order"
+               type="number"
+               class="form-control"
+               @bind="Model.Order" />
+    </div>
+    <div class="col-12 d-flex gap-3">
+        <label>
+            <input type="checkbox"
+                   @bind="Model.ShowInMenu"
+                   disabled="@protectedItem" /> ShowInMenu</label>
+        <label>
+            <input type="checkbox"
+                   @bind="Model.AllowAnonymous"
+                   disabled="@protectedItem" /> Public</label>
+    </div>
+    <div class="col-12">
+        <fieldset disabled="@(protectedItem || Model.AllowAnonymous)">
+            <legend class="fs-6">AllowedRoles</legend>
+            @foreach (var role in Roles)
+            {
+                <label class="me-3 mb-2">
+                    <input type="checkbox"
+                           checked="@Model.Roles.Contains(role)"
+                           @onchange="e => ToggleRole(role, e.Value is true)" /> @role
+                </label>
+            }
+        </fieldset>
+    </div>
+    <div class="col-12 d-flex gap-2">
+        <button class="btn @(IsNew ? "btn-success" : "btn-warning")"
+                @onclick="() => modal.Close(true)">
+            ApplyToList
+        </button>
+        <button class="btn btn-outline-secondary"
+                @onclick="() => modal.Close()">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<datalist id="menu-groups">
+    @foreach (var group in Groups)
+    {
+        <option value="@group">
+        </option>
+    }
+</datalist>
+
+@code
+{
+    [Parameter, EditorRequired]
+    public NavMenuItem Model { get; set; } = default!;
+
+    [Parameter]
+    public string[] Roles { get; set; } = [];
+
+    [Parameter]
+    public string[] Groups { get; set; } = [];
+
+    [Parameter]
+    public bool IsNew { get; set; }
+
+    private bool protectedItem;
+
+    protected override void OnInitialized() => protectedItem = NavMenuService.IsManagementUrl(Model.Url);
+
+    private void ToggleRole(string role, bool selected) =>
+        Model.Roles = selected ?
+    [
+        ..Model.Roles.Append(role).Distinct()
+    ] :
+    [
+        ..Model.Roles.Where(x => x != role)
+    ];
+}

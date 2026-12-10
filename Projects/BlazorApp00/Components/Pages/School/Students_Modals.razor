@@ -1,4 +1,5 @@
 @page "/students-modals"
+@attribute [NavMenuAuthorize("students-modals")]
 
 @* Sayfa başlığı *@
 <XPageTitle Title="Öğrenciler - Modal"
@@ -160,8 +161,42 @@
 
     private XFormHelper<Entity> form = default!;
 
-    private Task OpenFormAsync(Operation operation, Entity? item = null) =>
-        XFormModal.ShowAsync(this, modal, form, fields, operation, item, dbModel.IsBusy, "Öğrenci işlemi");
+    private async Task OpenFormAsync(Operation operation, Entity? item = null)
+    {
+        form.Open(operation, item);
+        if (form.Row is not { } row)
+        {
+            return;
+        }
+
+        var result = await modal.Show<XForm<Entity>>(
+            new ModalOptions
+            {
+                Title = "Öğrenci işlemi",
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(XForm<Entity>.Item)] = row.Item,
+                [nameof(XForm<Entity>.Fields)] = fields,
+                [nameof(XForm<Entity>.Operation)] = operation,
+                [nameof(XForm<Entity>.IsBusy)] = dbModel.IsBusy,
+                [nameof(XForm<Entity>.OnSave)] = EventCallback.Factory.Create<Entity>(
+                    this,
+                    entity => modal.Close(true, entity)),
+                [nameof(XForm<Entity>.OnClose)] = EventCallback.Factory.Create(
+                    this,
+                    () => modal.Close())
+            });
+        if (result.Confirmed && result.Value is Entity entity)
+        {
+            form.Save(entity);
+        }
+        else
+        {
+            form.Close();
+        }
+    }
 
     private async Task QuickAddAsync()
     {

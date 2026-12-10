@@ -1,0 +1,40 @@
+@implements IDisposable
+@inject NavigationManager navigation
+
+<div class="d-flex align-items-center gap-3 overflow-hidden">
+    <AuthorizeView>
+        <Authorized>
+            <a class="text-truncate"
+               style="max-width: 12rem"
+               href="Account/Manage"
+               title="@context.User.Identity?.Name">@context.User.Identity?.Name</a>
+            <form action="Account/Logout"
+                  method="post"
+                  class="m-0 flex-shrink-0">
+                <AntiforgeryToken />
+                <input type="hidden"
+                       name="ReturnUrl"
+                       value="@CurrentUrl" />
+                <button type="submit"
+                        class="btn btn-sm btn-outline-secondary">
+                    Logout
+                </button>
+            </form>
+        </Authorized>
+        <NotAuthorized>
+            <a class="btn btn-sm btn-outline-primary"
+               href="Account/Login">Login</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+@code
+{
+    private string CurrentUrl => navigation.ToBaseRelativePath(navigation.Uri);
+
+    protected override void OnInitialized() => navigation.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => navigation.LocationChanged -= OnLocationChanged;
+}

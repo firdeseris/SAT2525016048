@@ -114,7 +114,7 @@ Konum: Documents/BlazorApp00/Development Guides
 
 [ ] 19. Dev Guide 08-1 User and Role Management — Kullanıcı ve rol yönetimini ekle; yönetici hesabını hazırla, yeni giriş/kayıt davranışını uygula.
 Planlanan Tarih     : 08.12.2026 14:45
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : dd.MM.yyyy HH:mm 
 
 [ ] 20. Dev Guide 09-1 Navigation and Authorization — Menü yönetimini ve sayfa yetkilerini ekle. Bu adımda NavMenu yenilenir; önceki elle eklenmiş bağlantıların karşılığı güncel menü verisinde bulunmalıdır.
 Planlanan Tarih     : 08.12.2026 15:30

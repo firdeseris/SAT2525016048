@@ -1,0 +1,47 @@
+@implements IDisposable
+@inject ResxLanguageCatalog Languages
+@inject NavigationManager Navigation
+
+<form method="post"
+      action="@(Navigation.BaseUri + "culture/resx")"
+      class="m-0"
+      style="min-width: 0">
+    <AntiforgeryToken />
+    <input type="hidden"
+           name="returnUrl"
+           value="@ReturnUrl" />
+    <label class="d-block small text-muted mb-0">
+        RESX
+        <select name="culture"
+                class="form-select form-select-sm"
+                style="max-width: 6rem"
+                aria-label="RESXLanguage"
+                onchange="this.form.requestSubmit()">
+            @foreach (var culture in Languages.Cultures)
+            {
+                <option value="@culture.Name"
+                        selected="@(culture.Name == SelectedCulture)">
+                    @culture.NativeName
+                </option>
+            }
+        </select>
+    </label>
+</form>
+
+@code
+{
+    private string ReturnUrl => new Uri(Navigation.Uri).PathAndQuery;
+
+    private string SelectedCulture =>
+        Languages.Cultures.Any(x => x.Name == CultureInfo.CurrentUICulture.Name)
+        ? CultureInfo.CurrentUICulture.Name
+        : Languages.Cultures.Any(x => x.Name == CultureInfo.CurrentUICulture.Parent.Name)
+        ? CultureInfo.CurrentUICulture.Parent.Name
+        : "tr";
+
+    protected override void OnInitialized() => Navigation.LocationChanged += LocationChanged;
+
+    private void LocationChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= LocationChanged;
+}

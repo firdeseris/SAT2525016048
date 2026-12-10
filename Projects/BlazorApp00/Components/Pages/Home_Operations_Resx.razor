@@ -1,0 +1,52 @@
+@using Enums
+@using Extensions
+@using Attributes
+@using Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<ResourceX> Texts
+
+<XPageTitle Title="@Texts["Home"]" Subtitle="@Texts["Welcome"]" Description="RESX" />
+
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <colgroup>
+            <col style="width:15%" />
+            <col style="width:8%" />
+            <col style="width:20%" />
+            <col style="width:22%" />
+            <col style="width:12%" />
+            <col style="width:8%" />
+            <col style="width:15%" />
+        </colgroup>
+        <thead>
+            <tr>
+                <th>Operation</th>
+                <th>Value</th>
+                <th>Localization.Key</th>
+                <th>Localization.Value</th>
+                <th>Color</th>
+                <th>Symbol</th>
+                <th>Çeviri</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var operation in Enum.GetValues<Operation>())
+            {
+                var localization = operation.GetAttribute<LocalizationAttribute>();
+                var key = localization?.Key ?? operation.ToString();
+                var defaultValue = localization?.Value ?? operation.DisplayText();
+                var localized = Texts[key];
+                var translated = localized.ResourceNotFound ? defaultValue : localized.Value;
+                <tr>
+                    <td>@operation</td>
+                    <td>@operation.ToInt()</td>
+                    <td>@key</td>
+                    <td>@defaultValue</td>
+                    <td><span class="badge bg-@operation.Color()">@operation.Color()</span></td>
+                    <td>@operation.Symbol()</td>
+                    <td>@translated</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

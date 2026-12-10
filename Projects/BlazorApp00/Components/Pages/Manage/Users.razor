@@ -1,0 +1,248 @@
+@page "/manage/users"
+@attribute [NavMenuAuthorize("manage/users")]
+@using System.Security.Claims
+@inject UserAdministrationService administration
+@inject AuthenticationStateProvider authentication
+@inject ModalService modal
+@inject NavigationManager navigation
+@inject ILogger<Users> logger
+
+<XPageTitle Title="UsersAndRoles" />
+
+@if (message is not null)
+{
+    <div class="alert @(failed ? "alert-danger" : "alert-success")"
+         role="status">@message</div>
+}
+
+<fieldset disabled="@busy">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-success"
+                @onclick="() => EditAsync()">
+            NewUser
+        </button>
+        <button class="btn btn-outline-primary"
+                @onclick="OpenRolesAsync">
+            Roles
+        </button>
+        <input class="form-control w-auto"
+               aria-label="SearchUsers"
+               placeholder="UserNameOrEmail"
+               @bind="search" />
+        <button class="btn btn-outline-info"
+                @onclick="SearchAsync">
+            SearchAndRefresh
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead><tr><th>UserName</th><th>Email</th><th>Roles</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var user in users)
+                {
+                    <tr @key="user.Id">
+                        <td>
+                            @user.UserName
+                        </td><td>@user.Email</td><td>@string.Join(", ", user.Roles)</td>
+                        <td>
+                            @(user.IsLocked ? "Locked" : !user.EmailConfirmed ? "EmailNotConfirmed" : "Active")
+                        </td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => OpenUserRolesAsync(user)">
+                                Roles
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning"
+                                    @onclick="() => EditAsync(user)">
+                                Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    disabled="@(user.Id == currentUserId)"
+                                    @onclick="() => DeleteAsync(user)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-sm btn-outline-secondary"
+                disabled="@(page <= 1)"
+                @onclick="() => ChangePageAsync(-1)">
+            Previous
+        </button>
+        <span>Page @(page) / @pageCount · @total users</span>
+        <button class="btn btn-sm btn-outline-secondary"
+                disabled="@(page >= pageCount)"
+                @onclick="() => ChangePageAsync(1)">
+            Next
+        </button>
+    </div>
+</fieldset>
+
+@code
+{
+    private List<UserRow> users = [];
+
+    private string search = "";
+
+    private string currentUserId = "";
+
+    private int page = 1;
+
+    private int total;
+
+    private int pageCount => Math.Max(1, (int)Math.Ceiling((double)total / UserAdministrationService.PageSize));
+
+    private bool busy;
+
+    private bool failed;
+
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUserId = (await authentication.GetAuthenticationStateAsync()).User
+            .FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+        await RunAsync(LoadAsync);
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await administration.GetUsersAsync(search, page);
+        total = result.Total;
+        if (page > pageCount)
+        {
+            page = pageCount;
+            result = await administration.GetUsersAsync(search, page);
+        }
+
+        users = result.Items;
+    }
+
+    private Task SearchAsync() => RunAsync(async () =>
+    {
+        page = 1;
+        await LoadAsync();
+    });
+
+    private Task ChangePageAsync(int change) => RunAsync(async () =>
+    {
+        page += change;
+        await LoadAsync();
+    });
+
+    private Task EditAsync(UserRow? user = null) =>
+        RunAsync(async () =>
+    {
+        var model = user is null
+            ? new UserEditModel()
+            : new UserEditModel
+
+            {
+                Id = user.Id,
+                UserName = user.UserName,
+                Email = user.Email,
+                EmailConfirmed = user.EmailConfirmed,
+                IsLocked = user.IsLocked
+            };
+        var result = await modal.Show<UserForm>(
+            new()
+            {
+                Title = user is null ? "NewUser" : $"EditUser: {user.UserName}",
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(UserForm.Model)] = model
+            });
+        if (!result.Confirmed)
+            return;
+        if (user?.Id == currentUserId)
+        {
+            navigation.NavigateTo("Account/Login", forceLoad: true);
+            return;
+        }
+
+        await LoadAsync();
+        message = "User saved.";
+    });
+
+    private Task DeleteAsync(UserRow user) =>
+        RunAsync(async () =>
+    {
+        if (!(await modal.Show(new ModalOptions
+        {
+            Message = $"Delete user '{user.UserName}'?",
+            Type = ModalType.Confirm,
+            Title = "DeleteUser",
+            OkText = "Delete",
+            CancelText = "Cancel"
+        })).Confirmed)
+            return;
+        await administration.DeleteUserAsync(user.Id);
+        await LoadAsync();
+        message = "User deleted.";
+    });
+
+    private Task OpenRolesAsync() =>
+        RunAsync(async () =>
+    {
+        await modal.Show<Roles>(new()
+        {
+            Title = "RoleManagement",
+            ShowFooter = false
+        });
+        await LoadAsync();
+    });
+
+    private Task OpenUserRolesAsync(UserRow user) =>
+        RunAsync(async () =>
+    {
+        var result = await modal.Show<UserRoles>(
+            new()
+            {
+                Title = $"UserRoles: {user.UserName}",
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(UserRoles.UserId)] = user.Id
+            });
+        if (result.Confirmed && user.Id == currentUserId)
+        {
+            navigation.NavigateTo("Account/Login", forceLoad: true);
+            return;
+        }
+
+        await LoadAsync();
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        failed = false;
+        message = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            message = ex is InvalidOperationException or UnauthorizedAccessException
+                ? ex.Message
+                : "The operation could not be completed.";
+            logger.LogError(ex, "User management operation failed.");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

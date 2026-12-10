@@ -1,0 +1,240 @@
+[
+  {
+    "id": 1,
+    "group": "",
+    "text": "Home",
+    "url": "",
+    "icon": "🏠",
+    "color": "#d7d7d7",
+    "order": 0,
+    "showInMenu": true,
+    "allowAnonymous": true,
+    "roles": []
+  },
+  {
+    "id": 17,
+    "group": "Admin",
+    "text": "NavMenu",
+    "url": "manage/nav-menu-items",
+    "icon": "⚙️",
+    "color": "#ea868f",
+    "order": 11,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 18,
+    "group": "Admin",
+    "text": "UsersAndRoles",
+    "url": "manage/users",
+    "icon": "👤",
+    "color": "#ea868f",
+    "order": 12,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 8,
+    "group": "Logs",
+    "text": "FileLogs",
+    "url": "logs_file",
+    "icon": "📄",
+    "color": "#ffda6a",
+    "order": 21,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 9,
+    "group": "Logs",
+    "text": "DatabaseLogs",
+    "url": "logs_db",
+    "icon": "📄",
+    "color": "#ffda6a",
+    "order": 22,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 10,
+    "group": "Logs",
+    "text": "TriggerLogs",
+    "url": "logs_trigger",
+    "icon": "📄",
+    "color": "#ffda6a",
+    "order": 23,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 30,
+    "group": "EF",
+    "text": "EF Departments (Simple)",
+    "url": "ef_departments_simple",
+    "icon": "📚",
+    "color": "#75b798",
+    "order": 29,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 2,
+    "group": "EF",
+    "text": "(EF) Departments",
+    "url": "ef_departments",
+    "icon": "📚",
+    "color": "#75b798",
+    "order": 31,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 31,
+    "group": "EF",
+    "text": "EF Students (Simple)",
+    "url": "ef_students_simple",
+    "icon": "👥",
+    "color": "#75b798",
+    "order": 30,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 3,
+    "group": "EF",
+    "text": "(EF) Students",
+    "url": "ef_students",
+    "icon": "👥",
+    "color": "#75b798",
+    "order": 32,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 28,
+    "group": "Departments",
+    "text": "Departments (Simple)",
+    "url": "departments-simple",
+    "icon": "📚",
+    "color": "#6edff6",
+    "order": 40,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 4,
+    "group": "Departments",
+    "text": "Departments",
+    "url": "departments",
+    "icon": "📚",
+    "color": "#6edff6",
+    "order": 41,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 29,
+    "group": "Students",
+    "text": "Students (Simple)",
+    "url": "students-simple",
+    "icon": "👥",
+    "color": "#6edff6",
+    "order": 49,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 7,
+    "group": "Students",
+    "text": "Students",
+    "url": "students",
+    "icon": "👥",
+    "color": "#6edff6",
+    "order": 50,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 27,
+    "group": "Students",
+    "text": "Students Modals",
+    "url": "students-modals",
+    "icon": "🪟",
+    "color": "#6edff6",
+    "order": 51,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 26,
+    "group": "Students",
+    "text": "Students Logs",
+    "url": "students-logs",
+    "icon": "📄",
+    "color": "#6edff6",
+    "order": 52,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 11,
+    "group": "Examples",
+    "text": "Counter",
+    "url": "counter",
+    "icon": "➕",
+    "color": "#d7d7d7",
+    "order": 130,
+    "showInMenu": true,
+    "allowAnonymous": true,
+    "roles": []
+  },
+  {
+    "id": 12,
+    "group": "Examples",
+    "text": "Weather",
+    "url": "weather",
+    "icon": "☀️",
+    "color": "#d7d7d7",
+    "order": 140, 
+    "showInMenu": true,
+    "allowAnonymous": true,
+    "roles": []
+  },
+  {
+    "id": 13,
+    "group": "Examples",
+    "text": "AuthRequired",
+    "url": "auth",
+    "icon": "🔒",
+    "color": "#d7d7d7",
+    "order": 150,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  }
+]

@@ -1,5 +1,5 @@
 @page "/students"
-
+@attribute [NavMenuAuthorize("students")]
 @* Sayfa başlığı *@
 <XPageTitle Title="Öğrenciler"
             Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />

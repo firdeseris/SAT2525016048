@@ -1,0 +1,35 @@
+Yönerge 09-1 - Gezinme menüsü ve yetkiler
+
+Kod ekleri: Dev Guide 09-1-0 Files
+
+Proje yapısı: Dev Guide 09-1-3 Project Structure.txt
+
+Adım-01: Menü verisi — InitData/App_Data içine NavMenuItems.json ekle. RootPath/App_Data/NavMenuItems.json zaten varsa mevcut menüye ekin bağlantılarını aynı id veya url ile tekrar oluşturmadan işle; görünüm sırasını ekteki order değerlerine göre düzenle.
+
+Adım-02: Menü sınıfları — Core/Navigation içine NavMenuItem.cs, NavMenuService.cs, NavMenuAuthorizeAttribute.cs ve NavMenuAuthorizationPolicyProvider.cs ekle.
+
+Adım-03: Kullanıcı erişimi — Core/IdentityManagement içine UserAccessService.cs ekle; UserAdministrationService.cs dosyasını kod ekiyle yenile.
+
+Adım-04: Menü yönetimi — Components/Pages/Manage içine NavMenuForm.razor ve NavMenuItems.razor ekle.
+
+Adım-05: Kullanıcı menüsü — Components/Layout içine UserMenu.razor ekle.
+
+Adım-06: Servisler — Program.cs.txt ekindeki using satırlarını dosyanın başına, servis kayıtlarını builder.Build çağrısından önce ekle.
+
+Adım-07: İçe aktarmalar — _Imports.razor.txt içindeki using direktiflerini Components/_Imports.razor dosyasına ekle.
+
+Adım-08: Gezinme menüsü — Components/Layout içindeki NavMenu.razor ve NavMenu.razor.css dosyalarını eklerle yenile.
+
+Adım-09: Yerleşim — MainLayout.razor.txt içindeki checkbox öğesini Components/Layout/MainLayout.razor dosyasında page div öğesinin içine, sidebar öncesine ekle. Sidebar açılış etiketini ve main içindeki top-row bloğunu ekteki karşılıklarıyla değiştir; XModal bileşenini koru.
+
+Adım-10: Yerleşim stilleri — Components/Layout/MainLayout.razor.css dosyasında #blazor-error-ui kurallarından önceki yerleşim kurallarını MainLayout.razor.css.txt içeriğiyle değiştir; #blazor-error-ui kurallarını koru.
+
+Adım-11: Sayfa yetkileri — Home.razor, Students.razor, Departments.razor, Students_Simple.razor, Departments_Simple.razor, EF_Departments.razor, EF_Students.razor, EF_Departments_Simple.razor, EF_Students_Simple.razor, Logs_File.razor, Logs_Db.razor ve Logs_Trigger.razor dosyalarının her birinde aynı adlı ekin NavMenuAuthorize direktifini @page satırının altına ekle.
+
+Adım-12: Kullanıcı yetkisi — Components/Pages/Manage/Users.razor dosyasındaki Authorize(Roles=...) direktifini Users.razor.txt içindeki NavMenuAuthorize direktifiyle değiştir.
+
+Adım-13: Örnek sayfalar — Components/Pages içindeki Auth.razor, Counter.razor ve Weather.razor dosyalarını eklerle yenile.
+
+Adım-14: Öğrenci sayfaları — Components/Pages/School içindeki Students_Logs.razor ve Students_Modals.razor dosyalarını eklerle yenile.
+
+Adım-15: Yönlendirme — Components/Routes.razor dosyasını kod ekiyle yenile.

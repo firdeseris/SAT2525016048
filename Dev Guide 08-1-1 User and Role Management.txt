@@ -1,0 +1,25 @@
+Yönerge 08-1 - Kullanıcı ve rol yönetimi
+
+Kod ekleri: Dev Guide 08-1-0 Files
+
+SQL ekleri: Dev Guide 08-1-0 Files/_DbScripts
+
+Proje yapısı: Dev Guide 08-1-3 Project Structure.txt
+
+Adım-01: Kullanıcı modelleri — Core/IdentityManagement içine UserEditModel.cs, UserRow.cs ve UserPage.cs ekle.
+
+Adım-02: Yönetim servisi — Core/IdentityManagement içine UserAdministrationService.cs ekle.
+
+Adım-03: Yönetim sayfaları — Components/Pages/Manage içine Users.razor, UserForm.razor, Roles.razor ve UserRoles.razor ekle.
+
+Adım-04: İçe aktarmalar — _Imports.razor ekini Components/Pages/Manage/_Imports.razor olarak ekle.
+
+Adım-05: Servisler — Program.cs.txt ekindeki using satırını dosyanın başına, AddScoped ve AddAuthorization satırlarını builder.Build çağrısından önce ekle.
+
+Adım-06: Identity kaydı — Program.cs içinde AddIdentityCore ile başlayan ve AddDefaultTokenProviders ile biten kayıt zincirini Program.cs.txt ekindeki Identity kayıt bloğuyla değiştir.
+
+Adım-07: Middleware — Program.cs içinde app.UseAntiforgery() çağrısından önce sırasıyla app.UseAuthentication() ve app.UseAuthorization() ekle.
+
+Adım-08: Giriş ve kayıt — Components/Account/Pages içindeki Login.razor ve Register.razor dosyalarını eklerle yenile.
+
+Adım-09: Yönetici hesabı — _DbScripts/08_1_Add_Identity_SystemAdmin_sa.sql ekini çalışma klasöründeki DbScripts/BlazorApp00 içine kopyala; SQL sorgu düzenleyicisinde USE BlazorApp00 ile çalıştır.

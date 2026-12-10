@@ -1,0 +1,202 @@
+@page "/manage/nav-menu-items"
+@attribute [NavMenuAuthorize("manage/nav-menu-items")]
+@inject NavMenuService menu
+@inject UserAdministrationService administration
+@inject ModalService modal
+@inject ILogger<NavMenuItems> logger
+
+<XPageTitle Title="NavMenu" />
+
+@if (message is not null)
+{
+    <div class="alert @(failed ? "alert-danger" : "alert-success")"
+         role="status">@message</div>
+}
+
+<fieldset disabled="@busy">
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-success"
+                @onclick="() => EditAsync()">
+            NewMenu
+        </button>
+        <button class="btn btn-outline-info"
+                @onclick="LoadAsync">
+            Refresh
+        </button>
+        <button class="btn btn-primary"
+                @onclick="SaveAsync"
+                disabled="@(!loaded)">
+            SaveAll
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>
+                        Order
+                    </th>
+                    <th>
+                        Group
+                    </th>
+                    <th>
+                        Menu
+                    </th>
+                    <th>
+                        URL
+                    </th>
+                    <th>
+                        Permissions
+                    </th>
+                    <th>
+                        Visible
+                    </th>
+                    <th>
+                        Actions
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items.OrderBy(x => x.Order).ThenBy(x => x.Id))
+                {
+                    <tr @key="item.Id">
+                        <td>
+                            @item.Order
+                        </td>
+                        <td>
+                            @item.Group
+                        </td>
+                        <td>
+                            <span class="badge border text-dark"
+                                  style="border-left: 6px solid @item.Color !important">@item.Icon @item.Text</span>
+                        </td>
+                        <td>
+                            /@item.Url
+                        </td>
+                        <td>
+                            @(item.AllowAnonymous ? "Everyone" : item.Roles.Length == 0 ? "SignedInUsers" : string.Join(", ", item.Roles))
+                        </td>
+                        <td>
+                            @(item.ShowInMenu ? "Yes" : "No")
+                        </td>
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-outline-warning"
+                                    @onclick="() => EditAsync(item)">
+                                Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    disabled="@NavMenuService.IsManagementUrl(item.Url)"
+                                    @onclick="() => RemoveAsync(item)">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</fieldset>
+
+@code
+{
+    private List<NavMenuItem> items = [];
+
+    private string[] roles = [];
+
+    private bool busy;
+
+    private bool loaded;
+
+    private bool failed;
+
+    private string? message;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        await RunAsync(async () =>
+        {
+            roles = (await administration.GetRolesAsync()).Select(x => x.Name!).ToArray();
+            items = await menu.GetItemsAsync();
+            loaded = true;
+        });
+    }
+
+    private Task EditAsync(NavMenuItem? item = null) =>
+        RunAsync(async () =>
+    {
+        var model = item?.Copy() ?? new NavMenuItem
+
+        {
+            Id = items.Select(x => x.Id).DefaultIfEmpty().Max() + 1,
+            Order = items.Select(x => x.Order).DefaultIfEmpty().Max() + 10
+        };
+        var result = await modal.Show<NavMenuForm>(
+            new()
+            {
+                Title = item is null ? "NewMenu" : $"EditMenu: {item.Text}",
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(NavMenuForm.Model)] = model,
+                [nameof(NavMenuForm.Roles)] = roles,
+                [nameof(NavMenuForm.Groups)] = items.Select(x => x.Group).Where(x => x.Length > 0).Distinct().ToArray(),
+                [nameof(NavMenuForm.IsNew)] = item is null
+            });
+        if (!result.Confirmed)
+            return;
+        if (model.AllowAnonymous)
+            model.Roles = [];
+        items.RemoveAll(x => x.Id == model.Id);
+        items.Add(model.Copy());
+    });
+
+    private async Task RemoveAsync(NavMenuItem item)
+    {
+        if ((await modal.Show(new ModalOptions
+        {
+            Message = $"Delete menu item '{item.Text}'?",
+            Type = ModalType.Confirm,
+            Title = "DeleteMenu",
+            OkText = "Delete",
+            CancelText = "Cancel"
+        })).Confirmed)
+            items.Remove(item);
+    }
+
+    private Task SaveAsync() =>
+        RunAsync(async () =>
+    {
+        await administration.SaveNavMenuAsync(items);
+        items = await menu.GetItemsAsync();
+        message = "Menu and page permissions saved.";
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        message = null;
+        failed = false;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            message = ex is InvalidOperationException or UnauthorizedAccessException
+                ? ex.Message
+                : "The operation could not be completed.";
+            logger.LogError(ex, "Menu management operation failed.");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -1,0 +1,162 @@
+@inject UserAdministrationService administration
+@inject ModalService modal
+@inject ILogger<Roles> logger
+
+@if (message is not null)
+{
+    <div class="alert @(failed ? "alert-danger" : "alert-success")"
+         role="status">@message</div>
+}
+<fieldset disabled="@busy">
+    <label for="role-name"
+           class="form-label">RoleName</label>
+    <div class="d-flex gap-2 mb-3">
+        <input id="role-name"
+               class="form-control"
+               maxlength="64"
+               @bind="name" />
+        <button class="btn @(editingId is null ? "btn-success" : "btn-warning")"
+                @onclick="SaveAsync">
+            @(editingId is null ? "Add" : "Save")
+        </button>
+        @if (editingId is not null)
+        {
+            <button class="btn btn-outline-secondary"
+                    @onclick="Clear">
+                Cancel
+            </button>
+        }
+    </div>
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>
+                    Role
+                </th>
+                <th>
+                    Actions
+                </th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in roles)
+            {
+                <tr @key="role.Id">
+                    <td>
+                        @role.Name
+                    </td>
+                    <td class="text-end">
+                        @if (deleteId == role.Id)
+                        {
+                            <span>Delete this role?</span>
+                            <button class="btn btn-sm btn-danger"
+                                    @onclick="() => DeleteAsync(role.Id)">
+                                Yes
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    @onclick="() => deleteId = null">
+                                No
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-warning"
+                                    disabled="@(role.Name == SystemAdminRole)"
+                                    @onclick="() => Edit(role)">
+                                Edit
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger"
+                                    disabled="@(role.Name == SystemAdminRole)"
+                                    @onclick="() => deleteId = role.Id">
+                                Delete
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</fieldset>
+<button class="btn btn-outline-secondary"
+        disabled="@busy"
+        @onclick="() => modal.Close()">
+    Close
+</button>
+
+@code
+{
+    private const string SystemAdminRole = "SystemAdmin";
+
+    private List<IdentityRole> roles = [];
+
+    private string name = "";
+
+    private string? editingId;
+
+    private string? deleteId;
+
+    private string? message;
+
+    private bool busy;
+
+    private bool failed;
+
+    protected override Task OnInitializedAsync() => RunAsync(async () => roles = await administration.GetRolesAsync());
+
+    private void Edit(IdentityRole role)
+    {
+        editingId = role.Id;
+        name = role.Name!;
+        deleteId = null;
+    }
+
+    private void Clear()
+    {
+        editingId = null;
+        name = "";
+        deleteId = null;
+    }
+
+    private Task SaveAsync() =>
+        RunAsync(async () =>
+    {
+        await administration.SaveRoleAsync(editingId, name);
+        roles = await administration.GetRolesAsync();
+        Clear();
+        message = "Role saved.";
+    });
+
+    private Task DeleteAsync(string id) =>
+        RunAsync(async () =>
+    {
+        await administration.DeleteRoleAsync(id);
+        roles = await administration.GetRolesAsync();
+        Clear();
+        message = "Role deleted.";
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        failed = false;
+        message = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            failed = true;
+            message = ex is InvalidOperationException or UnauthorizedAccessException
+                ? ex.Message
+                : "The role operation could not be completed.";
+            logger.LogError(ex, "Role management operation failed.");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

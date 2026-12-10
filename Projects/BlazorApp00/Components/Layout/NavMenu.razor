@@ -1,151 +1,122 @@
 ﻿@implements IDisposable
-
-@inject NavigationManager NavigationManager
+@inject NavMenuService menu
+@inject UserAccessService access
+@inject AuthenticationStateProvider authentication
+@inject ILogger<NavMenu> logger
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">BlazorApp00</a>
+        <a class="navbar-brand"
+           href="">BlazorApp00</a>
     </div>
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" @bind="isNavMenuOpen" />
-
 <div class="nav-scrollable">
-    <nav class="flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        @* Konum: nav öğesinin içindeki bağlantı listesi. *@
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                    href="ef_departments">
-                EF Bölümler (Alt bileşenler)
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                    href="ef_students">
-                EF Öğrenciler (Alt bileşenler)
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                     href="ef_departments_simple">
-                EF Bölümler (Simple)
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                     href="ef_students_simple">
-                EF Öğrenciler (Simple)
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="departments-simple">Bölümler (Simple)</NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="students-simple">Öğrenciler (Simple)</NavLink>
-        </div>
-        <div class="nav-item px-3">
-                <NavLink class="nav-link" href="departments">Bölümler</NavLink>
-            </div>
-
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="students">Öğrenciler</NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="students-modals">
-                    Öğrenciler - Modal
-                </NavLink>
-            </div>
-        <div class="nav-item px-3"><NavLink class="nav-link"
-         href="logs_file">Dosya Logları</NavLink></div>
-        <div class="nav-item px-3"><NavLink class="nav-link"
-                href="logs_db">Veritabanı Logları</NavLink></div>
-        <div class="nav-item px-3"><NavLink class="nav-link"
-                href="logs_trigger">Tetikleyici Logları</NavLink></div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link"
-                    href="students-logs">
-                Öğrenciler - Loglama
-            </NavLink>
-        </div>
-
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="auth">
-                <span class="bi bi-lock-nav-menu" aria-hidden="true"></span> Auth Required
-            </NavLink>
-        </div>
-
-        <AuthorizeView>
-            <Authorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Manage">
-                        <span class="bi bi-person-fill-nav-menu" aria-hidden="true"></span> @context.User.Identity?.Name
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                        <button type="submit" class="nav-link">
-                            <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
-                        </button>
-                    </form>
-                </div>
-            </Authorized>
-            <NotAuthorized>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        <span class="bi bi-person-nav-menu" aria-hidden="true"></span> Register
-                    </NavLink>
-                </div>
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Login">
-                        <span class="bi bi-person-badge-nav-menu" aria-hidden="true"></span> Login
-                    </NavLink>
-                </div>
-            </NotAuthorized>
-        </AuthorizeView>
+    <nav class="flex-column"
+         aria-label="@LJ["MainMenu"]">
+        @if (error is not null)
+        {
+            <p class="text-warning px-3 py-2"
+               role="alert">@LJ[error]</p>
+        }
+        @foreach (var group in groups)
+        {
+            @if (group.Key.Length == 0)
+            {
+                @Links(group)
+            }
+            else
+            {
+                <details class="menu-group"
+                         open
+                         @key="group.Key">
+                    <summary class="list-group-item">@LJ[group.Key]</summary>
+                    <div class="list-group list-group-flush">@Links(group)</div>
+                </details>
+            }
+        }
     </nav>
 </div>
 
 @code {
-    private string? currentUrl;
-    private bool isNavMenuOpen;
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 
-    protected override void OnInitialized()
+    private List<IGrouping<string, NavMenuItem>> groups = [];
+    private string? error;
+    private bool disposed;
+
+    protected override Task OnInitializedAsync()
     {
-        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-        NavigationManager.LocationChanged += OnLocationChanged;
+        menu.Changed += OnMenuChanged;
+        authentication.AuthenticationStateChanged += OnAuthenticationChanged;
+        // Account sayfaları statiktir; OnAfterRenderAsync çalışmaz.
+        return HttpContext?.Request.Path.StartsWithSegments("/Account") == true
+            ? LoadAsync() : Task.CompletedTask;
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
-        isNavMenuOpen = false;
-        StateHasChanged();
+        if (!firstRender) return;
+        await LoadAsync();
+        if (!disposed) StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var principal = (await authentication.GetAuthenticationStateAsync()).User;
+            var roles = await access.GetRolesAsync(principal);
+            groups = (await menu.GetItemsAsync())
+                .Where(x => x.ShowInMenu && NavMenuService.CanAccess(x, roles))
+                .GroupBy(x => x.Group).ToList();
+            error = null;
+        }
+        catch (Exception ex)
+        {
+            groups = [];
+            error = "MenuLoadError";
+            logger.LogError(ex, "The menu could not be loaded.");
+        }
+    }
+
+    private RenderFragment Links(IEnumerable<NavMenuItem> items) => @<text>
+        @foreach (var item in items)
+        {
+            <div class="nav-item"
+                 @key="item.Id"
+                 style="--menu-color: @item.Color">
+                <NavLink class="nav-link"
+                         href="@item.Url"
+                         Match="@(item.Url == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                    @if (item.Icon.Length > 0)
+                    {
+                        <span class="me-1"
+                              aria-hidden="true">@item.Icon</span>
+                    }
+                    @LJ[item.Text]
+                </NavLink>
+            </div>
+        }
+    </text>;
+
+    private void OnAuthenticationChanged(Task<AuthenticationState> state) => OnMenuChanged();
+    private void OnMenuChanged()
+    {
+        if (!disposed)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
     }
 
     public void Dispose()
     {
-        NavigationManager.LocationChanged -= OnLocationChanged;
+        disposed = true;
+        menu.Changed -= OnMenuChanged;
+        authentication.AuthenticationStateChanged -= OnAuthenticationChanged;
     }
 }
-

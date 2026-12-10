@@ -1,0 +1,33 @@
+Yönerge 10-2 - JSON yerelleştirme
+
+Kod ekleri: Dev Guide 10-2-0 Files
+
+Proje yapısı: Dev Guide 10-2-3 Project Structure.txt
+
+Ön koşullar: 09-1. 10-1 uygulanmadan kullanılabilir.
+
+Adım-01: Dil dosyaları — InitData/Languages içine tr.json ve en.json ekle.
+
+Adım-02: Dil servisleri — Core/Localization içine LanguageFiles.cs, JsonLocalizer.cs, LanguageAdministrationService.cs ve JsonLocalizationEndpoints.cs ekle.
+
+Adım-03: Dil seçici — Components/Layout içine LanguageSelectorJson.razor ekle.
+
+Adım-04: Dil yönetimi — Components/Pages/Manage içine Languages.razor ekle.
+
+Adım-05: Servisler — Program.cs.txt ekindeki using satırlarını dosyanın başına, servis ve kültür yapılandırma bloklarını builder.Build çağrısından önce ekle.
+
+Adım-06: Middleware ve endpoint — Program.cs.txt ekindeki UseRequestLocalization satırını app.UseAuthentication() öncesine, MapJsonLanguageEndpoint satırını app.Run() öncesine ekle.
+
+Adım-07: İçe aktarma — _Imports.razor.txt içindeki using ve inject direktiflerini Components/_Imports.razor dosyasına ekle.
+
+Adım-08: Yerleşim — MainLayout.razor.txt içindeki LanguageSelectorJson bileşenini Components/Layout/MainLayout.razor dosyasında UserMenu bileşeninin hemen öncesine ekle.
+
+Adım-09: Sayfa dili — Components/App.razor dosyasındaki html açılış etiketini App.razor.txt içindeki etiketle değiştir.
+
+Adım-10: Operation tablosu — Components/Pages içine Home_Operations_Json.razor ekle.
+
+Adım-11: Ana sayfa — Home.razor.txt içindeki bileşen etiketini mevcut Components/Pages/Home.razor içeriğinin altına ekle.
+
+Adım-12: Menü — Components/Layout/NavMenu.razor ve Core/Navigation/NavMenuService.cs dosyalarını eklerle yenile.
+
+Adım-13: Menü kaydı — NavMenuItems.json.txt içindeki nesneyi InitData/App_Data/NavMenuItems.json dizisine ve varsa RootPath/App_Data/NavMenuItems.json dizisine ekle.

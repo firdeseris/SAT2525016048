@@ -1,0 +1,108 @@
+@implements IDisposable
+@inject UserAdministrationService administration
+@inject ModalService modal
+@inject ILogger<UserForm> logger
+
+@if (error is not null)
+{
+    <div class="alert alert-danger"
+         role="alert">@error</div>
+}
+
+<EditForm Model="Model"
+          OnValidSubmit="SaveAsync"
+          FormName="UserEditModel">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <fieldset disabled="@busy">
+        <div class="row g-2">
+            <div class="col-sm-6">
+                <label for="user-name"
+                       class="form-label">UserName</label>
+                <InputText id="user-name"
+                           class="form-control"
+                           @bind-Value="Model.UserName" />
+            </div>
+            <div class="col-sm-6">
+                <label for="user-email"
+                       class="form-label">Email</label>
+                <InputText id="user-email"
+                           type="email"
+                           class="form-control"
+                           @bind-Value="Model.Email" />
+            </div>
+            <div class="col-12">
+                <label for="user-password"
+                       class="form-label">Password @(Model.Id is null ? "" : "(leave blank to keep unchanged)")</label>
+                <InputText id="user-password"
+                           type="password"
+                           autocomplete="new-password"
+                           class="form-control"
+                           @bind-Value="Model.Password" />
+            </div>
+            <div class="col-12 d-flex gap-3">
+                <label>
+                    <InputCheckbox @bind-Value="Model.EmailConfirmed" /> EmailConfirmed</label>
+                <label>
+                    <InputCheckbox @bind-Value="Model.IsLocked" /> AccountLocked</label>
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit"
+                        class="btn @(Model.Id is null ? "btn-success" : "btn-warning")">
+                    Save
+                </button>
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="() => modal.Close()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </fieldset>
+</EditForm>
+
+@code
+{
+    [Parameter, EditorRequired]
+    public UserEditModel Model { get; set; } = default!;
+
+    private string? error;
+
+    private bool busy;
+
+    private bool disposed;
+
+    private async Task SaveAsync()
+    {
+        if (busy)
+            return;
+        busy = true;
+        error = null;
+        try
+        {
+            await administration.SaveUserAsync(Model);
+            if (!disposed)
+                await modal.Close(true);
+        }
+        catch (Exception ex)
+        {
+            error = ex is InvalidOperationException or UnauthorizedAccessException
+                ? ex.Message
+                : "The user could not be saved.";
+            logger.LogError(ex, "User save operation failed.");
+        }
+        finally
+        {
+            busy = false;
+            if (disposed)
+                Model.Password = "";
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (!busy)
+            Model.Password = "";
+    }
+}

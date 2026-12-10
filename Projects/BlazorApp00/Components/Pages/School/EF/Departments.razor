@@ -1,5 +1,5 @@
 @page "/departments"
-
+@attribute [NavMenuAuthorize("departments")]
 @* Sayfa başlığı *@
 <XPageTitle Title="Bölümler"
             Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />

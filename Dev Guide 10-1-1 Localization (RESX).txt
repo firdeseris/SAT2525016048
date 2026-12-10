@@ -1,0 +1,35 @@
+Yönerge 10-1 - RESX yerelleştirme
+
+Kod ekleri: Dev Guide 10-1-0 Files
+
+Proje yapısı: Dev Guide 10-1-3 Project Structure.txt
+
+Ön koşullar: 09-1. 10-2 uygulanmadan kullanılabilir.
+
+Adım-01: Kaynaklar — Core/Resources içine ResourceX.cs, ResourceX.resx, ResourceX.tr.resx ve ResourceX.en.resx ekle.
+
+Adım-02: Proje ayarı — BlazorApp00.csproj.txt içindeki ItemGroup öğesini mevcut BlazorApp00.csproj dosyasının Project öğesine ekle.
+
+Adım-03: Yerelleştirme niteliği — Core/Attributes içine LocalizationAttribute.cs ekle.
+
+Adım-04: İşlem enumu — Core/Enums/Operation.cs dosyasını kod ekiyle yenile.
+
+Adım-05: Uzantılar — Core/Extensions içine LocalizationExtensions.cs ekle.
+
+Adım-06: Dil servisleri — Core/Localization içine ResxLanguageCatalog.cs ve ResxLocalizationEndpoints.cs ekle.
+
+Adım-07: Dil seçici — Components/Layout içine LanguageSelectorResx.razor ekle.
+
+Adım-08: Servisler — Program.cs.txt ekindeki using satırlarını dosyanın başına, AddLocalization, AddSingleton ve Configure<RequestLocalizationOptions> bloklarını builder.Build çağrısından önce ekle.
+
+Adım-09: Middleware ve endpoint — Program.cs.txt ekindeki UseRequestLocalization satırını app.UseAuthentication() öncesine, MapResxLanguageEndpoint satırını app.Run() öncesine ekle.
+
+Adım-10: İçe aktarmalar — _Imports.razor.txt içindeki using ve inject direktiflerini Components/_Imports.razor dosyasına ekle.
+
+Adım-11: Yerleşim — MainLayout.razor.txt içindeki LanguageSelectorResx bileşenini Components/Layout/MainLayout.razor dosyasında UserMenu bileşeninin hemen öncesine ekle.
+
+Adım-12: Sayfa dili — Components/App.razor dosyasındaki html açılış etiketini App.razor.txt içindeki etiketle değiştir.
+
+Adım-13: Operation tablosu — Components/Pages içine Home_Operations_Resx.razor ekle.
+
+Adım-14: Ana sayfa — Home.razor.txt içindeki bileşen etiketini mevcut Components/Pages/Home.razor içeriğinin altına ekle.

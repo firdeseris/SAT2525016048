@@ -1,0 +1,93 @@
+@inject UserAdministrationService administration
+@inject ModalService modal
+@inject ILogger<UserRoles> logger
+
+@if (error is not null)
+{
+    <div class="alert alert-danger"
+         role="alert">@error</div>
+}
+<fieldset disabled="@busy">
+    <legend class="fs-6">UserRoles</legend>
+    @foreach (var role in roles)
+    {
+        <label class="d-block mb-2">
+            <input type="checkbox"
+                   checked="@selected.Contains(role)"
+                   @onchange="e => Toggle(role, e.Value is true)" /> @role
+        </label>
+    }
+    <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-warning"
+                disabled="@(!loaded)"
+                @onclick="SaveAsync">
+            Save
+        </button>
+        <button class="btn btn-outline-secondary"
+                @onclick="() => modal.Close()">
+            Cancel
+        </button>
+    </div>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired]
+    public string UserId { get; set; } = "";
+
+    private string[] roles = [];
+
+    private HashSet<string> selected = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool busy;
+
+    private bool loaded;
+
+    private string? error;
+
+    protected override Task OnInitializedAsync() =>
+        RunAsync(async () =>
+    {
+        roles = (await administration.GetRolesAsync()).Select(x => x.Name!).ToArray();
+        selected = (await administration.GetUserRolesAsync(UserId)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        loaded = true;
+    });
+
+    private void Toggle(string role, bool enabled)
+    {
+        if (enabled)
+            selected.Add(role);
+        else
+            selected.Remove(role);
+    }
+
+    private Task SaveAsync() =>
+        RunAsync(async () =>
+    {
+        await administration.SaveUserRolesAsync(UserId, selected);
+        await modal.Close(true);
+    });
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        if (busy)
+            return;
+        busy = true;
+        error = null;
+        try
+        {
+            await action();
+        }
+        catch (Exception ex)
+        {
+            error = ex is InvalidOperationException or UnauthorizedAccessException
+                ? ex.Message
+                : "User roles could not be updated.";
+            logger.LogError(ex, "User role operation failed.");
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}
