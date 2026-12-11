@@ -95,6 +95,16 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.RequestCultureProviders = [new CookieRequestCultureProvider(), new AcceptLanguageHeaderRequestCultureProvider()];
 });
 
+// API: yerel ders örneği; her yayın kendi controller uç noktalarını çağırır.
+builder.Services.AddHttpClient("SchoolApi", client => client.Timeout = TimeSpan.FromSeconds(60))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddScoped<Authorization.OperationAuthorization>();
+builder.Services.AddScoped<ApiServices.ApiSessionState>();
+builder.Services.AddScoped<ApiServices.ApiService>();
+builder.Services.AddSingleton<ApiServices.StudentApiDefinition>();
+builder.Services.AddScoped<ApiServices.StudentApiService>();
+builder.Services.AddControllers();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -128,5 +138,6 @@ app.MapRazorComponents<App>()
 app.MapAdditionalIdentityEndpoints();
 app.MapResxLanguageEndpoint();
 app.MapJsonLanguageEndpoint();
+app.MapControllers();
 
 app.Run();

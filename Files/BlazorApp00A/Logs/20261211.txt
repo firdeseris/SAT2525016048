@@ -1,0 +1,2 @@
+﻿Timestamp,Level,Category,Operation,Message
+"2026-12-10T22:15:54.4281964Z","Information","Students_Logs","List","Kullanıcı: sa | Öğrenciler listelendi. Sayfa: 1, toplam: 18."

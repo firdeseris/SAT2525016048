@@ -216,6 +216,20 @@
     "roles": []
   },
   {
+    "id": 21,
+    "group": "Students",
+    "text": "Students API",
+    "url": "students-api",
+    "icon": "📄",
+    "color": "#d7d7d7",
+    "order": 53,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
     "id": 11,
     "group": "Examples",
     "text": "Counter",

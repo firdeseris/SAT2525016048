@@ -1,6 +1,8 @@
 ﻿@using BlazorApp00.Components.Account.Shared
+@using ApiServices
 @implements IDisposable
 @inject NavMenuService menu
+@inject ApiSessionState ApiSession
 
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
@@ -29,7 +31,13 @@
 {
     private bool disposed;
 
-    protected override void OnInitialized() => menu.Changed += OnAccessChanged;
+    [Parameter] public string? ApiCookie { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ApiSession.CookieHeader = ApiCookie;
+        menu.Changed += OnAccessChanged;
+    }
 
     private void OnAccessChanged()
     {

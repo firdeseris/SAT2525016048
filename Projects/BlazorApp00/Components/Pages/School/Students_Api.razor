@@ -1,0 +1,151 @@
+@page "/students-api"
+@attribute [NavMenuAuthorize("students-api")]
+
+@* Sayfa başlığı *@
+<XPageTitle Title="Öğrenciler - API"
+            Subtitle="@($"Son yükleme: {(lastLoadMilliseconds ?? 0):F2} ms")" />
+
+@* Students_Modals.razor ile aynı modal liste düzeni; veri erişimi API üzerinden yapılır. *@
+<XFilter TItem="Entity"
+         Model="dbModel"
+         Fields="fields"
+         OnChanged="FilterAsync" />
+
+<XSort TItem="Entity"
+       Model="dbModel"
+       Fields="fields"
+       OnChanged="LoadAsync" />
+
+<XPager TItem="Entity"
+        Model="dbModel"
+        OnChanged="LoadAsync" />
+
+<XTable TItem="Entity"
+        Model="dbModel"
+        Fields="fields"
+        ShowSelection="true"
+        ShowFormActions="true"
+        ShowInlineActions="true"
+        OnNew="() => OpenFormAsync(Operation.Insert)"
+        OnUpdate="item => OpenFormAsync(Operation.Update, item)"
+        OnDelete="item => OpenFormAsync(Operation.Delete, item)"
+        OnSave="() => Api.SetItemsAsync(dbModel)" />
+
+@using System.Diagnostics
+@using ApiServices
+@using DbModels
+@using FieldDefinitions
+@using Entity = Entities.Student
+
+@inject StudentApiService Api
+@inject ModalService Modal
+
+@code
+{
+    #region Alan tanımları
+
+    private readonly DbModel<Entity> dbModel = new();
+
+    private readonly FieldDefinition[] fields =
+    [
+        new(nameof(Entity.Id), "Id", "2-7,12,18-24,36"),
+        new(nameof(Entity.FirstName), "Ad", "ad1,ad2"),
+        new(nameof(Entity.LastName), "Soyad", "soyad1,soyad2"),
+        new(
+            nameof(Entity.Gender),
+            "Cinsiyet",
+            Options: Enum.GetValues<Gender>()
+                .Select(gender => new FieldOption(
+                    gender.ToInt().ToString(),
+                    gender.DisplaySymbolText()))
+                .ToArray()),
+        new(nameof(Entity.DepartmentId), "Bölüm", Options: [])
+    ];
+
+    #endregion
+
+    #region Veri yükleme
+
+    private double? lastLoadMilliseconds;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        try
+        {
+            var departments = await Api.GetDepartmentsAsync();
+            fields[4] = fields[4] with
+            {
+                Options = departments.Select(department => new FieldOption(department.Id.ToString(), $"{department.Id} - {department.Name}"))
+                    .ToArray()
+            };
+        }
+        catch (Exception ex)
+        {
+            dbModel.IsError = true;
+            dbModel.Message = ex.Message;
+        }
+    }
+
+    private Task FilterAsync()
+    {
+        dbModel.Pagination.PageNumber = 1;
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await Api.GetItemsAsync(dbModel);
+        }
+        finally
+        {
+            stopwatch.Stop();
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    #endregion
+
+    #region Modal form işlemleri
+
+    private async Task OpenFormAsync(Operation operation, Entity? item = null)
+    {
+        if (dbModel.IsBusy)
+        {
+            return;
+        }
+
+        if (dbModel.HasChanges)
+        {
+            dbModel.Message = "Önce tablodaki değişiklikleri kaydedin veya iptal edin.";
+            return;
+        }
+
+        var result = await Modal.Show<Students_ApiForm>(
+            new ModalOptions
+            {
+                Title = "Öğrenci işlemi - API",
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(Students_ApiForm.StudentId)] = item?.Id ?? 0,
+                [nameof(Students_ApiForm.Operation)] = operation,
+                [nameof(Students_ApiForm.Fields)] = fields
+            });
+        if (result.Confirmed)
+        {
+            await LoadAsync();
+            if (!dbModel.IsError)
+            {
+                dbModel.Message = result.Value as string;
+            }
+        }
+    }
+
+    #endregion
+
+}

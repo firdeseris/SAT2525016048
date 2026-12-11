@@ -1,0 +1,33 @@
+Yönerge 11-1 - API altyapısı
+
+Kod ekleri: Dev Guide 11-1-0 Files
+
+Proje yapısı: Dev Guide 11-1-3 Project Structure.txt
+
+Ön koşullar: 09-1 ve yerelleştirme seçeneklerinden biri (10-1 veya 10-2). API controller'ları [Authorize] ile korunur. Uygulamanın yaptığı API çağrıları mevcut Identity oturum çerezini taşır; ek rol veya ayrı bir token sistemi kurulmaz.
+
+Adım-01: Yetkilendirme — Core/Authorization içine OperationAuthorization.cs ekle.
+
+Adım-02: API sınıfları — Core/ApiServices içine ApiService.cs, ApiSessionState.cs, ApiContracts.cs, EntityApiDefinition.cs ve EntityApiService.cs ekle. ApiSessionState yalnızca ilgili Blazor oturumunun çerezini tutar.
+
+Adım-03: Öğrenci API sınıfları — Core/ApiServices içine StudentApiContracts.cs, StudentApiDefinition.cs ve StudentApiService.cs ekle.
+
+Adım-04: Controller — Controllers içine EntityApiController.cs ve StudentsController.cs ekle. StudentsController üzerindeki [Authorize] niteliğini koru; API işlemleri için oturum açılmış olmalıdır.
+
+Adım-05: Veri okuyucu — Core/DbProviders içine DbReader.cs ekle.
+
+Adım-06: API adresi — appsettings.json.txt ekindeki Api bölümünü mevcut appsettings.json dosyasına ekle. BaseUrl değerini, uygulamanın çalıştığı HTTPS adresi ve proje adının son iki basamağına göre belirlenen 72NN portuyla eşleştir: BlazorApp00 için https://localhost:7200/, BlazorApp99 için https://localhost:7299/ kullan. Adresin sonundaki / işaretini koru. Oturum çerezi yalnızca bu adresin kapsamındaki isteklere gönderilir.
+
+Adım-07: Servisler — Program.cs.txt ekindeki servis kayıtlarını builder.Build çağrısından önce, MapControllers satırını app.Run() öncesine ekle. ApiSessionState kaydı AddScoped olmalıdır. SchoolApi istemcisinde AllowAutoRedirect = false ve UseCookies = false ayarlarını koru; çerez her isteğe ApiService tarafından eklenir.
+
+Adım-08: İlk istek — App.razor.txt ekindeki using ve inject direktiflerini Components/App.razor dosyasının başına ekle. Mevcut Routes etiketini ekteki etiketle, mevcut @code bloğunu ekteki blokla değiştir. Html dil ayarını ve mevcut scriptleri koru. Identity çerezi ilk HTTP isteğinde, parçalı çerezler dahil CookieManager üzerinden okunur; adı Identity ayarından alınır ve ApiCookie başlangıç parametresiyle Routes bileşenine aktarılır.
+
+Adım-09: Blazor oturumu — Routes.razor.txt ekindeki using ve inject direktiflerini Components/Routes.razor dosyasının başına, ApiCookie parametresini mevcut @code bloğuna ekle. Mevcut OnInitialized metodunu ekteki metotla değiştir. Router, menü olay metotları ve Dispose korunur. Başlangıç çerezi kullanıcıya özel ApiSessionState servisine burada aktarılır; etkileşimli API çağrılarında HttpContext okunmaz.
+
+Adım-10: Öğrenci sayfaları — Components/Pages/School içine Students_Api.razor ve Students_ApiForm.razor ekle.
+
+Adım-11: Menü yetkisi — NavMenuService.cs.txt içindeki or "students-api" ifadesini Core/Navigation/NavMenuService.cs dosyasında IsManagementUrl ifadesinin son noktalı virgülünden önce ekle.
+
+Adım-12: Menü kaydı — NavMenuItems.json.txt içindeki nesneyi InitData/App_Data/NavMenuItems.json dizisine ve varsa RootPath/App_Data/NavMenuItems.json dizisine ekle.
+
+Adım-13: Kontrol — Projeyi derleyip yeniden başlat. SystemAdmin hesabıyla giriş yaparak Students API ekranında listeleme ve kayıt işlemlerini dene. Oturum açılmamış ayrı bir tarayıcı penceresinde /api/students adresine erişimin giriş sayfasına yönlendirildiğini kontrol et. API oturumu için yeniden giriş mesajı görünürse çıkış yapıp tekrar giriş yap; başarılı işlemden önce aynı kaydı tekrar gönderme.

@@ -1,0 +1,114 @@
+@using ApiServices
+@using FieldDefinitions
+@using Entity = Entities.Student
+
+@inject StudentApiService Api
+@inject ModalService Modal
+
+@if (message is not null)
+{
+    <p class="text-danger"
+       role="alert">@message</p>
+}
+
+@if (ready)
+{
+    <XForm TItem="Entity"
+           Item="student"
+           Fields="Fields"
+           Operation="Operation"
+           IsBusy="busy"
+           OnSave="SaveAsync"
+           OnClose="CloseAsync" />
+}
+else
+{
+    <button type="button"
+            class="btn btn-secondary"
+            disabled="@busy"
+            @onclick="CloseAsync">
+        Kapat
+    </button>
+}
+
+@code
+{
+    #region Parametreler
+
+    [Parameter]
+    public int StudentId { get; set; }
+
+    [Parameter]
+    public Operation Operation { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<FieldDefinition> Fields { get; set; } = [];
+
+    #endregion
+
+    #region Form durumu
+
+    private Entity student = new();
+
+    private bool busy;
+
+    private bool ready;
+
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        busy = true;
+        try
+        {
+            // Güncelleme ve silmede tek öğrenci API üzerinden yeniden okunur.
+            if (Operation != Operation.Insert)
+            {
+                student = await Api.GetAsync(StudentId);
+            }
+
+            ready = true;
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    #endregion
+
+    #region Kaydetme ve kapatma
+
+    private async Task SaveAsync(Entity entity)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        message = null;
+        try
+        {
+            var result = await Api.SaveAsync(entity, Operation);
+            await Modal.Close(true, result.Message);
+        }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task CloseAsync() => busy ? Task.CompletedTask : Modal.Close();
+
+    #endregion
+
+}

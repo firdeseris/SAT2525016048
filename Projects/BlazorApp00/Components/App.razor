@@ -1,4 +1,9 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.Extensions.Options
+@inject IOptionsMonitor<CookieAuthenticationOptions> CookieOptions
+
+<!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.Name">
 <head>
     <meta charset="utf-8" />
@@ -8,11 +13,11 @@
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="BlazorApp00.styles.css?v=20261209-navfix" />
     <link rel="icon" type="image/png" href="favicon.png" />
-    <HeadOutlet @rendermode="PageRenderMode" />
+    <HeadOutlet @rendermode="RenderModeForPage" />
 </head>
 
 <body>
-    <Routes @rendermode="PageRenderMode" />
+    <Routes ApiCookie="@ApiCookie" @rendermode="RenderModeForPage" />
     <script src="_framework/blazor.web.js"></script>
 </body>
 
@@ -22,9 +27,21 @@
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
 
-    private IComponentRenderMode? PageRenderMode =>
-        HttpContext.Request.Path.StartsWithSegments("/Account", StringComparison.OrdinalIgnoreCase)
-            ? null
-            : InteractiveServer;
-}
+    // Çerez yalnızca ilk HTTP isteğinde okunur; etkileşimli oturuma başlangıç verisi olur.
+    private string? ApiCookie
+    {
+        get
+        {
+            if (HttpContext.User.Identity?.IsAuthenticated != true) return null;
+            var options = CookieOptions.Get(IdentityConstants.ApplicationScheme);
+            var name = options.Cookie.Name;
+            if (string.IsNullOrEmpty(name)) return null;
+            var value = options.CookieManager.GetRequestCookie(HttpContext, name);
+            return string.IsNullOrEmpty(value) ? null : $"{name}={value}";
+        }
+    }
 
+    private IComponentRenderMode? RenderModeForPage => HttpContext.Request.Path.StartsWithSegments("/Account")
+        ? null
+        : InteractiveServer;
+}
