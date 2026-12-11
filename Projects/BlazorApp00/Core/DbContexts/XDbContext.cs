@@ -25,7 +25,8 @@ public class XDbContext(DbContextOptions<XDbContext> options) : DbContext(option
  
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Department>().ToTable("Department", "School");
+        modelBuilder.Entity<Department>().ToTable("Department", "School",
+        table => table.UseSqlOutputClause(false));
         modelBuilder.Entity<Student>().ToTable("Student", "School",
         table => table.UseSqlOutputClause(false));
 

@@ -1,0 +1,29 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<iframe src="@Url"
+        title="@Title"
+        style="width:100%;height:65vh;border:0">
+</iframe>
+
+@code
+{
+    [Parameter, EditorRequired]
+    public string Url { get; set; } = "";
+
+    [Parameter]
+    public string Title { get; set; } = "Rapor";
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/report-files.js");
+            await module.InvokeVoidAsync("revoke", Url);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

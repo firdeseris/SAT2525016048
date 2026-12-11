@@ -1,0 +1,228 @@
+@using Entities
+@using FileStorage
+
+@typeparam TItem where TItem : IBaseEntity
+@inject UploadFileService Uploads
+@inject ModalService Modal
+@inject ILogger<XEntityImageUpload<TItem>> Logger
+
+<p>@Caption</p>
+
+<div class="my-3">
+    <img src="@(pendingDelete || string.IsNullOrWhiteSpace(Images.GetPath(Item)) ? "images/no-image.svg" : Images.GetPath(Item))"
+         alt="Profil resmi"
+         width="120"
+         height="120"
+         style="object-fit:contain"
+         onerror="this.onerror=null;this.src='images/no-image.svg'" />
+
+    <button type="button"
+            class="btn btn-outline-danger ms-2"
+            disabled="@(busy || string.IsNullOrWhiteSpace(Images.GetPath(Item)))"
+            @onclick="MarkDelete">
+        Resmi kaldır
+    </button>
+</div>
+
+<label class="d-block">
+    <input type="checkbox"
+           @bind="useApi"
+           disabled="@busy" />
+    Dosyayı API üzerinden gönder
+</label>
+
+<UploadFiles @ref="upload"
+             AllowMultiple="false"
+             MaxFiles="1"
+             Accept=".png,.jpg,.jpeg"
+             Disabled="@busy"
+             OnSelectionChanged="Selection" />
+
+<div class="d-flex gap-2">
+    <button type="button"
+            class="btn btn-primary"
+            disabled="@(busy || (!pendingDelete && selectedCount == 0))"
+            @onclick="Save">
+        Kaydet
+    </button>
+
+    <button type="button"
+            class="btn btn-secondary"
+            disabled="@busy"
+            @onclick="CancelAsync">
+        Vazgeç
+    </button>
+</div>
+
+@if (message is not null)
+{
+    <p class="mt-2"
+       role="status">@message</p>
+}
+
+@code
+{
+    [Parameter, EditorRequired]
+    public TItem Item { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EntityImageService<TItem> Images { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    private UploadFiles? upload;
+
+    private int selectedCount;
+
+    private string? message;
+
+    private bool busy;
+
+    private bool useApi;
+
+    private bool pendingDelete;
+
+    private async Task CancelAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        await ClearAsync();
+        await Modal.Close();
+    }
+
+    private void Selection(int count)
+    {
+        selectedCount = count;
+        if (count > 0)
+        {
+            pendingDelete = false;
+        }
+    }
+
+    private async Task MarkDelete()
+    {
+        if (upload is not null)
+        {
+            await upload.ClearAsync();
+        }
+
+        pendingDelete = true;
+        message = "Resim Kaydet işleminde kaldırılacak.";
+    }
+
+    private async Task ClearAsync()
+    {
+        if (upload is not null)
+        {
+            await upload.ClearAsync();
+        }
+
+        pendingDelete = false;
+        message = null;
+    }
+
+    private async Task Save()
+    {
+        if (busy || upload is null)
+        {
+            return;
+        }
+
+        var entity = Item;
+        busy = true;
+        UploadedFile? newFile = null;
+        var oldPath = Images.GetPath(entity);
+        var mode = useApi ? "API" : "Doğrudan";
+        var stage = "dosya yükleme";
+        var removed = pendingDelete;
+        var saved = false;
+        try
+        {
+            if (!pendingDelete)
+            {
+                var files = await upload.UploadAsync(useApi);
+                newFile = files.SingleOrDefault();
+                if (newFile is null)
+                {
+                    return;
+                }
+
+                if (!newFile.Url.StartsWith("/uploads/images/", StringComparison.Ordinal))
+                {
+                    await Uploads.DeleteAsync(newFile.Url, useApi);
+                    message = "Profil için resim seçin.";
+                    return;
+                }
+            }
+
+            stage = "resim yolunu veritabanına kaydetme";
+            if (!await Images.SaveAsync(entity.Id, newFile?.Url, oldPath))
+            {
+                if (newFile is not null)
+                {
+                    await Uploads.DeleteAsync(newFile.Url, useApi);
+                }
+
+                message = "Kayıt değişmiş olabilir; listeyi yenileyin.";
+                return;
+            }
+
+            saved = true;
+            Images.SetPath(entity, newFile?.Url);
+            pendingDelete = false;
+            stage = "dosya seçimini temizleme";
+            await upload.ClearAsync();
+            message = removed
+                ? "Profil resmi kaldırıldı."
+                : useApi
+                ? "Profil resmi API üzerinden yüklenerek kaydedildi."
+                : "Profil resmi doğrudan yüklenerek kaydedildi.";
+            if (!string.IsNullOrWhiteSpace(oldPath))
+            {
+                try
+                {
+                    await Uploads.DeleteAsync(oldPath, useApi);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(
+                        ex,
+                        "Kayıt {EntityId} eski resim dosyası temizlenemedi. Aktarım: {Mode}",
+                        entity.Id,
+                        mode);
+                    message += $" Eski dosya temizlenemedi ({mode}): {ex.Message}";
+                }
+            }
+
+            await Modal.Close(true, message);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Kayıt {EntityId} resim işlemi başarısız. Aktarım: {Mode}, aşama: {Stage}",
+                entity.Id,
+                mode,
+                stage);
+            // Bağlantı kopması, veritabanı işleminin geri alındığını kanıtlamaz; yeni dosya körlemesine silinmez.
+            message = $"{mode} — {stage}: {ex.GetBaseException().Message}";
+            if (saved)
+            {
+                message = "Resim kaydedildi; " + message;
+            }
+
+            if (saved || stage == "resim yolunu veritabanına kaydetme")
+            {
+                message += " Yeniden denemeden önce listeyi yenileyin.";
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

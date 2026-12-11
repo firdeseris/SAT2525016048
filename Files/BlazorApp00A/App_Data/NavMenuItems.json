@@ -216,6 +216,56 @@
     ]
   },
   {
+    "id": 22,
+    "group": "Students",
+    "text": "Students Upload",
+    "url": "students-upload",
+    "icon": "📄",
+    "color": "#d7d7d7",
+    "order": 54,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": [
+      "SystemAdmin"
+    ]
+  },
+  {
+    "id": 25,
+    "group": "Students",
+    "text": "Students Reports",
+    "url": "students-reports",
+    "icon": "📄",
+    "color": "#d7d7d7",
+    "order": 55,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 23,
+    "group": "Students",
+    "text": "Students Charts (JS)",
+    "url": "students-charts-js",
+    "icon": "📊",
+    "color": "#d7d7d7",
+    "order": 56,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
+    "id": 24,
+    "group": "Students",
+    "text": "Students Charts (ScottPlot)",
+    "url": "students-charts-scottplot",
+    "icon": "📊",
+    "color": "#d7d7d7",
+    "order": 57,
+    "showInMenu": true,
+    "allowAnonymous": false,
+    "roles": []
+  },
+  {
     "id": 11,
     "group": "Examples",
     "text": "Counter",

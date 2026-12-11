@@ -1,0 +1,29 @@
+Yönerge 14-1 - Chart.js grafikleri
+
+Kod ekleri: Dev Guide 14-1-0 Files
+
+SQL ekleri: Dev Guide 14-1-0 Files/_DbScripts
+
+Proje yapısı: Dev Guide 14-1-3 Project Structure.txt
+
+Ön koşullar: 03-1, 04-1 ve 09-1. Diğer grafik yönergesi uygulanmadan kullanılabilir.
+
+Adım-01: SQL kurulumu — _DbScripts/14_1_Sp_Get_Students_Count_Chart.sql ekini çalışma klasöründeki DbScripts/BlazorApp00 içine kopyala; SQL sorgu düzenleyicisinde USE BlazorApp00 ile çalıştır.
+
+Adım-02: Grafik modelleri — Core/Charts içine ChartPoint.cs, ChartRow.cs, ChartSeries.cs ve ChartType.cs ekle.
+
+Adım-03: Dönüştürme — Core/Extensions içine ChartSeriesExtensions.cs ekle.
+
+Adım-04: Chart.js dosyaları — wwwroot/js/vendor içine chart.umd.min.js ve Chart.LICENSE.md ekle.
+
+Adım-05: Çizim modülü — wwwroot/js içine xchart-js.js ekle.
+
+Adım-06: Script — App.razor.txt içindeki script etiketini Components/App.razor dosyasında _framework/blazor.web.js scriptinden hemen önce ekle.
+
+Adım-07: Grafik bileşeni — Components/XComponents/XCharts içine XChartJS.razor ekle.
+
+Adım-08: İçe aktarma — _Imports.razor.txt içindeki using direktifini Components/_Imports.razor dosyasına ekle.
+
+Adım-09: Örnek sayfa — Components/Pages/School içine Students_Count_Charts_JS.razor ekle.
+
+Adım-10: Menü kaydı — NavMenuItems.json.txt içindeki nesneyi InitData/App_Data/NavMenuItems.json dizisine ve varsa RootPath/App_Data/NavMenuItems.json dizisine ekle.

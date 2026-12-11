@@ -17,11 +17,13 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.24" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.24" />
+    <PackageReference Include="QuestPDF" Version="2026.9.2" />
+    <PackageReference Include="ScottPlot" Version="5.1.59" />
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.0" />
   </ItemGroup>
 <ItemGroup>
-  <Content Update="InitData/**/*.json"
-           CopyToOutputDirectory="PreserveNewest"
-           CopyToPublishDirectory="PreserveNewest" />
+  <Content Update="InitData/**/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
 </ItemGroup>
 <ItemGroup>
   <EmbeddedResource Update="Core/Resources/ResourceX*.resx">

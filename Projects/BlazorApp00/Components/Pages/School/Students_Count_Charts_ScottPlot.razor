@@ -1,0 +1,64 @@
+@page "/students-charts-scottplot"
+@attribute [NavMenuAuthorize("students-charts-scottplot")]
+@using Charts
+@using DbModels
+@using DbProviders
+@using Extensions
+@using FieldDefinitions
+@inject IDbModel<ChartRow> dbModel
+@inject IDbProvider<ChartRow> dbProvider
+
+<XPageTitle Title="Bölümlere ve cinsiyete göre öğrenci sayıları" Subtitle="ScottPlot" />
+
+<button type="button" class="btn btn-primary mb-3" disabled="@dbModel.IsBusy" @onclick="LoadAsync">
+    Yenile
+</button>
+
+<XTabControl Label="Grafik türü">
+    <XTabPage Key="bar" Title="Bar">
+        <XChartScottPlot Series="series" Type="ChartType.Bar" Title="Bölümlere göre öğrenci sayıları" />
+    </XTabPage>
+    <XTabPage Key="line" Title="Line">
+        <XChartScottPlot Series="series" Type="ChartType.Line" Title="Bölümlere göre öğrenci sayıları" />
+    </XTabPage>
+    <XTabPage Key="pie" Title="Pie">
+        <div class="row g-4">
+            @foreach (var item in series)
+            {
+                <div class="col-xl-6" @key="item.Name">
+                    <XChartScottPlot Series="new[] { item }" Type="ChartType.Pie" Title="@item.Name" />
+                </div>
+            }
+        </div>
+        @if (series.Count == 0)
+        {
+            <p role="status">Gösterilecek veri yok.</p>
+        }
+    </XTabPage>
+</XTabControl>
+
+<h2 class="h5 mt-4">Grafik verileri</h2>
+<XTable TItem="ChartRow" Model="dbModel" Fields="fields"
+        ShowInlineActions="false" ShowFormActions="false" ShowSelection="false" />
+
+@code {
+    private IReadOnlyList<ChartSeries> series = [];
+    private static readonly FieldDefinition[] fields =
+    [
+        new(nameof(ChartRow.Category), "Kategori", Filterable: false, Sortable: false),
+        new(nameof(ChartRow.SeriesName), "Seri", Filterable: false, Sortable: false),
+        new(nameof(ChartRow.Value), "Öğrenci sayısı", Filterable: false, Sortable: false)
+    ];
+
+    protected override Task OnInitializedAsync()
+    {
+        dbModel.GetProcedure = "School.Sp_Get_Students_Count_Chart";
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        await dbProvider.GetItemsAsync(dbModel);
+        series = dbModel.ToChartSeries();
+    }
+}

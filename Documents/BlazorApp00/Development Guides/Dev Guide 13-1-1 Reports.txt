@@ -1,0 +1,25 @@
+Yönerge 13-1 - PDF ve CSV raporları
+
+Kod ekleri: Dev Guide 13-1-0 Files
+
+Terminal: Dev Guide 13-1-2 Terminal (Mac).txt, Dev Guide 13-1-2 Terminal (WinPS).txt, Dev Guide 13-1-2 Terminal (WinCMD).txt
+
+Proje yapısı: Dev Guide 13-1-3 Project Structure.txt
+
+Adım-01: Paket — Terminal dosyasındaki Adım-01 komutuyla QuestPDF paketini yükle.
+
+Adım-02: Rapor altyapısı — Core/Reports içine ReportColumn.cs, Report.cs, ReportRenderer.cs ve ReportImageReader.cs ekle.
+
+Adım-03: Rapor tanımları — Core/Reports içine StudentReportRow.cs, StudentReport.cs ve DepartmentReport.cs ekle.
+
+Adım-04: Servisler — Program.cs.txt ekindeki lisans ayarını ve servis kayıtlarını builder.Build çağrısından önce ekle.
+
+Adım-05: Tarayıcı kodu — wwwroot/js içine report-files.js ekle.
+
+Adım-06: Rapor bileşenleri — Components/XComponents içine XReportActions.razor ve XReportPreview.razor ekle.
+
+Adım-07: Modal — Core/Modals/ModalOptions.cs ve Components/XComponents/XModal.razor dosyalarını eklerle yenile.
+
+Adım-08: Öğrenci sayfası — Components/Pages/School içine Students_Reports.razor ekle. Diğer Students sayfalarındaki gibi aynı DbModel ve FieldDefinition dizisine bağlı XFilter, XSort, XPager ve XTable kullanılır. ID, ad, soyad, cinsiyet ve bölüm alanlarıyla filtreleme ve sıralama yapılır; bölüm seçenekleri DbReader ile yüklenir. Filtre veya sıralama değişince ilk sayfa yüklenir ve eski satır seçimi temizlenir. PDF/CSV raporu mevcut sayfadaki seçili öğrencileri listedeki sırayla içerir.
+
+Adım-09: Menü kaydı — NavMenuItems.json.txt içindeki nesneyi InitData/App_Data/NavMenuItems.json dizisine ve varsa RootPath/App_Data/NavMenuItems.json dizisine ekle.

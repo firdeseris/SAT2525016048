@@ -19,7 +19,6 @@ using Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -95,7 +94,6 @@ builder.Services.Configure<RequestLocalizationOptions>(options =>
     options.RequestCultureProviders = [new CookieRequestCultureProvider(), new AcceptLanguageHeaderRequestCultureProvider()];
 });
 
-// API: yerel ders örneği; her yayın kendi controller uç noktalarını çağırır.
 builder.Services.AddHttpClient("SchoolApi", client => client.Timeout = TimeSpan.FromSeconds(60))
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 builder.Services.AddScoped<Authorization.OperationAuthorization>();
@@ -105,9 +103,20 @@ builder.Services.AddSingleton<ApiServices.StudentApiDefinition>();
 builder.Services.AddScoped<ApiServices.StudentApiService>();
 builder.Services.AddControllers();
 
+builder.Services.AddSingleton<FileStorage.FileUploadStore>();
+builder.Services.AddScoped<FileStorage.UploadFileService>();
+builder.Services.AddScoped<FileStorage.StudentImageService>();
+
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
+builder.Services.AddSingleton<Reports.ReportImageReader>();
+builder.Services.AddSingleton<Reports.ReportRenderer>();
+builder.Services.AddSingleton<Reports.StudentReport>();
+builder.Services.AddSingleton<Reports.DepartmentReport>();
+
+builder.Services.AddSingleton<Charts.ScottPlotChartService>();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -115,7 +124,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -134,7 +142,6 @@ app.UseAntiforgery();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 app.MapResxLanguageEndpoint();
 app.MapJsonLanguageEndpoint();

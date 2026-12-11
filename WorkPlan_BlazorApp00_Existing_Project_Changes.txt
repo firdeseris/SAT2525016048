@@ -112,41 +112,41 @@ Tamamlanan Tarih    : 09.12.2026 14:48
 4. YENİ YÖNERGELERLE DEVAM ET
 Konum: Documents/BlazorApp00/Development Guides
 
-[ ] 19. Dev Guide 08-1 User and Role Management — Kullanıcı ve rol yönetimini ekle; yönetici hesabını hazırla, yeni giriş/kayıt davranışını uygula.
+[X] 19. Dev Guide 08-1 User and Role Management — Kullanıcı ve rol yönetimini ekle; yönetici hesabını hazırla, yeni giriş/kayıt davranışını uygula.
 Planlanan Tarih     : 08.12.2026 14:45
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm 
+Tamamlanan Tarih    : 10.12.2026 23:00
 
-[ ] 20. Dev Guide 09-1 Navigation and Authorization — Menü yönetimini ve sayfa yetkilerini ekle. Bu adımda NavMenu yenilenir; önceki elle eklenmiş bağlantıların karşılığı güncel menü verisinde bulunmalıdır.
+[X] 20. Dev Guide 09-1 Navigation and Authorization — Menü yönetimini ve sayfa yetkilerini ekle. Bu adımda NavMenu yenilenir; önceki elle eklenmiş bağlantıların karşılığı güncel menü verisinde bulunmalıdır.
 Planlanan Tarih     : 08.12.2026 15:30
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 10.12.2026 23:50
 
-[ ] 21. Dev Guide 10-1 Localization (RESX) — Kaynak dosyalarını, RESX dil seçiciyi ve işlem tablosunu ekle.
+[X] 21. Dev Guide 10-1 Localization (RESX) — Kaynak dosyalarını, RESX dil seçiciyi ve işlem tablosunu ekle.
 Planlanan Tarih     : 08.12.2026 16:15
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 11.12.2026 00:30
 
-[ ] 22. Dev Guide 10-2 Localization (JSON) — JSON dil dosyalarını, dil seçiciyi, çeviri yönetimini ve menü çevirilerini ekle. Ortak using ve kültür kayıtlarını birer kez tut.
+[X] 22. Dev Guide 10-2 Localization (JSON) — JSON dil dosyalarını, dil seçiciyi, çeviri yönetimini ve menü çevirilerini ekle. Ortak using ve kültür kayıtlarını birer kez tut.
 Planlanan Tarih     : 08.12.2026 17:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 11.12.2026 01:25
 
-[ ] 23. Dev Guide 11-1 API Services — Authorize ile korunan API'leri, ApiSessionState ve App/Routes oturum aktarımını ekle. Giriş yapan kullanıcıyla API ekranını, anonim kullanıcıyla erişimin engellenmesini kontrol et.
+[X] 23. Dev Guide 11-1 API Services — Authorize ile korunan API'leri, ApiSessionState ve App/Routes oturum aktarımını ekle. Giriş yapan kullanıcıyla API ekranını, anonim kullanıcıyla erişimin engellenmesini kontrol et.
 Planlanan Tarih     : 09.12.2026 09:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 11.12.2026 14:51
 
-[ ] 24. Dev Guide 12-1 File Upload — Resim yükleme/kaldırma ve API gönderimini ekle. XTable.razor dosyasını bu yönergenin daha yeni ekiyle güncellerken iptal düğmesini koru.
+[X] 24. Dev Guide 12-1 File Upload — Resim yükleme/kaldırma ve API gönderimini ekle. XTable.razor dosyasını bu yönergenin daha yeni ekiyle güncellerken iptal düğmesini koru.
 Planlanan Tarih     : 09.12.2026 10:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 11.12.2026 15:20
 
-[ ] 25. Dev Guide 13-1 Reports — XFilter, XSort, XPager ve XTable içeren rapor ekranını ekle. Seçili öğrencileri listedeki sırayla PDF/CSV raporuna al.
+[X] 25. Dev Guide 13-1 Reports — XFilter, XSort, XPager ve XTable içeren rapor ekranını ekle. Seçili öğrencileri listedeki sırayla PDF/CSV raporuna al.
 Planlanan Tarih     : 09.12.2026 11:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 11.12.2026 22:49
 
-[ ] 26. Dev Guide 14-1 Charts (ChartJS) — Grafik SQL yordamını ve Chart.js ekranını ekle.
+[X] 26. Dev Guide 14-1 Charts (ChartJS) — Grafik SQL yordamını ve Chart.js ekranını ekle.
 Planlanan Tarih     : 09.12.2026 12:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 12.12.2026 00:13
 
-[ ] 27. Dev Guide 14-2 Charts (ScottPlot) — ScottPlot grafik servisini ve ekranını ekle. Ortak grafik modellerini ve SQL yordamını birer kez tut.
+[X] 27. Dev Guide 14-2 Charts (ScottPlot) — ScottPlot grafik servisini ve ekranını ekle. Ortak grafik modellerini ve SQL yordamını birer kez tut.
 Planlanan Tarih     : 09.12.2026 13:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 12.12.2026 00:38
 
 [ ] 28. Dev Guide 15-1 Docker — B veritabanını hazırla; yeni Projects konumuna uygun A/B ayarlarıyla imajı oluştur ve container'ları başlat. Kalıcı dosya bağlamaları ../../Files/BlazorApp00A ve ../../Files/BlazorApp00B üzerinden yapılır.
 Planlanan Tarih     : 09.12.2026 14:00

@@ -1,0 +1,181 @@
+@using FileStorage
+@using System.Security.Cryptography
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject UploadFileService Uploads
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment HostEnvironment
+
+<div class="border rounded p-3 my-2">
+    <input @ref="input"
+           type="file"
+           multiple="@AllowMultiple"
+           accept="@Accept"
+           disabled="@(Disabled || uploading)"
+           class="form-control" />
+    <small>
+        Dosyalar Kaydet işlemine kadar tarayıcıda bekler.
+        En çok @MaxFiles dosya; dosya başına @(FileUploadStore.MaxBytes / 1024 / 1024) MB.
+    </small>
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="text-danger"
+             role="alert">@error</div>
+    }
+
+    @foreach (var file in selected)
+    {
+        <div @key="file.Id"
+             class="d-flex align-items-center gap-2 mt-2">
+            @if (file.Preview is not null)
+            {
+                <img src="@file.Preview"
+                     alt="Seçilen dosya"
+                     width="60"
+                     height="60"
+                     style="object-fit:contain" />
+            }
+            <span>@file.Name (@file.Size bayt)</span>
+            <button type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    disabled="@(Disabled || uploading)"
+                    @onclick="() => RemoveAsync(file.Id)">
+                Seçimden çıkar
+            </button>
+        </div>
+    }
+</div>
+
+@code
+{
+    [Parameter]
+    public bool AllowMultiple { get; set; } = true;
+
+    [Parameter]
+    public int MaxFiles { get; set; } = FileUploadStore.MaxFiles;
+
+    [Parameter]
+    public string Accept { get; set; } = ".png,.jpg,.jpeg,.pdf";
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnSelectionChanged { get; set; }
+
+    public int Count => selected.Length;
+
+    private readonly string id = Guid.NewGuid().ToString("N");
+
+    private ElementReference input;
+
+    private IJSObjectReference? module;
+
+    private DotNetObjectReference<UploadFiles>? reference;
+
+    private SelectedFile[] selected = [];
+
+    private string? error;
+
+    private bool uploading;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+        string version;
+        using (var script = HostEnvironment.WebRootFileProvider
+            .GetFileInfo("js/upload-files.js")
+            .CreateReadStream())
+            version = Convert.ToHexString(SHA256.HashData(script));
+        module = await JS.InvokeAsync<IJSObjectReference>("import", $"./js/upload-files.js?v={version}");
+        reference = DotNetObjectReference.Create(this);
+        await module.InvokeVoidAsync(
+            "attach",
+            id,
+            input,
+            reference,
+            AllowMultiple,
+            Math.Clamp(MaxFiles, 1, FileUploadStore.MaxFiles),
+            FileUploadStore.MaxBytes);
+    }
+
+    [JSInvokable]
+    public async Task SelectionChanged(SelectedFile[] files, string message)
+    {
+        selected = files;
+        error = message;
+        await OnSelectionChanged.InvokeAsync(selected.Length);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task RemoveAsync(string key)
+    {
+        if (module is not null)
+            await module.InvokeVoidAsync("remove", id, key);
+    }
+
+    // Yalnızca üst bileşenin Kaydet işlemi bu metodu çağırır.
+    public async Task<IReadOnlyList<UploadedFile>> UploadAsync(bool useApi)
+    {
+        if (module is null || uploading)
+            throw new InvalidOperationException("Dosya bileşeni hazır değil.");
+        var result = new List<UploadedFile>();
+        uploading = true;
+        try
+        {
+            await module.InvokeVoidAsync("lock", id, true);
+            foreach (var file in selected.ToArray())
+            {
+                await using var jsStream = await module.InvokeAsync<IJSStreamReference>("openStream", id, file.Id);
+                await using var stream = await jsStream.OpenReadStreamAsync(FileUploadStore.MaxBytes);
+                result.Add(await Uploads.UploadAsync(stream, file.Name, useApi));
+            }
+
+            return result;
+        }
+        catch
+        {
+            foreach (var file in result)
+                try
+                {
+                    await Uploads.DeleteAsync(file.Url, useApi);
+                }
+                catch
+                { /* Başarılı yüklemelerin temizliği yeniden denenebilir. */
+                }
+
+            throw;
+        }
+        finally
+        {
+            uploading = false;
+            await module.InvokeVoidAsync("lock", id, Disabled);
+        }
+    }
+
+    public async Task ClearAsync()
+    {
+        if (module is not null)
+            await module.InvokeVoidAsync("clear", id);
+        selected = [];
+        error = null;
+        await OnSelectionChanged.InvokeAsync(0);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+            try
+            {
+                await module.InvokeVoidAsync("dispose", id);
+                await module.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+
+        reference?.Dispose();
+    }
+}

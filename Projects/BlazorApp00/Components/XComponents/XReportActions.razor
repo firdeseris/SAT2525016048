@@ -1,0 +1,100 @@
+@typeparam TRow
+@using Reports
+@implements IAsyncDisposable
+@inject ModalService Modal
+@inject IJSRuntime JS
+
+<div class="mb-2 d-flex gap-2">
+    <button class="btn btn-primary" disabled="@(busy || Disabled)" @onclick="Preview">Raporu göster</button>
+    <button class="btn btn-outline-primary" disabled="@(busy || Disabled)" @onclick="() => Download(true)">PDF indir</button>
+    <button class="btn btn-outline-primary" disabled="@(busy || Disabled)" @onclick="() => Download(false)">CSV indir</button>
+</div>
+@if (message is not null)
+{
+    <p role="status">@message</p>
+}
+
+@code
+{
+    [Parameter, EditorRequired] public Report<TRow> Report { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<Task<TRow[]>> ReadRows { get; set; } = default!;
+    [Parameter] public string FileName { get; set; } = "report";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<bool> OnBusyChanged { get; set; }
+    private bool busy;
+    private string? message;
+    private IJSObjectReference? module;
+
+    private async Task<string> Url(byte[] bytes, string type)
+    {
+        module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/report-files.js");
+        using var stream = new MemoryStream(bytes);
+        using var reference = new DotNetStreamReference(stream);
+        return await module.InvokeAsync<string>("objectUrl", reference, type);
+    }
+
+    private Task Preview() => Run(async () =>
+    {
+        var url = await Url(Report.Pdf(await ReadRows()), "application/pdf");
+        try
+        {
+            await Modal.Show<XReportPreview>(new()
+            {
+                Title = Report.Title,
+                Size = ModalSize.XLarge,
+                ShowFooter = false
+            }, new()
+            {
+                [nameof(XReportPreview.Url)] = url,
+                [nameof(XReportPreview.Title)] = Report.Title
+            });
+        }
+        finally
+        {
+            await module!.InvokeVoidAsync("revoke", url);
+        }
+    });
+
+    private Task Download(bool pdf) => Run(async () =>
+    {
+        var rows = await ReadRows();
+        var url = await Url(pdf ? Report.Pdf(rows) : Report.Csv(rows), pdf ? "application/pdf" : "text/csv;charset=utf-8");
+        try
+        {
+            await module!.InvokeVoidAsync("download", url, FileName + (pdf ? ".pdf" : ".csv"));
+        }
+        catch
+        {
+            await module!.InvokeVoidAsync("revoke", url);
+            throw;
+        }
+    });
+
+    private async Task Run(Func<Task> action)
+    {
+        if (busy || Disabled) return;
+        busy = true;
+        message = null;
+        try
+        {
+            await OnBusyChanged.InvokeAsync(true);
+            await action();
+        }
+        catch (Exception)
+        {
+            message = "Rapor oluşturulamadı. Seçimi ve bağlantıyı kontrol edin.";
+        }
+        finally
+        {
+            busy = false;
+            await OnBusyChanged.InvokeAsync(false);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (module is not null)
+            try { await module.DisposeAsync(); }
+            catch (JSDisconnectedException) { }
+    }
+}

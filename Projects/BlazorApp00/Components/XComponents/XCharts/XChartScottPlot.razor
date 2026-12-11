@@ -1,0 +1,44 @@
+@using Charts
+@using System.Text.Json
+@inject ScottPlotChartService Renderer
+
+<figure class="m-0">
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <figcaption class="h5 mb-3">@Title</figcaption>
+    }
+    @if (image is not null)
+    {
+        <img class="img-fluid" src="@image" alt="@Title" />
+    }
+    else
+    {
+        <p role="status">@message</p>
+    }
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    [Parameter] public ChartType Type { get; set; } = ChartType.Bar;
+    [Parameter] public string Title { get; set; } = "";
+
+    private string? signature;
+    private string? image;
+    private string message = "Gösterilecek veri yok.";
+
+    protected override void OnParametersSet()
+    {
+        var next = JsonSerializer.Serialize(new { Series, Type, Title });
+        if (signature == next) return;
+        signature = next;
+        image = null;
+        message = "Gösterilecek veri yok.";
+        if (Series.Count == 0) return;
+        if (Type == ChartType.Pie && Series.Count != 1)
+        {
+            message = "Bir pasta grafiğine tek seri gönderin.";
+            return;
+        }
+        image = Renderer.Render(Series, Type, Title);
+    }
+}

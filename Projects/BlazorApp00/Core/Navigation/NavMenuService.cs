@@ -7,7 +7,7 @@ public sealed class NavMenuService(FileStorage.ExternalFileStorageService storag
 {
     public const string SystemAdmin = "SystemAdmin";
     public static bool IsManagementUrl(string url)
-        => NormalizeUrl(url) is "manage/nav-menu-items" or "manage/users" or "manage/languages" or "students-api";
+        => NormalizeUrl(url) is "manage/nav-menu-items" or "manage/users" or "manage/languages" or "students-api" or "students-upload";
 
     private readonly string filePath = storage.AppDataFile("NavMenuItems.json");
     private readonly SemaphoreSlim gate = new(1, 1);

@@ -1,0 +1,134 @@
+@page "/students-reports"
+@attribute [NavMenuAuthorize("students-reports")]
+@using Entities
+@using DbModels
+@using DbProviders
+@using Enums
+@using Extensions
+@using FieldDefinitions
+@using Reports
+@inject IDbProvider<Student> Students
+@inject IDbProvider<Department> Departments
+@inject StudentReport Report
+
+<XPageTitle Title="Öğrenci raporları" />
+
+<fieldset disabled="@busy">
+    <XFilter TItem="Student"
+             Model="model"
+             Fields="fields"
+             OnChanged="Load" />
+
+    <XSort TItem="Student"
+           Model="model"
+           Fields="fields"
+           OnChanged="Load" />
+
+    <XPager TItem="Student"
+            Model="model"
+            OnChanged="LoadPage" />
+</fieldset>
+
+<XReportActions TRow="StudentReportRow"
+                Report="Report"
+                ReadRows="Selected"
+                FileName="students"
+                Disabled="@(busy || model.IsBusy || !model.HasSelection)"
+                OnBusyChanged="value => busy = value" />
+
+@if (message is not null)
+{
+    <p role="status">@message</p>
+}
+
+<XTable TItem="Student"
+        Model="model"
+        Fields="fields"
+        ShowSelection="true"
+        ShowFormActions="false"
+        ShowInlineActions="false"
+        OnSelectionChanged="StateHasChanged" />
+
+<small>Rapor mevcut sayfadaki seçili öğrencilerden oluşur. Sayfa, filtre veya sıralama değişince seçim temizlenir.</small>
+
+@code
+{
+    private readonly DbModel<Student> model = new()
+    {
+        GetProcedure = "School.Sp_Get_Students"
+    };
+
+    private readonly FieldDefinition[] fields =
+    [
+        new(nameof(Student.Id), "Id", "2-7,12,18-24,36"),
+        new(nameof(Student.FirstName), "Ad", "ad1,ad2"),
+        new(nameof(Student.LastName), "Soyad", "soyad1,soyad2"),
+        new(
+            nameof(Student.Gender),
+            "Cinsiyet",
+            Options: Enum.GetValues<Gender>()
+                .Select(gender => new FieldOption(
+                    gender.ToInt().ToString(),
+                    gender.DisplaySymbolText()))
+                .ToArray()),
+        new(nameof(Student.DepartmentId), "Bölüm", Options: [])
+    ];
+
+    private bool busy;
+
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        try
+        {
+            var departments = await DbReader.ReadAllAsync(Departments, "School.Sp_Get_Departments");
+            fields[4] = fields[4] with
+            {
+                Options = departments.Select(department => new FieldOption(
+                    department.Id.ToString(), department.ToString())).ToArray()
+            };
+        }
+        catch (InvalidOperationException)
+        {
+            message = "Bölümler okunamadı.";
+        }
+    }
+
+    private async Task Load()
+    {
+        model.Pagination.PageNumber = 1;
+        await LoadPage();
+    }
+
+    private async Task LoadPage()
+    {
+        await Students.GetItemsAsync(model);
+        message = model.IsError ? "Öğrenciler okunamadı." : null;
+    }
+
+    private async Task<StudentReportRow[]> Selected()
+    {
+        var ids = model.Items.Where(x => x.Selected).Select(x => x.Item.Id).Distinct().ToArray();
+        if (ids.Length == 0)
+            throw new InvalidOperationException("Öğrenci seçin.");
+        var students = await DbReader.ReadSelectedAsync(Students, "School.Sp_Get_Students", ids);
+        var departments = await DbReader.ReadSelectedAsync(
+            Departments,
+            "School.Sp_Get_Departments",
+            students.Where(x => x.DepartmentId.HasValue).Select(x => x.DepartmentId!.Value));
+        var names = departments.ToDictionary(x => x.Id, x => x.Name);
+        var selectedOrder = ids.Select((id, index) => (id, index)).ToDictionary(x => x.id, x => x.index);
+        return students.OrderBy(x => selectedOrder[x.Id])
+            .Select(student => new StudentReportRow
+            {
+                ImagePath = student.ImagePath,
+                Id = student.Id,
+                FirstName = student.FirstName,
+                LastName = student.LastName,
+                DepartmentName = student.DepartmentId is int id ? names.GetValueOrDefault(id, id.ToString()) : ""
+            })
+            .ToArray();
+    }
+}

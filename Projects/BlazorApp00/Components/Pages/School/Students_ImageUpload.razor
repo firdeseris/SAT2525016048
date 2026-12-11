@@ -1,0 +1,14 @@
+@using Entities
+@using FileStorage
+@inject StudentImageService Images
+
+<XEntityImageUpload TItem="Student"
+                    Item="Student"
+                    Images="Images"
+                    Caption="@($"{Student.Id} - {Student.FirstName} {Student.LastName}")" />
+
+@code
+{
+    [Parameter, EditorRequired]
+    public Student Student { get; set; } = default!;
+}

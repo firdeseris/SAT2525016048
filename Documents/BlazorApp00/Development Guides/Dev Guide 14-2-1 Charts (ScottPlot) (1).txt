@@ -1,0 +1,31 @@
+Yönerge 14-2 - ScottPlot grafikleri
+
+Kod ekleri: Dev Guide 14-2-0 Files
+
+SQL ekleri: Dev Guide 14-2-0 Files/_DbScripts
+
+Terminal: Dev Guide 14-2-2 Terminal (Mac).txt, Dev Guide 14-2-2 Terminal (WinPS).txt, Dev Guide 14-2-2 Terminal (WinCMD).txt
+
+Proje yapısı: Dev Guide 14-2-3 Project Structure.txt
+
+Ön koşullar: 03-1, 04-1 ve 09-1. Diğer grafik yönergesi uygulanmadan kullanılabilir.
+
+Adım-01: Paketler — Terminal dosyasındaki Adım-01 komutlarıyla ScottPlot 5.1.59 ve SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.0 paketlerini yükle. SkiaSharp paketi de 3.119.0 sürümünde kalmalıdır.
+
+Adım-02: SQL kurulumu — _DbScripts/14_1_Sp_Get_Students_Count_Chart.sql ekini çalışma klasöründeki DbScripts/BlazorApp00 içine kopyala; SQL sorgu düzenleyicisinde USE BlazorApp00 ile çalıştır.
+
+Adım-03: Grafik modelleri — Core/Charts içine ChartPoint.cs, ChartRow.cs, ChartSeries.cs ve ChartType.cs ekle.
+
+Adım-04: Dönüştürme — Core/Extensions içine ChartSeriesExtensions.cs ekle.
+
+Adım-05: Grafik servisi — Core/Charts içine ScottPlotChartService.cs ekle.
+
+Adım-06: Servis kaydı — Program.cs.txt ekindeki AddSingleton satırını builder.Build çağrısından önce ekle.
+
+Adım-07: Grafik bileşeni — Components/XComponents/XCharts içine XChartScottPlot.razor ekle.
+
+Adım-08: İçe aktarma — _Imports.razor.txt içindeki using direktifini Components/_Imports.razor dosyasına ekle.
+
+Adım-09: Örnek sayfa — Components/Pages/School içine Students_Count_Charts_ScottPlot.razor ekle.
+
+Adım-10: Menü kaydı — NavMenuItems.json.txt içindeki nesneyi InitData/App_Data/NavMenuItems.json dizisine ve varsa RootPath/App_Data/NavMenuItems.json dizisine ekle.
