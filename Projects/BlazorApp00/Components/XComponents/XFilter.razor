@@ -34,7 +34,7 @@
         @* Filtreyi uygulama *@
         <div class="col-md-2">
             <button type="button"
-                    class="btn btn-outline-@UIAction.Filter.Color()"
+                    class="btn btn-@UIAction.Filter.Color()"
                     @onclick="() => OnChanged.InvokeAsync()"
                     disabled="@Model.IsBusy">
                 @UIAction.Filter.DisplaySymbolText()

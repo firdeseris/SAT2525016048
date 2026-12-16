@@ -1,16 +1,16 @@
 @typeparam TItem
 @using EFClasses
 
-<fieldset disabled="@Model.IsBusy">
-    <legend>Filtre</legend>
-    <select aria-label="Filtre alanı" @bind="Model.FilterProperty">
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <legend class="float-none w-100 fs-6 mb-0">Filtre</legend>
+    <select class="form-select w-auto" aria-label="Filtre alanı" @bind="Model.FilterProperty">
         @foreach (var column in Model.Columns.Where(column => column.Filterable))
         {
             <option value="@column.Property">@column.Title</option>
         }
     </select>
-    <input aria-label="Filtre değeri" @bind="Model.FilterValue" />
-    <button type="button" @onclick="FilterAsync">Listele</button>
+    <input class="form-control w-auto" aria-label="Filtre değeri" @bind="Model.FilterValue" />
+    <button class="btn btn-info" type="button" @onclick="FilterAsync">Filtre</button>
 </fieldset>
 
 @code

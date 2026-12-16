@@ -8,7 +8,7 @@
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<XDbContext> Factory
 
-<button type="button" @onclick="() => Open(Operation.Insert)" disabled="@Model.IsBusy">Yeni</button>
+<button class="btn btn-outline-success" type="button" @onclick="() => Open(Operation.Insert)" disabled="@Model.IsBusy">Yeni</button>
 
 @if (Model.Message is not null)
 {
@@ -17,16 +17,16 @@
 
 @if (operation.HasValue)
 {
-    <EditForm Model="current" OnSubmit="Save">
+    <EditForm class="mb-3" Model="current" OnSubmit="Save">
         <DataAnnotationsValidator />
         <ValidationSummary />
         <p>Id: @current.Id</p>
-        <fieldset disabled="@(Model.IsBusy || operation == Operation.Delete)">
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@(Model.IsBusy || operation == Operation.Delete)">
             @EditFields(current)
         </fieldset>
         <div>
-            <button type="submit" disabled="@Model.IsBusy">@(operation == Operation.Delete ? "Sil" : "Kaydet")</button>
-            <button type="button" @onclick="Cancel" disabled="@Model.IsBusy">Vazgeç</button>
+            <button class="btn @(operation == Operation.Insert ? "btn-success" : operation == Operation.Update ? "btn-warning" : "btn-danger")" type="submit" disabled="@Model.IsBusy">@(operation == Operation.Delete ? "Sil" : "Kaydet")</button>
+            <button class="btn btn-outline-secondary" type="button" @onclick="Cancel" disabled="@Model.IsBusy">İptal</button>
         </div>
     </EditForm>
 }
@@ -50,8 +50,8 @@
                     <td>@column.Text(item)</td>
                 }
                 <td>
-                    <button @onclick="() => Open(Operation.Update, item.Id)" disabled="@Model.IsBusy">Güncelle</button>
-                    <button @onclick="() => Open(Operation.Delete, item.Id)" disabled="@Model.IsBusy">Sil</button>
+                    <button class="btn btn-outline-warning" @onclick="() => Open(Operation.Update, item.Id)" disabled="@Model.IsBusy">Güncelle</button>
+                    <button class="btn btn-outline-danger" @onclick="() => Open(Operation.Delete, item.Id)" disabled="@Model.IsBusy">Sil</button>
                 </td>
             </tr>
         }

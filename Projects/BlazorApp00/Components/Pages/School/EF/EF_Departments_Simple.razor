@@ -13,16 +13,16 @@
 <h1>Bölümler (EF Simple)</h1>
 
 @* EF sorgusunun filtre, sıralama ve sayfalama ölçütleri. *@
-<fieldset disabled="@busy">
-    <legend>Filtre</legend>
-    <label>Id<input type="number" @bind='filterId' /></label>
-    <label>Bölüm adı<input @bind='filterName' /></label>
-    <button type="button" @onclick="FilterAsync">Listele</button>
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@busy">
+    <legend class="float-none w-100 fs-6 mb-0">Filtre</legend>
+    <label class="form-label mb-0">Id<input class="form-control" type="number" @bind='filterId' /></label>
+    <label class="form-label mb-0">Bölüm adı<input class="form-control" @bind='filterName' /></label>
+    <button class="btn btn-info" type="button" @onclick="FilterAsync">Filtre</button>
 </fieldset>
 
-<fieldset disabled="@busy">
-    <label>Sıralama
-        <select @bind="orderBy" @bind:after="FilterAsync">
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@busy">
+    <label class="form-label mb-0">Sıralama
+        <select class="form-select" @bind="orderBy" @bind:after="FilterAsync">
             @foreach (var field in sortFields)
             {
                 <option value="@($"{field.Name} ASC")">@field.Label ↑</option>
@@ -30,36 +30,36 @@
             }
         </select>
     </label>
-    <label>Sayfa boyutu
-        <select @bind="pageSize" @bind:after="FilterAsync">
+    <label class="form-label mb-0">Sayfa boyutu
+        <select class="form-select" @bind="pageSize" @bind:after="FilterAsync">
             @foreach (var size in new[] { 5, 10, 20, 50 })
             {
                 <option value="@size">@size</option>
             }
         </select>
     </label>
-    <button type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">Önceki</button>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">Önceki</button>
     <span>@pageNumber / @totalPages · @totalCount kayıt</span>
-    <button type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">Sonraki</button>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">Sonraki</button>
 </fieldset>
 
 @* Ekleme, güncelleme ve silme aynı formda yapılır. *@
 @if (formOperation is { } operation)
 {
-    <EditForm @key="editItem" Model="editItem" OnSubmit="SaveAsync">
+    <EditForm class="mb-3" @key="editItem" Model="editItem" OnSubmit="SaveAsync">
         <DataAnnotationsValidator />
         <ValidationSummary />
-        <fieldset disabled="@(busy || operation == Operation.Delete)">
-            <legend>@operation.DisplayText()</legend>
-            <label>Bölüm adı<InputText @bind-Value="editItem.Name" /></label>
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@(busy || operation == Operation.Delete)">
+            <legend class="float-none w-100 fs-6 mb-0">@operation.DisplayText()</legend>
+            <label class="form-label mb-0">Bölüm adı<InputText class="form-control" @bind-Value="editItem.Name" /></label>
         </fieldset>
-        <button type="submit" disabled="@busy">Kaydet</button>
-        <button type="button" @onclick="CloseForm" disabled="@busy">Kapat</button>
+        <button class="btn @(operation == Operation.Insert ? "btn-success" : operation == Operation.Update ? "btn-warning" : "btn-danger")" type="submit" disabled="@busy">Kaydet</button>
+        <button class="btn btn-outline-secondary" type="button" @onclick="CloseForm" disabled="@busy">İptal</button>
     </EditForm>
 }
 
 <p>
-    <button type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">Yeni</button>
+    <button class="btn btn-outline-success" type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">Yeni</button>
 </p>
 @if (!string.IsNullOrWhiteSpace(message))
 {
@@ -77,8 +77,8 @@
                 <td>@row.Id</td>
                 <td>@row.Name</td>
                 <td>
-                    <button type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">Güncelle</button>
-                    <button type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">Sil</button>
+                    <button class="btn btn-outline-warning" type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">Güncelle</button>
+                    <button class="btn btn-outline-danger" type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">Sil</button>
                 </td>
             </tr>
         }

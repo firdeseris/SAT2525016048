@@ -19,20 +19,20 @@
          Include="IncludeDepartment"
          BeforeEdit="LoadDepartments">
     <EditFields Context="entity">
-        <label>Ad<InputText @bind-Value="entity.FirstName" /></label>
-        <label>Soyad<InputText @bind-Value="entity.LastName" /></label>
-        <label>
+        <label class="form-label mb-0">Ad<InputText class="form-control" @bind-Value="entity.FirstName" /></label>
+        <label class="form-label mb-0">Soyad<InputText class="form-control" @bind-Value="entity.LastName" /></label>
+        <label class="form-label mb-0">
             Cinsiyet
-            <InputSelect @bind-Value="entity.Gender">
+            <InputSelect class="form-select" @bind-Value="entity.Gender">
                 @foreach (var gender in Enum.GetValues<Gender>())
                 {
                     <option value="@gender.ToInt()">@gender.DisplaySymbolText()</option>
                 }
             </InputSelect>
         </label>
-        <label>
+        <label class="form-label mb-0">
             Bölüm
-            <InputSelect @bind-Value="entity.DepartmentId">
+            <InputSelect class="form-select" @bind-Value="entity.DepartmentId">
                 <option value="">Bölüm seçin</option>
                 @foreach (var department in departments)
                 {

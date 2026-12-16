@@ -1,19 +1,19 @@
 @typeparam TItem
 @using EFClasses
 
-<fieldset disabled="@Model.IsBusy">
-    <label>Sıralama
-        <select @bind="Model.SortProperty" @bind:after="SortAsync">
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <label class="form-label mb-0">Sıralama
+        <select class="form-select" @bind="Model.SortProperty" @bind:after="SortAsync">
             @foreach (var column in Model.Columns)
             {
                 <option value="@column.Property">@column.Title</option>
             }
         </select>
     </label>
-    <select aria-label="Sıralama yönü" @bind="Model.Descending" @bind:after="SortAsync">
+    <InputSelect class="form-select w-auto" TValue="bool" aria-label="Sıralama yönü" @bind-Value="Model.Descending" @bind-Value:after="SortAsync">
         <option value="false">Artan</option>
         <option value="true">Azalan</option>
-    </select>
+    </InputSelect>
 </fieldset>
 
 @code

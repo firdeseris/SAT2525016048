@@ -106,7 +106,7 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<FileStorage.FileUploadStore>();
 builder.Services.AddScoped<FileStorage.UploadFileService>();
 builder.Services.AddScoped<FileStorage.StudentImageService>();
-
+ 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddSingleton<Reports.ReportImageReader>();
 builder.Services.AddSingleton<Reports.ReportRenderer>();

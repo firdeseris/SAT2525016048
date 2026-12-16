@@ -11,9 +11,9 @@
 <EFPager TItem="Department" Model="model" OnChanged="LoadAsync" />
 <EFTable @ref="table" TItem="Department" Model="model" OnStateChanged="Refresh">
     <EditFields Context="entity">
-        <label>
+        <label class="form-label mb-0">
             Bölüm adı
-            <InputText @bind-Value="entity.Name" />
+            <InputText class="form-control" @bind-Value="entity.Name" />
         </label>
     </EditFields>
 </EFTable>

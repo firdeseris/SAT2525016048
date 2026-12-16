@@ -1,18 +1,18 @@
 @typeparam TItem
 @using EFClasses
 
-<fieldset disabled="@Model.IsBusy">
-    <label>Sayfa boyutu
-        <select @bind="Model.PageSize" @bind:after="ResizeAsync">
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <label class="form-label mb-0">Sayfa boyutu
+        <select class="form-select" @bind="Model.PageSize" @bind:after="ResizeAsync">
             @foreach (var size in new[] { 5, 10, 20, 50 })
             {
                 <option value="@size">@size</option>
             }
         </select>
     </label>
-    <button type="button" @onclick="() => GoAsync(Model.PageNumber - 1)" disabled="@(Model.PageNumber <= 1)">Önceki</button>
-    <span>@Model.PageNumber / @Model.TotalPages · @Model.TotalCount kayıt</span>
-    <button type="button" @onclick="() => GoAsync(Model.PageNumber + 1)" disabled="@(Model.PageNumber >= Model.TotalPages)">Sonraki</button>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoAsync(Model.PageNumber - 1)" disabled="@(Model.PageNumber <= 1)">Önceki</button>
+    <span class="align-self-center">@Model.PageNumber / @Model.TotalPages · @Model.TotalCount kayıt</span>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoAsync(Model.PageNumber + 1)" disabled="@(Model.PageNumber >= Model.TotalPages)">Sonraki</button>
 </fieldset>
 
 @code
