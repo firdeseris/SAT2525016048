@@ -1,0 +1,15 @@
+@page "/Account/Register"
+
+@inject IdentityRedirectManager RedirectManager
+ 
+@code
+
+{
+
+    // Kullanıcılar yönetim ekranından oluşturulur.
+
+    protected override void OnInitialized() => RedirectManager.RedirectTo("Account/Login");
+
+}
+
+ 

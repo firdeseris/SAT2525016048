@@ -1,0 +1,39 @@
+@inject LanguageFiles Languages
+@inject CultureState CultureState
+@inject IJSRuntime JS
+@inject Logging.LogService LogService
+
+<label class="d-block small text-muted mb-0">
+    JSON
+    <select class="form-select form-select-sm"
+            style="max-width: 6rem"
+            aria-label="@LR["JsonLanguage"]"
+            value="@SelectedCulture"
+            @onchange="ChangeCultureAsync">
+        @foreach (var culture in Languages.Cultures)
+        {
+            <option value="@culture.Name">@culture.NativeName</option>
+        }
+    </select>
+</label>
+
+@code
+{
+    private string SelectedCulture =>
+        Languages.Cultures.Any(x => x.Name == CultureState.Culture.Name)
+        ? CultureState.Culture.Name
+        : Languages.Cultures.FirstOrDefault(x => x.TwoLetterISOLanguageName == CultureState.Culture.TwoLetterISOLanguageName)?.Name
+            ?? JsonLocalizer.DefaultLanguage;
+
+    private async Task ChangeCultureAsync(ChangeEventArgs args)
+    {
+        var code = args.Value?.ToString();
+        if (string.IsNullOrWhiteSpace(code) || !Languages.Cultures.Any(x => x.Name == code)) return;
+        var previous = CultureState.Culture.Name;
+        if (string.Equals(previous, code, StringComparison.OrdinalIgnoreCase)) return;
+
+        await JS.InvokeVoidAsync("appCulture.set", code);
+        if (!CultureState.SetCulture(code)) return;
+        await LogService.WriteAsync("LanguageChanged", $"JSON: {previous} -> {code}", category: "Localization");
+    }
+}

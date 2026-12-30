@@ -1,0 +1,26 @@
+@typeparam TItem
+@using EFClasses
+
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <legend class="float-none w-100 fs-6 mb-0">@LR["Filter"]</legend>
+    <select class="form-select w-auto" aria-label="@LR["FilterField"]" @bind="Model.FilterProperty">
+        @foreach (var column in Model.Columns.Where(column => column.Filterable))
+        {
+            <option value="@column.Property">@column.Title</option>
+        }
+    </select>
+    <input class="form-control w-auto" aria-label="@LR["FilterValue"]" @bind="Model.FilterValue" />
+    <button class="btn btn-info" type="button" @onclick="FilterAsync">@LR["Filter"]</button>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task FilterAsync()
+    {
+        Model.PageNumber = 1;
+        return OnChanged.InvokeAsync();
+    }
+}

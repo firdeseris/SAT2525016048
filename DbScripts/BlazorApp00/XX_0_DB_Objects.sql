@@ -1,4 +1,4 @@
-USE BlazorApp00;
+USE BlazorApp48;
 GO
 
 set nocount on;

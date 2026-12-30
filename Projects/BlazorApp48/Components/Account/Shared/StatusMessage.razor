@@ -1,0 +1,42 @@
+@if (!string.IsNullOrEmpty(DisplayMessage))
+{
+    var statusMessageClass = IsErrorMessage(DisplayMessage) ? "danger" : "success";
+    <div class="alert alert-@statusMessageClass" role="alert">
+        @(LR[DisplayMessage].ResourceNotFound ? DisplayMessage : LR[DisplayMessage].Value)
+    </div>
+}
+
+@code {
+    private string? messageFromCookie;
+
+    [Parameter]
+    public string? Message { get; set; }
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private string? DisplayMessage => Message ?? messageFromCookie;
+
+    private static bool IsErrorMessage(string value) =>
+        value.StartsWith("Error", StringComparison.OrdinalIgnoreCase) ||
+        value.StartsWith("Invalid", StringComparison.OrdinalIgnoreCase) ||
+        value.StartsWith("Incorrect", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("failed", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("could not", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("geçersiz", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("hatalı", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("başarısız", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("bulunamadı", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("yüklenemedi", StringComparison.OrdinalIgnoreCase) ||
+        value.Contains("tamamlanamadı", StringComparison.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        messageFromCookie = HttpContext.Request.Cookies[IdentityRedirectManager.StatusCookieName];
+
+        if (messageFromCookie is not null)
+        {
+            HttpContext.Response.Cookies.Delete(IdentityRedirectManager.StatusCookieName);
+        }
+    }
+}

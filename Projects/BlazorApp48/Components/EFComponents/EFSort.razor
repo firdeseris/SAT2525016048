@@ -1,0 +1,29 @@
+@typeparam TItem
+@using EFClasses
+
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <label class="form-label mb-0">@LR["SortField"]
+        <select class="form-select" @bind="Model.SortProperty" @bind:after="SortAsync">
+            @foreach (var column in Model.Columns)
+            {
+                <option value="@column.Property">@column.Title</option>
+            }
+        </select>
+    </label>
+    <InputSelect class="form-select w-auto" TValue="bool" aria-label="@LR["SortDirection"]" @bind-Value="Model.Descending" @bind-Value:after="SortAsync">
+        <option value="false">@LR["Ascending"]</option>
+        <option value="true">@LR["Descending"]</option>
+    </InputSelect>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task SortAsync()
+    {
+        Model.PageNumber = 1;
+        return OnChanged.InvokeAsync();
+    }
+}

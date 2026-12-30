@@ -1,0 +1,73 @@
+@page "/ef_requests"
+@attribute [NavMenuAuthorize("ef_requests")]
+@using BlazorApp48.Components.EFComponents
+@using DbContexts
+@using Entities
+@using EFClasses
+@using Enums
+@using Extensions
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<XDbContext> Factory
+
+<PageTitle>@LR["EFRequests"]</PageTitle>
+<h1>@LR["EFRequests"]</h1>
+<EFFilter TItem="ServiceRequest" Model="model" OnChanged="LoadAsync" />
+<EFSort TItem="ServiceRequest" Model="model" OnChanged="LoadAsync" />
+<EFPager TItem="ServiceRequest" Model="model" OnChanged="LoadAsync" />
+<EFTable @ref="table" TItem="ServiceRequest"
+         Model="model" OnStateChanged="Refresh"
+         Include="IncludeServiceUnit"
+         BeforeEdit="LoadServiceUnits">
+    <EditFields Context="entity">
+        <label class="form-label mb-0">@LR["RequestTitle"]<InputText class="form-control" @bind-Value="entity.Title" /></label>
+        <label class="form-label mb-0">@LR["Description"]<InputTextArea class="form-control" @bind-Value="entity.Description" /></label>
+        <label class="form-label mb-0">
+            @LR["Status"]
+            <InputSelect class="form-select" @bind-Value="entity.Status">
+                @foreach (var status in Enum.GetValues<RequestStatus>())
+                {
+                    <option value="@status.ToInt()">@status.DisplaySymbolText(LR)</option>
+                }
+            </InputSelect>
+        </label>
+        <label class="form-label mb-0">
+            @LR["ServiceUnit"]
+            <InputSelect class="form-select" @bind-Value="entity.ServiceUnitId">
+                <option value="">@LR["SelectServiceUnit"]</option>
+                @foreach (var unit in units)
+                {
+                    <option value="@unit.Id">@unit.Name</option>
+                }
+            </InputSelect>
+        </label>
+    </EditFields>
+</EFTable>
+
+@code
+{
+    private static readonly EFColumn<ServiceRequest>[] columns =
+    [
+        new(nameof(ServiceRequest.Id), "Id"),
+        new(nameof(ServiceRequest.Title), "RequestTitle", Editable: true),
+        new(nameof(ServiceRequest.Description), "Description", Editable: true),
+        new(nameof(ServiceRequest.Status), "RequestStatus", Editable: true, Filterable: false,
+            Display: request => request.Status.ToEnum<RequestStatus>().ToString()),
+        new(nameof(ServiceRequest.ServiceUnitId), "ServiceUnitId", Editable: true),
+        new("ServiceUnit.Name", "ServiceUnit"),
+        new(nameof(ServiceRequest.CreatedBy), "CreatedBy"),
+        new(nameof(ServiceRequest.CreatedDateTime), "CreatedDateTime", Filterable: false)
+    ];
+    private ServiceUnit[] units = [];
+    private static IQueryable<ServiceRequest> IncludeServiceUnit(IQueryable<ServiceRequest> query) => query.Include(request => request.ServiceUnit);
+
+    private async Task LoadServiceUnits()
+    {
+        await using var db = await Factory.CreateDbContextAsync();
+        units = await db.ServiceUnits.AsNoTracking().OrderBy(unit => unit.Name).ThenBy(unit => unit.Id).ToArrayAsync();
+    }
+
+    private readonly EFModel<ServiceRequest> model = new() { Columns = columns };
+    private EFTable<ServiceRequest>? table;
+    private Task LoadAsync() => table?.ReloadAsync() ?? Task.CompletedTask;
+    private void Refresh() => StateHasChanged();
+}

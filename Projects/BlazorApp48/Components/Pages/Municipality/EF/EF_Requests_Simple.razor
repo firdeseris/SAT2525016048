@@ -1,0 +1,247 @@
+@page "/ef_requests_simple"
+@attribute [NavMenuAuthorize("ef_requests_simple")]
+@using DbContexts
+@using Microsoft.EntityFrameworkCore
+@using Entities
+@using Entity=Entities.ServiceRequest
+@using Enums
+@using Extensions
+@inject IDbContextFactory<XDbContext> Factory
+
+<PageTitle>@LR["EFRequestsSimple"]</PageTitle>
+<h1>@LR["EFRequestsSimple"]</h1>
+
+@* EF sorgusunun filtre, sıralama ve sayfalama ölçütleri. *@
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@busy">
+    <legend class="float-none w-100 fs-6 mb-0">@LR["Filter"]</legend>
+    <label class="form-label mb-0">@LR["Id"]<input class="form-control" type="number" @bind='filterId' /></label>
+    <label class="form-label mb-0">@LR["RequestTitle"]<input class="form-control" @bind='filterTitle' /></label>
+    <label class="form-label mb-0">@LR["Description"]<input class="form-control" @bind='filterDescription' /></label>
+    <label class="form-label mb-0">@LR["RequestStatus"]
+        <select class="form-select" @bind='filterStatus'>
+                <option value="">@LR["All"]</option>
+            @foreach (var status in Enum.GetValues<RequestStatus>())
+            {
+                <option value="@status.ToInt()">@status.DisplayText(LR)</option>
+            }
+        </select>
+    </label>
+    <label class="form-label mb-0">@LR["ServiceUnit"]
+        <select class="form-select" @bind='filterServiceUnitId'>
+                <option value="">@LR["All"]</option>
+            @foreach (var unit in units)
+            {
+                <option value="@unit.Id">@unit.Name</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-info" type="button" @onclick="FilterAsync">@LR["Filter"]</button>
+</fieldset>
+
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@busy">
+    <label class="form-label mb-0">@LR["SortField"]
+        <select class="form-select" @bind="orderBy" @bind:after="FilterAsync">
+            @foreach (var field in sortFields)
+            {
+                <option value="@($"{field.Name} ASC")">@LR[field.Label] ↑</option>
+                <option value="@($"{field.Name} DESC")">@LR[field.Label] ↓</option>
+            }
+        </select>
+    </label>
+    <label class="form-label mb-0">@LR["PageSize"]
+        <select class="form-select" @bind="pageSize" @bind:after="FilterAsync">
+            @foreach (var size in new[] { 5, 10, 20, 50 })
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(pageNumber <= 1)">@LR["Previous"]</button>
+    <span>@LR["PageSummaryFormat", totalCount, pageNumber, totalPages]</span>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(pageNumber >= totalPages)">@LR["Next"]</button>
+</fieldset>
+
+@* Ekleme, güncelleme ve silme aynı formda yapılır. *@
+@if (formOperation is { } operation)
+{
+    <EditForm class="mb-3" @key="editItem" Model="editItem" OnSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@(busy || operation == Operation.Delete)">
+            <legend class="float-none w-100 fs-6 mb-0">@operation.DisplayText(LR)</legend>
+    <label class="form-label mb-0">@LR["RequestTitle"]<InputText class="form-control" @bind-Value="editItem.Title" /></label>
+    <label class="form-label mb-0">@LR["Description"]<InputTextArea class="form-control" @bind-Value="editItem.Description" /></label>
+            <label class="form-label mb-0">@LR["RequestStatus"]
+                <InputSelect class="form-select" @bind-Value="editItem.Status">
+                    @foreach (var status in Enum.GetValues<RequestStatus>())
+                    {
+                        <option value="@status.ToInt()">@status.DisplayText(LR)</option>
+                    }
+                </InputSelect>
+            </label>
+            <label class="form-label mb-0">@LR["ServiceUnit"]
+                <InputSelect class="form-select" @bind-Value="editItem.ServiceUnitId">
+        <option value="">@LR["SelectServiceUnit"]</option>
+                    @foreach (var unit in units)
+                    {
+                        <option value="@unit.Id">@unit.Name</option>
+                    }
+                </InputSelect>
+            </label>
+        </fieldset>
+    <button class="btn @(operation == Operation.Insert ? "btn-success" : operation == Operation.Update ? "btn-warning" : "btn-danger")" type="submit" disabled="@busy">@(operation == Operation.Delete ? LR["Delete"].Value : LR["Save"].Value)</button>
+    <button class="btn btn-outline-secondary" type="button" @onclick="CloseForm" disabled="@busy">@LR["Cancel"]</button>
+    </EditForm>
+}
+
+<p>
+    <button class="btn btn-outline-success" type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@busy">@LR["New"]</button>
+</p>
+@if (!string.IsNullOrWhiteSpace(message))
+{
+    <p role="status">@message</p>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>@LR["Id"]</th><th>@LR["RequestTitle"]</th><th>@LR["Description"]</th><th>@LR["RequestStatus"]</th><th>@LR["ServiceUnit"]</th><th>@LR["Actions"]</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var row in items)
+        {
+            <tr @key="row.Id">
+                <td>@row.Id</td>
+                <td>@row.Title</td>
+                <td>@row.Description</td>
+                <td>@(row.Status.ToEnum<RequestStatus>().DisplayText(LR))</td>
+                <td>@row.ServiceUnit?.Name</td>
+                <td>
+                <button class="btn btn-outline-warning" type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@busy">@LR["Update"]</button>
+                <button class="btn btn-outline-danger" type="button" @onclick="() => OpenForm(Operation.Delete, row)" disabled="@busy">@LR["Delete"]</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code
+{
+    private static readonly (string Name, string Label)[] sortFields = [(nameof(Entity.Id), "Id"), (nameof(Entity.Title), "RequestTitle"), (nameof(Entity.Description), "Description"), (nameof(Entity.Status), "RequestStatus"), (nameof(Entity.ServiceUnitId), "ServiceUnit")];
+    private int? filterId;
+    private string filterTitle = "";
+    private string filterDescription = "";
+    private byte? filterStatus;
+    private int? filterServiceUnitId;
+    private List<ServiceUnit> units = [];
+    private string orderBy = "Id ASC";
+    private int pageNumber = 1, pageSize = 10, totalCount, totalPages = 1;
+    private bool busy;
+    private string? message;
+    private List<Entity> items = [];
+    private Operation? formOperation;
+    private Entity editItem = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (busy) return;
+        busy = true;
+        message = null;
+        CloseForm();
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            units = await db.ServiceUnits.AsNoTracking().OrderBy(item => item.Name).ToListAsync();
+            var query = db.Requests.Include(item => item.ServiceUnit).AsNoTracking();
+            if (filterId is { } id) query = query.Where(item => item.Id == id);
+            if (!string.IsNullOrWhiteSpace(filterTitle)) query = query.Where(item => item.Title != null && item.Title.Contains(filterTitle.Trim()));
+            if (!string.IsNullOrWhiteSpace(filterDescription)) query = query.Where(item => item.Description != null && item.Description.Contains(filterDescription.Trim()));
+            if (filterStatus is { } status) query = query.Where(item => item.Status == status);
+            if (filterServiceUnitId is { } unitId) query = query.Where(item => item.ServiceUnitId == unitId);
+            totalCount = await query.CountAsync();
+            totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+            query = orderBy switch
+            {
+                "Id ASC" => query.OrderBy(item => item.Id),
+                "Id DESC" => query.OrderByDescending(item => item.Id),
+                "Title ASC" => query.OrderBy(item => item.Title).ThenBy(item => item.Id),
+                "Title DESC" => query.OrderByDescending(item => item.Title).ThenBy(item => item.Id),
+                "Description ASC" => query.OrderBy(item => item.Description).ThenBy(item => item.Id),
+                "Description DESC" => query.OrderByDescending(item => item.Description).ThenBy(item => item.Id),
+                "Status ASC" => query.OrderBy(item => item.Status).ThenBy(item => item.Id),
+                "Status DESC" => query.OrderByDescending(item => item.Status).ThenBy(item => item.Id),
+                "ServiceUnitId ASC" => query.OrderBy(item => item.ServiceUnitId).ThenBy(item => item.Id),
+                "ServiceUnitId DESC" => query.OrderByDescending(item => item.ServiceUnitId).ThenBy(item => item.Id),
+                _ => query.OrderBy(item => item.Id)
+            };
+            items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        }
+        catch (Exception) { message = LR["RecordsLoadErrorFilterConnection"].Value; }
+        finally { busy = false; }
+    }
+
+    private Task FilterAsync() { pageNumber = 1; return LoadAsync(); }
+
+    private Task GoToPageAsync(int page)
+    {
+        pageNumber = Math.Clamp(page, 1, totalPages);
+        return LoadAsync();
+    }
+
+    private void OpenForm(Operation operation, Entity? item = null)
+    {
+        if (busy) return;
+        formOperation = operation;
+        editItem = item is null ? new Entity() : Clone(item);
+    }
+
+    private void CloseForm() => formOperation = null;
+
+    private async Task SaveAsync(EditContext context)
+    {
+        if (busy || formOperation is null) return;
+        if (formOperation != Operation.Delete && !context.Validate()) return;
+        busy = true;
+        message = null;
+        var saved = false;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            var entity = formOperation == Operation.Insert ? new Entity()
+                : await db.Requests.FindAsync(editItem.Id) ?? throw new InvalidOperationException("Kayıt bulunamadı.");
+            if (formOperation == Operation.Delete) db.Remove(entity);
+            else
+            {
+                entity.Title = editItem.Title;
+                entity.Description = editItem.Description;
+                entity.Status = editItem.Status;
+                entity.ServiceUnitId = editItem.ServiceUnitId;
+                if (formOperation == Operation.Insert) db.Add(entity);
+            }
+            await db.SaveChangesAsync();
+            saved = true;
+        }
+        catch (Exception) { message = LR["RecordSaveError"].Value; }
+        finally { busy = false; }
+        if (saved)
+        {
+            CloseForm();
+            await LoadAsync();
+            message ??= "Kayıt işlemi tamamlandı.";
+        }
+    }
+
+    private static Entity Clone(Entity item) => new()
+    {
+        Id = item.Id,
+        Title = item.Title,
+        Description = item.Description,
+        Status = item.Status,
+        ServiceUnitId = item.ServiceUnitId,
+        ImagePath = item.ImagePath,
+        CreatedBy = item.CreatedBy,
+        CreatedDateTime = item.CreatedDateTime
+    };
+}

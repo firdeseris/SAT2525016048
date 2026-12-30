@@ -1,0 +1,258 @@
+BlazorApp48 — Baştan sona geliştirme yönergesi
+================================================
+
+AMAÇ
+
+Bu yönerge, boş bir .NET çalışma alanından BlazorApp48 uygulamasını oluşturup çalıştırmak için gereken adımları tek sırada toplar. Uygulama; belediye hizmet birimlerini ve vatandaş talep/şikâyet kayıtlarını yönetir. Kimlik doğrulama, yetkilendirme, iki dilli arayüz, API, dosya ve görsel yükleme, PDF/CSV raporu, grafikler, loglar ve Docker üzerinde A/B yayını içerir.
+
+BlazorApp00 içindeki Dev Guide 01–16 yönergelerinin ortak uygulama düzenini kullan; örnek projedeki okul adlarını BlazorApp48 alanına şu şekilde uyarlayarak uygula:
+
+BlazorApp00 örneği             BlazorApp48 karşılığı
+-----------------------------  ----------------------------------------------
+Student                        ServiceRequest (belediye talebi/şikâyeti)
+Department                     ServiceUnit (belediye hizmet birimi)
+Öğrenci adı/soyadı/cinsiyet    Talep başlığı/açıklaması/durumu
+Öğrencinin bölüm kimliği       Talebin ServiceUnitId değeri
+Öğrenci fotoğrafı              Talep görseli (PNG)
+Students sayfaları             Requests sayfaları
+Departments sayfaları          ServiceUnits sayfaları
+Students API                   Requests API
+Öğrenci raporu/grafiği         Talep raporu/grafiği
+
+KOD VE DOSYA KURALI
+
+• Çalışma kökünde ortak klasör düzenini koru: Projects, Documents, DbScripts, Files ve Backups.
+• Uygulama kodunu Projects/BlazorApp48 altında tut. SQL betiklerini DbScripts/BlazorApp48 altında, açıklamaları Documents/BlazorApp48 altında sakla.
+• Kod eklerinde aynı yol ve dosya adını kullan. BlazorApp00 ekindeki sınıf veya sayfa adlarını kopyalarken yukarıdaki alan eşleştirmesini uygula.
+• BlazorApp48 kaynak ağacı, uyarlanmış dosya ve servis adları için esas alınacak örnektir. bin, obj, derlenmiş .dll dosyaları ve yerel veritabanı dosyalarını kaynak kod gibi kopyalama.
+• Var olan Program.cs, App.razor, Routes.razor, _Imports.razor, MainLayout ve menü dosyalarını her aşamada baştan ezme. Gerekli ekleri birleştir; aynı using, servis veya script kaydını ikinci kez ekleme.
+• SQL betiklerini doğru hedefe, yani BlazorApp48 veritabanına karşı çalıştır. Bağlantı bilgilerini kendi SQL Server kurulumuna göre ayarla; parola veya erişim anahtarlarını yönergeye ve Git deposuna yazma.
+• Her aşama sonunda dotnet build çalıştır ve o aşamada eklenen ekranı uygulamada elle açıp kontrol et. Hata varsa sonraki aşamaya geçmeden düzelt.
+
+1. ÇALIŞMA ALANI VE ARAÇLAR
+
+1.1. Çalışma kökünü VS Code ile aç. Aşağıdaki proje dizinlerini hazırla:
+
+    Projects/BlazorApp48
+    Documents/BlazorApp48/Development Guides
+    DbScripts/BlazorApp48
+    Files/BlazorApp48A
+    Files/BlazorApp48B
+    Backups/BlazorApp48
+
+1.2. .NET 8 SDK, VS Code C# eklentisi, SQL Server ve Docker Desktop'ı kurup hazırla. dotnet-ef aracının ana sürümü EF Core ile aynı, yani 8 olmalıdır. PowerShell terminalinde araç yoksa:
+
+    dotnet tool install --global dotnet-ef --version 8.0.24
+
+Kuruluysa ve güncellemek gerekiyorsa install yerine update kullan. SQL Server farklı portta çalışıyorsa bağlantı ayarlarının tümünde aynı portu kullan.
+
+1.3. Blazor Web App'i etkileşimli sunucu ve bireysel kimlik doğrulama seçeneğiyle oluştur:
+
+    cd Projects
+    dotnet new blazor --name BlazorApp48 --interactivity Server --auth Individual
+    cd BlazorApp48
+
+Oluşan uygulamanın hedef çerçevesini net8.0 yap. https profili için https://localhost:7248;http://localhost:5248, yalnızca http profili için http://localhost:5248 adreslerini kullan. Geliştirme HTTPS sertifikasını güvenilir yap:
+
+    dotnet dev-certs https --trust
+
+1.4. Paketleri BlazorApp48.csproj dosyasına ekle ve sürümleri proje boyunca tutarlı kullan. Bu uygulamanın referans sürümleri: EF Core/Identity/Tools 8.0.24, SQL Server sağlayıcısı 8.0.11, QuestPDF 2026.9.2, ScottPlot 5.1.59, SkiaSharp 3.119.0 ve SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.0'dır. Şablon Identity/EF paketleri zaten eklemediyse aşağıdaki komutlarla gereken paketleri kur:
+
+    dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 8.0.11
+    dotnet add package Microsoft.EntityFrameworkCore.Tools --version 8.0.24
+    dotnet add package QuestPDF --version 2026.9.2
+    dotnet add package ScottPlot --version 5.1.59
+    dotnet add package SkiaSharp --version 3.119.0
+    dotnet add package SkiaSharp.NativeAssets.Linux.NoDependencies --version 3.119.0
+
+EF SQLite şablon başlangıcından kalıyorsa SQL Server kullanılacak şekilde bağlantıları dönüştür; kullanılmayan SQLite bağımlılığını kaldır.
+
+1.5. ConnectionStrings:DefaultConnection değerini kendi SQL Server sunucu, kullanıcı ve parola bilgilerinle ayarla. Yerel geliştirmede `dotnet user-secrets init` ardından `dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1445;Database=BlazorApp48;User Id=YOUR_SQL_USER;Password=YOUR_SQL_PASSWORD;Encrypt=False;TrustServerCertificate=True;MultipleActiveResultSets=True"` komutunu çalıştır; sunucu portu farklıysa değiştir. Gerçek kimlik bilgilerini appsettings.json içine veya Git deposuna koyma. Veritabanı adını BlazorApp48 yap. ExternalFileStorage:RootPath değerini proje klasörüne göre ../../Files/BlazorApp48A yap. Site:Name değeri BlazorApp48 olsun. Yerel geliştirmede API adresini ayrıca tanımlama; ApiService geçerli uygulama adresini kullanır.
+
+1.6. Başlangıç şablonu ayağa kalktıktan sonra şu komutlarla derle ve yerel HTTPS profilini başlat:
+
+    dotnet restore
+    dotnet build
+    dotnet run --launch-profile https
+
+Tarayıcı adresi https://localhost:7248 olmalıdır. Sonraki aşamalarda aynı build komutunu her değişiklik grubundan sonra yeniden çalıştır.
+
+2. TEMEL VERİ KATMANI VE BELEDİYE MODELLERİ
+
+2.1. Başlangıç Blazor/Identity şablonunu koru ve iki ayrı EF Core bağlamı kur:
+
+• Data/ApplicationDbContext.cs: ASP.NET Core Identity kullanıcı, rol ve oturum tabloları.
+• Core/DbContexts/XDbContext.cs: belediye verileri ve uygulama logları.
+• Her ikisini aynı SQL Server bağlantısıyla kaydet; migration klasörlerini birbirinden ayır: Migrations/AppDb ve Migrations/XDb.
+
+2.2. Temel Core klasörlerini oluştur: Attributes, DbContexts, DbModels, DbProviders, Entities, Enums, Extensions, FieldDefinitions, Helpers, UnitOfWorks, EFClasses, Modals ve FileStorage. BlazorApp00 başlangıç yönergelerindeki ortak temel sınıfları aynı sorumlulukla taşı; ad alanlarını BlazorApp48'e uyarla.
+
+2.3. Belediye varlıklarını kur:
+
+• Core/Entities/Municipality/ServiceUnit.cs: Id, Name ve oluşturma bilgileri; birimde birden çok talep bulunabilir.
+• Core/Entities/Municipality/ServiceRequest.cs: Id, Title, Description, Status, ServiceUnitId, ImagePath ve oluşturma bilgileri.
+• Core/Enums/RequestStatus.cs durumları: Received=0, InReview=1, Resolved=2, Rejected=3. Görünür durum yazılarını hem Türkçe hem İngilizce karşıla.
+• XDbContext'te tabloları Municipality şemasına eşle. ServiceRequest ile ServiceUnit arasındaki yabancı anahtarı ve silme davranışını açıkça yapılandır. Başlık uzunluğu 120, açıklama uzunluğu 2000, birim adı uzunluğu 100 karakter olsun.
+• Form doğrulamasında başlık, açıklama ve birim zorunluluklarını; uzunluk sınırlarını uygula. Gerekli alan uyarılarını yerelleştirilebilir anahtarlarla tanımla.
+
+2.4. İlk migration'ları oluştur ve veritabanına uygula:
+
+    dotnet ef migrations add Migration1 --context ApplicationDbContext --output-dir Migrations/AppDb
+    dotnet ef migrations add Migration1 --context XDbContext --output-dir Migrations/XDb
+    dotnet ef database update --context ApplicationDbContext
+    dotnet ef database update --context XDbContext
+
+Bir migration daha gerekiyorsa mevcut migration'ı silip geçmişi sıfırlama; yeni migration oluştur. Kimlik tabloları ile belediye tablolarını ayrı bağlamlarda tut.
+
+3. STORED PROCEDURE, VERİ ERİŞİMİ VE TEMEL EKRANLAR
+
+3.1. DbScripts/BlazorApp48 içindeki şu SQL betiklerini veritabanı migration'ları tamamlandıktan sonra sırayla çalıştır:
+
+    03_1_Create_Procedure_Sp_Set_ServiceUnits.sql
+    03_2_Create_Procedure_Sp_Get_ServiceUnits.sql
+    03_3_Create_Procedure_Sp_Set_Requests.sql
+    03_4_Create_Procedure_Sp_Get_Requests.sql
+
+Bunlar Municipality.Sp_Set_ServiceUnits, Municipality.Sp_Get_ServiceUnits, Municipality.Sp_Set_Requests ve Municipality.Sp_Get_Requests yordamlarını hazırlar. Talep listesinde filtre, sıralama ve sayfalama parametrelerinin yordamlarla aynı ad ve türleri kullandığını doğrula.
+
+3.2. UnitOfWork, IDbProvider/DbProvider, DbModel/IDbModel, filtre, sıralama, sayfalama, alan tanımı ve form yardımcılarını ekle. EF tabanlı ekranlar için EFModel/EFQuery/EFColumn altyapısını kur. İşlemler; ekleme, güncelleme, silme ve okuma sonuçlarını ekranda anlaşılır biçimde göstermelidir.
+
+3.3. Ortak arayüz parçalarını Components/XComponents içine yerleştir: XPageTitle, XFilter, XSort, XPager, XForm ve XTable. XTabs bileşenlerini ve genel modal altyapısını ekle. Talepler ve birimler sayfaları aynı filtre/sıralama/sayfalama/bileşen kalıbını kullansın; birim seçenekleri ServiceUnit kayıtlarından yüklensin.
+
+3.4. Belediye sayfalarını Components/Pages/Municipality altında oluştur:
+
+    ServiceUnits.razor
+    ServiceUnits_Simple.razor
+    Requests.razor
+    Requests_Simple.razor
+    Requests_Form.razor
+    EF/EF_ServiceUnits.razor
+    EF/EF_ServiceUnits_Simple.razor
+    EF/EF_Requests.razor
+    EF/EF_Requests_Simple.razor
+
+Basit sayfalarda temel CRUD işlemlerini; gelişmiş sayfalarda ortak tablo, filtre, sıralama, sayfalama ve form işlemlerini göster. Silme/güncelleme akışında modal onaylarını kullan.
+
+3.5. Program.cs kayıtlarını ve Components/_Imports.razor using bildirimlerini ekle. Aynı servis kaydı bir kez bulunmalı. dotnet build ile derle; birim ekle/düzenle/sil ve talep ekle/düzenle/sil işlemlerini arayüzden dene.
+
+4. KALICI DOSYALAR VE LOGLAR
+
+4.1. ExternalFileStorageService ile kalıcı kökü uygulama klasörünün dışına al. Kökün altında App_Data, Languages ve StaticFiles klasörlerini otomatik oluştur. InitData/App_Data ve InitData/Languages başlangıç JSON dosyalarını hedef dosya henüz yoksa kopyala; kullanıcı tarafından düzenlenmiş kalıcı dosyanın üstüne yazma. wwwroot/images/no-image.svg varsayılan görselini ekle.
+
+4.2. FileLogger, DbLogger, LogService ve LogReader servislerini ekle. Dosya logları kalıcı Files alanında, veritabanı logları XDbContext'te görüntülenebilsin. DbScripts/BlazorApp48/07_1_Create_Table_Logs_Logs_Trigger.sql betiğini çalıştır; veritabanı tetikleyicisinin ekleme, güncelleme ve silme işlemlerini Logs_Trigger tablosuna yazdığını doğrula.
+
+4.3. Components/Pages/Logs altına Logs_File.razor, Logs_Db.razor ve Logs_Trigger.razor sayfalarını ekle. Kayıt oluşturup üç log ekranında ilgili kayıtları kontrol et.
+
+5. KULLANICI, ROL, MENÜ VE SAYFA YETKİLERİ
+
+5.1. Identity yapılandırmasını ApplicationDbContext'e bağla. Program.cs'de AddIdentityCore, roller, EF store, SignInManager ve token sağlayıcılarını tek zincirde kaydet. Middleware sırası UseAuthentication, UseAuthorization, UseAntiforgery olacak şekilde düzenle. Components/Account/Pages altındaki Login.razor ve Register.razor akışlarını proje ekleriyle tamamla.
+
+5.2. Kullanıcı yönetim modellerini ve servisini Core/IdentityManagement içine; Users, UserForm, Roles ve UserRoles sayfalarını Components/Pages/Manage içine ekle. DbScripts/BlazorApp48/08_1_Add_Identity_SystemAdmin_sa.sql betiğini doğru veritabanında çalıştırıp SystemAdmin rolü ve başlangıç yönetici hesabını oluştur. İlk oturumda yönetici parolasını kişiye özel, güvenli bir parola olarak değiştir.
+
+5.3. Menü verisini InitData/App_Data/NavMenuItems.json içinde tut. NavMenuItem, NavMenuService, NavMenuAuthorizeAttribute ve dinamik yetki policy sağlayıcısını ekle. Menü yönetimi ve kullanıcı menüsü sayfalarını ekle. Menülerde id ve url benzersiz olmalı; roller, görünürlük ve anonim erişim bilgileri açıkça tanımlanmalı.
+
+5.4. Menü ve sayfa yetkilerini aynı kurala bağla. Yönetim sayfaları SystemAdmin rolü gerektirsin; talep/birim ve API sayfaları yalnız oturum açmış kullanıcılara açılsın. Erişim denetimini sadece menüyü gizleyerek yapma; sayfaya ve API controller'ına da yetki uygula.
+
+5.5. MainLayout, NavMenu ve Routes dosyalarını dinamik menüye göre düzenle; mevcut XModal bileşenini yerleşimde koru. Auth, Counter ve Weather örnek sayfalarını hedef projede kullanılacak içerikle yenile. Menü girdilerini aşağıdaki proje sayfalarına bağla: Home, yönetim, loglar, birimler, talepler, talep ekleri, raporlar, iki grafik sayfası ve örnek sayfalar.
+
+5.6. Yönetici olmayan kullanıcıyla yönetim URL'lerini, oturum açmamış kullanıcıyla korumalı sayfaları dene. Kullanıcı ve rol yönetiminde giriş yapan yöneticinin kendi hesabını veya SystemAdmin yetkisini yanlışlıkla kaldırmasına izin verme.
+
+6. TÜRKÇE VE İNGİLİZCE YERELLEŞTİRME
+
+6.1. RESX yöntemi için Core/Resources/ResourceX.cs, ResourceX.resx, ResourceX.tr.resx ve ResourceX.en.resx dosyalarını ekle. LocalizationAttribute, LocalizationExtensions, ResxLanguageCatalog ve ResxLocalizationEndpoints dosyalarını kur; RequestLocalizationOptions ve endpoint kayıtlarını Program.cs'ye ekle. Sayfa dili ile HTML lang değerinin seçilen kültüre uymasını sağla.
+
+6.2. JSON yöntemi için InitData/Languages/tr.json ve en.json dosyalarını; LanguageFiles, JsonLocalizer, LanguageAdministrationService ve JsonLocalizationEndpoints servislerini ekle. Dil seçici ile yönetim sayfasını ekle. Her iki dil dosyasında menü başlıkları, durumlar, formlar ve hata mesajları için karşılıklı anahtarlar bulunsun.
+
+6.3. RESX ve JSON dil seçicilerini yerleşime ekle; program, middleware ve endpoint kayıtlarını birer kez yap. Aynı özelliği tanıtan operasyon örneklerini Home_Operations_Resx.razor ve Home_Operations_Json.razor olarak ekle. NavMenuItems.json metinleri dil anahtarlarıyla eşleşsin. Dil seçimini yenileme sonrasında kontrol et.
+
+7. TALEP API'Sİ
+
+7.1. API sınıflarını Core/ApiServices içine ekle: ApiService, ApiSessionState, ortak sözleşmeler, EntityApiDefinition/EntityApiService ve RequestApiDefinition/RequestApiService. Genel SQL okuyucusunu Core/DbProviders/DbReader.cs içinde tut.
+
+7.2. Controllers/RequestsController.cs API adresi api/requests olacak şekilde oluştur. Controller [Authorize] ile korunsun. Talep listeleme, kayıt ekleme/güncelleme/silme ve birim seçenekleri işlemlerini aynı stored procedure ve veri erişim katmanına bağla. API erişimini ayrı kullanıcı/rol sistemi veya yeni bearer token ile çoğaltma; mevcut Identity oturumunu kullan.
+
+7.3. App.razor ilk HTTP isteğinde Identity çerezini (parçalı çerezler dahil) CookieManager üzerinden okusun ve başlangıç değerini Routes'a versin. Routes bu değeri yalnız ilgili Blazor oturumunun scoped ApiSessionState servisine aktarır. Etkileşimli API çağrılarında HttpContext'i okumaya çalışma. MunicipalityApi istemcisinde AllowAutoRedirect=false ve UseCookies=false olmalı; çerez her isteğe ApiService tarafından açıkça eklenmeli.
+
+7.4. API için istemci sayfası Requests_ApiForm.razor ekle. Giriş yaparak listeleme ve kayıt işlemini dene; aynı kaydı başarı cevabından önce tekrar gönderme. Oturum açılmamış ayrı tarayıcı oturumunda /api/requests adresinin yetki isteğini doğrula. Yerel geliştirmede BaseUrl geçerli Blazor adresidir. Container dağıtımında Api__BaseUrl http://localhost:8080/ olarak ayarlanır.
+
+8. TALEP DOSYASI VE GÖRSEL YÜKLEME
+
+8.1. FileUploadStore, UploadFileService, UploadedFile, EntityImageService ve RequestImageService sınıflarını ekle. SkiaSharp ve Linux native assets paketlerini 3.119.0 sürümünde kullan. FilesController'ı [Authorize] ile koru; resim ve ek dosyası yükleme/silme işlemlerini yalnız yetkili oturumla yürüt.
+
+8.2. wwwroot/js/upload-files.js, Components/XComponents/UploadFiles.razor ve XEntityImageUpload.razor dosyalarını ekle. XTable güncellemesinde bekleyen işlemi iptal etme düğmesini koru; özel satır işlemlerinin hücresinde class="text-nowrap" kullan.
+
+8.3. DbScripts/BlazorApp48/12_1_Sp_Set_ServiceRequest_ImagePath.sql betiğini çalıştır. Requests_UploadFile.razor ve Requests_ImageUpload.razor ekranlarını ekle. Görsel yolunu yalnız uygulamanın yönetilen /uploads/images/ alanında tut; geçersiz uzantı ve yol kabul etme. Yeni dosya, kayıt işlemi başarıyla tamamlandıktan sonra ilişkilendirilsin; silme işlemi başarısız kaydı bozmasın.
+
+8.4. Kalıcı alan ve container volume yeniden başlatma sonrasında da yüklenen dosyaları koruduğunu elle doğrula. API üzerinden dosya işlemi de mevcut Identity oturum çereziyle çalışmalıdır.
+
+9. PDF/CSV RAPORLARI
+
+9.1. QuestPDF Community lisans ayarını uygulama başlatılırken bir kez yap. ReportColumn, Report, ReportRenderer ve ReportImageReader sınıflarını Core/Reports içine ekle. Talep ve birim için RequestReport, RequestReportRow ve ServiceUnitReport tanımlarını oluştur.
+
+9.2. wwwroot/js/report-files.js, XReportActions.razor ve XReportPreview.razor dosyalarını ekle. ModalOptions ve XModal'ı rapor önizlemesini destekleyecek şekilde güncelle; mevcut modal davranışlarını koru.
+
+9.3. Requests_Reports.razor ekranı, diğer talep listeleriyle aynı DbModel ve FieldDefinition tanımlarını kullansın. Id, başlık, durum ve birim alanlarında filtre/sıralama uygula; birim seçeneklerini DbReader üzerinden getir. Filtre veya sıralama değiştiğinde ilk sayfaya dön ve eski seçimi temizle. PDF ve CSV yalnız listede seçilmiş mevcut sayfa taleplerini, ekrandaki sırayla içersin.
+
+10. GRAFİKLER
+
+10.1. DbScripts/BlazorApp48/14_1_Sp_Get_Requests_Count_Chart.sql betiğini çalıştır. ChartPoint, ChartRow, ChartSeries ve ChartType modellerini ve ChartSeriesExtensions'ı tek kez ekle. Talep sayılarını birim, durum ve ay bilgilerine göre döndür.
+
+10.2. Chart.js için chart.umd.min.js ve Chart.LICENSE.md dosyalarını wwwroot/js/vendor içine, xchart-js.js dosyasını wwwroot/js içine koy. Script'i App.razor'da _framework/blazor.web.js öncesinde bir kez yükle. XChartJS ve Requests_Count_Charts_JS.razor sayfalarını ekle.
+
+10.3. ScottPlot 5.1.59 ve SkiaSharp.NativeAssets.Linux.NoDependencies 3.119.0 paketlerini kullan. ScottPlotChartService ve XChartScottPlot bileşenini ekle; Requests_Count_Charts_ScottPlot.razor sayfasını oluştur.
+
+10.4. Her iki grafik aynı SQL verisini kullansın. Grafik modelleri, using, servis ve script kayıtlarını tekrarlama. Veri yok, tek durum, çok birim ve uzun tarih aralığı durumlarını sayfada elle kontrol et.
+
+11. DOCKER A/B YAYINI
+
+11.1. Docker motorunu başlat. Proje kökünde Dockerfile, docker-entrypoint.sh, .dockerignore ve docker-compose.yml dosyalarını hazırla. .dockerignore, bin/obj, Files ve yerel .env dosyalarını imaja almayacak şekilde ayarlı olsun.
+
+11.2. Proje adını blazorapp48, imaj adını blazorapp48:local yap. A/B container adları blazorapp48-A ve blazorapp48-B olsun. Host portları A için 8481, B için 8482; container portu 8080'dir. Site adları BlazorApp48-A ve BlazorApp48-B olsun. B yayını Site__Suffix=B kullansın; böylece aynı tarayıcıdaki kimlik ve antiforgery çerezleri ayrılır.
+
+11.3. A veritabanı BlazorApp48, B veritabanı BlazorApp48B olsun. SQL sunucusu ana makinedeyse container içinden host.docker.internal,<SQL_PORTU> adresini kullan. SQL kullanıcı ve parolasını compose dosyasına açık metin olarak yazma; .env veya dağıtım ortamı gizli değişkenleriyle ver. .env'i Git'e ekleme. API__BaseUrl değerini container içinde http://localhost:8080/ ayarla; 7248/5248 geliştirme portlarını container adresi olarak kullanma.
+
+11.4. Kalıcı volume eşlemeleri:
+
+    ../../Files/BlazorApp48A:/app/Files
+    ../../Files/BlazorApp48B:/app/Files
+
+İlk açılışta uygulama her kök içinde App_Data, Languages ve StaticFiles oluşturur. Başlangıç JSON'ları yalnız hedefte yoksa kopyalanır. Temiz kurulumda A'dan B'ye elle dosya kopyalama gerekmez; daha önce kullanılan A verilerini B'ye taşımak istenirse B ilk kez açılmadan önce ilgili App_Data, Languages ve StaticFiles klasörlerini kopyala.
+
+11.5. Migration'ları container öncesinde hedef veritabanlarına uygula. DbScripts/BlazorApp48/15_1_Copy_Database.sql betiğini yetkili SQL Server bağlantısında, BlazorApp48 kaynağını BlazorApp48B hedefi yaparak çalıştır. Sonra:
+
+    docker compose build
+    docker compose up -d
+
+Tarayıcıdan http://localhost:8481 ve http://localhost:8482 adreslerini aç. Her iki yayında oturum açmayı, veritabanı ayrımını, dosya kalıcılığını ve site adını kontrol et.
+
+12. YEDEKLEME VE GERİ YÜKLEME
+
+Bu bakım adımları geliştirme yönergesi 16'nın BlazorApp48 uyarlamasıdır. Yalnız yetkili SQL Server/Docker ortamında uygula. Shrink veya restore sırasında uygulamayı durdur ve veritabanına bağlı sorgu pencerelerini kapat.
+
+12.1. Backups/BlazorApp48 klasörünü kullan. SQL betiklerinin BlazorApp48 hedefini gösterdiğini kontrol et. Veri dosyası küçültme betiğini çalıştır; log küçültme betiği recovery modelini geçici SIMPLE yapıyorsa hemen ardından tam yedek al ve VERIFYONLY sonucunu kontrol et. Yedek dosyasını Backups/BlazorApp48 altına kopyala.
+
+12.2. Restore denemesi için önce doğrulanmış yedek al. 16_5_Insert_Restore_Test.sql betiği yedek alındıktan sonra çalıştırılır ve deneme kayıtları ekler; sonra 16_6_Select_Restore_Test.sql ile kayıtları gör. 16_4_Restore_Database.sql geri yüklemeyi yapıp veritabanını ONLINE/MULTI_USER durumuna döndürür ve CHECKDB çalıştırır. Restore yedekten sonraki değişiklikleri geri alır; yalnız geri alınması istenen deneme veritabanında uygula. Sonunda yalnız select betiğini çalıştır; deneme tablosu bulunamadı mesajı yedek durumuna dönüldüğünü gösterir. Ekleme betiğini restore sonrasında yeniden çalıştırma.
+
+13. SON KONTROL VE TAMAMLAMA
+
+Uygulamayı dotnet build ile derle ve aşağıdaki elle kontrol listesini tamamla:
+
+[ ] HTTPS geliştirme profili açılıyor; Home sayfası ve belediye başlığı doğru.
+[ ] Birim ve talep kayıtları ekleniyor, düzenleniyor, siliniyor; ilişki, durum ve doğrulamalar doğru.
+[ ] Filtre, sıralama, sayfalama, seçim, modal ve basit/EF ekranları çalışıyor.
+[ ] Giriş, çıkış, SystemAdmin kullanıcı/rol yönetimi ve korumalı sayfa/API erişimi doğru.
+[ ] Menü yönetimi ve menüdeki roller sayfalardaki yetkilerle tutarlı.
+[ ] Türkçe/İngilizce seçimi menü, formlar, durumlar ve uyarıları değiştiriyor; sayfa dil bilgisi güncelleniyor.
+[ ] Requests API listeliyor ve kayıt işlemi yapıyor; giriş yokken yetkisiz erişim reddediliyor.
+[ ] Talep eki ve PNG görseli kalıcı alana yükleniyor; ilişkilendirme ve silme doğru.
+[ ] PDF önizleme, PDF indirme ve CSV indirme seçili mevcut sayfa kayıtlarını doğru sırada içeriyor.
+[ ] Chart.js ve ScottPlot grafikleri aynı talep verisini gösteriyor.
+[ ] Dosya, veritabanı ve trigger loglarında ilgili işlemler bulunuyor.
+[ ] A/B yayınları 8481/8482'de açılıyor; kullanıcı oturumları, veritabanları ve dosya alanları birbirinden ayrılmış ve kalıcı.
+[ ] Yedekleme/restore bakım adımları uygulanacaksa yedek doğrulanmış ve restore sonrası veritabanı sağlıklı.
+
+Hata, eksik çeviri, menü kaydı veya dağıtım notu varsa bu yönergeyi ve BlazorApp48 kullanım belgelerini son uygulamaya göre güncelle. Yönergeyi kullanan kişi her aşamada Git'e anlamlı bir commit ekleyebilir; ortak çalışma varsa önce pull, ardından değişiklikleri push et.
+
+KAYNAK EŞLEŞMESİ
+
+Bu tek metin, Documents/BlazorApp00/Development Guides altındaki şu yönergeleri BlazorApp48 için birleştirir: 08-1 User and Role Management, 09-1 Navigation and Authorization, 10-1 Localization (RESX), 10-2 Localization (JSON), 11-1 API Services, 12-1 File Upload, 13-1 Reports, 14-1 Charts (ChartJS), 14-2 Charts (ScottPlot), 15-1 Docker ve 16-1 Database Backup and Restore. Başlangıçtaki proje oluşturma, EF, veritabanı mimarisi, ortak bileşen, modal, kalıcı dosya ve log adımları da aynı sıraya dahil edilmiştir.

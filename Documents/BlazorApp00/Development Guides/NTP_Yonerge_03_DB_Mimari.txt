@@ -1,0 +1,18 @@
+Yönerge 03 - UOW–DbProvider–DbModel
+
+Kod ekleri: Yonerge_Dosyalar/NTP_Yonerge_03_DB_Mimari
+
+Adım-01: Enumlar — Core/Enums içine UIAction.cs ve SortDirection.cs ekle.
+Adım-02: SQL dosyaları — Çalışma klasöründeki _DbScripts içine 03_1_Create_Procedure_Sp_Set_Departments.sql, 03_2_Create_Procedure_Sp_Get_Departments.sql, 03_3_Create_Procedure_Sp_Set_Students.sql ve 03_4_Create_Procedure_Sp_Get_Students.sql ekle.
+Adım-03: SQL kurulumu — USE BlazorApp00 hedefiyle 03_1–03_4 betiklerini sırayla sorgu düzenleyicisinde çalıştır.
+Adım-04: Unit of Work — Core/UnitOfWorks içine IUnitOfWork.cs ve UnitOfWork.cs ekle.
+Adım-05: Veri modelleri — Core/DbModels içine DbFilter.cs, DbPagination.cs, DbItem.cs, DbSetResult.cs, IDbModel.cs ve DbModel.cs ekle.
+Adım-06: Veri sağlayıcı — Core/DbProviders içine IDbProvider.cs ve DbProvider.cs ekle.
+Adım-07: Alan tanımları — Core/FieldDefinitions içine FieldDefinition.cs ve FieldOption.cs ekle.
+Adım-08: Yardımcılar — Core/Helpers içine PropertyInput.cs ve XFormHelper.cs ekle.
+Adım-09: Ortak bileşenler — Components/XComponents içine XPageTitle.razor, XFilter.razor, XSort.razor, XPager.razor, XForm.razor ve XTable.razor ekle.
+Adım-10: Varsayılan görsel — wwwroot/images içine no-image.svg ekle.
+Adım-11: Servisler — Program.cs ekindeki using satırlarını ve servis kayıtlarını belirtilen konumlara ekle.
+Adım-12: İçe aktarmalar — Components/_Imports.razor dosyasına kod ekini birleştir.
+Adım-13: Okul sayfaları — Components/Pages/School içine Students.razor ve Departments.razor ekle.
+Adım-14: Menü — NavMenu_UOW.razor.txt bağlantılarını Components/Layout/NavMenu.razor içine Bölümler, ardından Öğrenciler sırasıyla ekle; EF bağlantılarını koru.

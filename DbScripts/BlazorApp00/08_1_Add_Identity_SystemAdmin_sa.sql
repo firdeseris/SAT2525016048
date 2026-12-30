@@ -1,11 +1,11 @@
-USE BlazorApp00
+USE BlazorApp48
 GO
 
--- BlazorApp00 / ASP.NET Core Identity başlangıç yöneticisi.
--- Uygulama girişi: sa / Sa!123
--- E-posta: sa@mail
+-- BlazorApp48 / ASP.NET Core Identity başlangıç yöneticisi.
+-- Application login: a / 1
+-- Email: a@mail
 
-USE [BlazorApp00];
+USE [BlazorApp48];
 GO
 
 SET NOCOUNT ON;
@@ -21,7 +21,7 @@ BEGIN TRY
 
     DECLARE @RoleId nvarchar(450);
     DECLARE @UserId nvarchar(450);
-    DECLARE @PasswordHash nvarchar(max) = N'AQAAAAIAAYagAAAAEMN++YYf6bJosXSDBL/4Z5so3By/tlSyZARBB4N7Vh6p5vB6jXnD827Vwv173QzrtA==';
+    DECLARE @PasswordHash nvarchar(max) = N'AQAAAAIAAYagAAAAEDOrj25MjJwhCxrW3Ocox4eeKXeBrez888H0iaOGfTKmNl08q2cgqwLPUMzj++1KDQ==';
 
     SELECT @RoleId = Id
     FROM dbo.AspNetRoles WITH (UPDLOCK, HOLDLOCK)
@@ -34,13 +34,14 @@ BEGIN TRY
         VALUES (@RoleId, N'SystemAdmin', N'SYSTEMADMIN', CONVERT(nvarchar(36), NEWID()));
     END;
 
-    SELECT @UserId = Id
+    SELECT TOP (1) @UserId = Id
     FROM dbo.AspNetUsers WITH (UPDLOCK, HOLDLOCK)
-    WHERE NormalizedUserName = N'SA';
+    WHERE NormalizedUserName IN (N'A', N'1', N'SA')
+    ORDER BY CASE WHEN NormalizedUserName = N'A' THEN 0 WHEN NormalizedUserName = N'A' THEN 1 ELSE 2 END;
 
     IF EXISTS (SELECT 1 FROM dbo.AspNetUsers
-               WHERE NormalizedEmail = N'SA@MAIL' AND (@UserId IS NULL OR Id <> @UserId))
-        THROW 50002, N'sa@mail e-posta adresi başka bir hesapta kullanılıyor.', 1;
+               WHERE NormalizedEmail = N'A@MAIL' AND (@UserId IS NULL OR Id <> @UserId))
+        THROW 50002, N'a@mail is already used by another account.', 1;
 
     IF @UserId IS NULL
     BEGIN
@@ -50,16 +51,18 @@ BEGIN TRY
              PasswordHash, SecurityStamp, ConcurrencyStamp, PhoneNumber, PhoneNumberConfirmed,
              TwoFactorEnabled, LockoutEnd, LockoutEnabled, AccessFailedCount)
         VALUES
-            (@UserId, N'sa', N'SA', N'sa@mail', N'SA@MAIL', 1,
+            (@UserId, N'a', N'A', N'a@mail', N'A@MAIL', 1,
              @PasswordHash, CONVERT(nvarchar(36), NEWID()), CONVERT(nvarchar(36), NEWID()), NULL, 0,
              0, NULL, 1, 0);
     END
     ELSE
     BEGIN
         UPDATE dbo.AspNetUsers
-        SET PasswordHash = @PasswordHash,
-            Email = N'sa@mail',
-            NormalizedEmail = N'SA@MAIL',
+        SET UserName = N'a',
+            NormalizedUserName = N'A',
+            PasswordHash = @PasswordHash,
+            Email = N'a@mail',
+            NormalizedEmail = N'A@MAIL',
             EmailConfirmed = 1,
             SecurityStamp = CONVERT(nvarchar(36), NEWID()),
             ConcurrencyStamp = CONVERT(nvarchar(36), NEWID()),

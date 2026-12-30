@@ -1,0 +1,34 @@
+@using BlazorApp48.Components.XComponents
+@using Entities
+@using Enums
+@using FieldDefinitions
+@using Entity = Entities.ServiceRequest
+
+@inject ModalService Modal
+
+<XForm TItem="Entity"
+       Item="Item"
+       Fields="Fields"
+       Operation="Operation"
+       IsBusy="IsBusy"
+       OnSave="SaveAsync"
+       OnClose="CloseAsync" />
+
+@code
+{
+    [Parameter]
+    public Entity? Item { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<FieldDefinition> Fields { get; set; } = [];
+
+    [Parameter]
+    public Operation Operation { get; set; }
+
+    [Parameter]
+    public bool IsBusy { get; set; }
+
+    private Task SaveAsync(Entity entity) => Modal.Close(true, entity);
+
+    private Task CloseAsync() => Modal.Close();
+}

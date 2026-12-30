@@ -1,0 +1,477 @@
+@page "/ef_units"
+@attribute [NavMenuAuthorize("ef_units")]
+@using DbContexts
+@using Enums
+@using Microsoft.EntityFrameworkCore
+@using Entity=Entities.ServiceUnit
+@inject IDbContextFactory<XDbContext> Factory
+@inject Logging.LogService LogService
+@inject ModalService Modal
+@inject CultureState CultureState
+
+<PageTitle>@LR["EFServiceUnitsSimple"]</PageTitle>
+<h1>@LR["EFServiceUnitsSimple"]</h1>
+
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <label class="form-label mb-0" style="min-width: 8rem">
+        @LR["Id"]
+        <input class="form-control" @bind="filterId" @bind:event="oninput" @onkeydown="HandleFilterKeyDownAsync" />
+    </label>
+    <label class="form-label mb-0" style="min-width: 12rem">
+        @LR["ServiceUnitName"]
+        <input class="form-control" @bind="filterName" @bind:event="oninput" @onkeydown="HandleFilterKeyDownAsync" />
+    </label>
+    <label class="form-label mb-0" style="min-width: 12rem">
+        @LR["CreatedBy"]
+        <input class="form-control" @bind="filterCreatedBy" @bind:event="oninput" @onkeydown="HandleFilterKeyDownAsync" />
+    </label>
+    <label class="form-label mb-0" style="min-width: 14rem">
+        @LR["CreatedDateTime"]
+        <input class="form-control" placeholder="@LR["DateRangeFilterPlaceholder"]" @bind="filterCreatedDateTime" @bind:event="oninput" @onkeydown="HandleFilterKeyDownAsync" />
+    </label>
+    <button class="btn btn-primary" type="button" @onclick="ApplyFilterAsync" disabled="@busy">
+        @LR["Filter"]
+    </button>
+    <button class="btn btn-outline-secondary" type="button" @onclick="ClearFiltersAsync" disabled="@busy">
+        @LR["Clear"]
+    </button>
+</div>
+
+<div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+    <label class="form-label mb-0">
+        @LR["SortField"]
+        <select class="form-select" value="@sortField" @onchange="SortFieldChangedAsync">
+            <option value="Id">@LR["Id"]</option>
+            <option value="Name">@LR["ServiceUnitName"]</option>
+            <option value="CreatedBy">@LR["CreatedBy"]</option>
+            <option value="CreatedDateTime">@LR["CreatedDateTime"]</option>
+        </select>
+    </label>
+    <label class="form-label mb-0">
+        @LR["SortDirection"]
+        <select class="form-select" value="@(descending ? "desc" : "asc")" @onchange="SortDirectionChangedAsync">
+            <option value="asc">@LR["Ascending"]</option>
+            <option value="desc">@LR["Descending"]</option>
+        </select>
+    </label>
+    <label class="form-label mb-0">
+        @LR["PageSize"]
+        <select class="form-select" @bind="pageSize" @bind:after="ApplySortAsync">
+            @foreach (var size in new[] { 10, 20, 50 })
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber - 1)" disabled="@(busy || pageNumber <= 1)">
+        @LR["Previous"]
+    </button>
+    <span class="pb-2">@pageNumber / @totalPages · @totalCount @LR["Records"]</span>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(pageNumber + 1)" disabled="@(busy || pageNumber >= totalPages)">
+        @LR["Next"]
+    </button>
+</div>
+
+<button class="btn btn-success mb-3" type="button" @onclick="OpenCreate" disabled="@busy">
+    @LR["New"]
+</button>
+
+@if (formOperation is { } operation)
+{
+    <EditForm class="mb-3" @key="editItem" Model="editItem" OnValidSubmit="SaveAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@busy">
+            <legend class="float-none w-100 fs-6 mb-0">@LR[operation.DisplayText(LR)]</legend>
+            <label class="form-label mb-0">
+                @LR["ServiceUnitName"]
+                <InputText class="form-control" @bind-Value="editItem.Name" />
+            </label>
+        </fieldset>
+        <button class="btn btn-primary" type="submit" disabled="@busy">
+            @LR[operation == Operation.Insert ? "Insert" : "Update"]
+        </button>
+        <button class="btn btn-outline-secondary" type="button" @onclick="CancelForm" disabled="@busy">
+            @LR["Cancel"]
+        </button>
+    </EditForm>
+}
+
+@if (messageKey is not null)
+{
+    <p role="status">@LR[messageKey]</p>
+}
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@LR["Id"]</th>
+                <th>@LR["ServiceUnitName"]</th>
+                <th>@LR["CreatedBy"]</th>
+                <th>@LR["CreatedDateTime"]</th>
+                <th>@LR["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in items)
+            {
+                <tr @key="item.Id">
+                    <td>@item.Id</td>
+                    <td>@item.Name</td>
+                    <td>@item.CreatedBy</td>
+                    <td>@item.CreatedDateTime.ToString("g", CultureState.Culture)</td>
+                    <td class="text-nowrap">
+                        <button class="btn btn-warning btn-sm" type="button" @onclick="() => OpenUpdate(item)" disabled="@busy">
+                            @LR["Update"]
+                        </button>
+                        <button class="btn btn-danger btn-sm" type="button" @onclick="() => DeleteAsync(item)" disabled="@busy">
+                            @LR["Delete"]
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code
+{
+    private bool busy;
+    private bool descending;
+    private bool reloadRequested;
+    private string filterId = "";
+    private string filterName = "";
+    private string filterCreatedBy = "";
+    private string filterCreatedDateTime = "";
+    private string sortField = "Id";
+    private int pageNumber = 1;
+    private int pageSize = 10;
+    private int totalCount;
+    private int totalPages = 1;
+    private string? messageKey;
+    private List<Entity> items = [];
+    private Operation? formOperation;
+    private Entity editItem = new();
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task ApplyFilterAsync()
+    {
+        pageNumber = 1;
+        return LoadAsync();
+    }
+
+    private Task HandleFilterKeyDownAsync(KeyboardEventArgs args)
+        => args.Key == "Enter" ? ApplyFilterAsync() : Task.CompletedTask;
+
+    private Task ClearFiltersAsync()
+    {
+        filterId = "";
+        filterName = "";
+        filterCreatedBy = "";
+        filterCreatedDateTime = "";
+        pageNumber = 1;
+        return LoadAsync();
+    }
+
+    private Task ApplySortAsync()
+    {
+        pageNumber = 1;
+        return LoadAsync();
+    }
+
+    private Task SortFieldChangedAsync(ChangeEventArgs args)
+    {
+        sortField = args.Value?.ToString() switch
+        {
+            "Name" => "Name",
+            "CreatedBy" => "CreatedBy",
+            "CreatedDateTime" => "CreatedDateTime",
+            _ => "Id"
+        };
+        return ApplySortAsync();
+    }
+
+    private Task SortDirectionChangedAsync(ChangeEventArgs args)
+    {
+        descending = string.Equals(args.Value?.ToString(), "desc", StringComparison.Ordinal);
+        return ApplySortAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        pageNumber = Math.Clamp(page, 1, totalPages);
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync(bool clearMessage = true)
+    {
+        if (busy)
+        {
+            reloadRequested = true;
+            return;
+        }
+        busy = true;
+        if (clearMessage) messageKey = null;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            IQueryable<Entity> query = db.ServiceUnits.AsNoTracking();
+            var idSearch = filterId.Trim();
+            if (idSearch.Length > 0)
+            {
+                if (!TryParseIdFilter(idSearch, out var exactId, out var idStart, out var idEnd))
+                {
+                    query = query.Where(_ => false);
+                    messageKey = "InvalidIdFilter";
+                }
+                else if (exactId is { } id)
+                    query = query.Where(item => item.Id == id);
+                else if (idStart is { } lowerId && idEnd is { } upperId)
+                    query = query.Where(item => item.Id >= lowerId && item.Id <= upperId);
+            }
+
+            var nameSearch = filterName.Trim();
+            if (nameSearch.Length > 0)
+                query = query.Where(item => item.Name != null && item.Name.Trim().Contains(nameSearch));
+
+            var createdBySearch = filterCreatedBy.Trim();
+            if (createdBySearch.Length > 0)
+                query = query.Where(item => item.CreatedBy != null && item.CreatedBy.Trim().Contains(createdBySearch));
+
+            var dateSearch = filterCreatedDateTime.Trim();
+            if (dateSearch.Length > 0)
+            {
+                if (TryGetDateRange(dateSearch, out var dateStart, out var dateEnd))
+                    query = query.Where(item => item.CreatedDateTime >= dateStart && item.CreatedDateTime < dateEnd);
+                else
+                    query = query.Where(_ => false);
+            }
+
+            totalCount = await query.CountAsync();
+            totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+            pageNumber = Math.Clamp(pageNumber, 1, totalPages);
+            query = (sortField, descending) switch
+            {
+                ("Name", false) => query.OrderBy(item => item.Name).ThenBy(item => item.Id),
+                ("Name", true) => query.OrderByDescending(item => item.Name).ThenBy(item => item.Id),
+                ("CreatedBy", false) => query.OrderBy(item => item.CreatedBy).ThenBy(item => item.Id),
+                ("CreatedBy", true) => query.OrderByDescending(item => item.CreatedBy).ThenBy(item => item.Id),
+                ("CreatedDateTime", false) => query.OrderBy(item => item.CreatedDateTime).ThenBy(item => item.Id),
+                ("CreatedDateTime", true) => query.OrderByDescending(item => item.CreatedDateTime).ThenBy(item => item.Id),
+                (_, false) => query.OrderBy(item => item.Id),
+                _ => query.OrderByDescending(item => item.Id)
+            };
+            items = await query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync();
+        }
+        catch (Exception)
+        {
+            items = [];
+            totalCount = 0;
+            totalPages = 1;
+            pageNumber = 1;
+            messageKey = "ServiceUnitsLoadError";
+        }
+        finally
+        {
+            busy = false;
+            if (reloadRequested)
+            {
+                reloadRequested = false;
+                await LoadAsync();
+            }
+        }
+    }
+
+    private static bool TryParseIdFilter(string search, out int? exactId, out int? startId, out int? endId)
+    {
+        exactId = null;
+        startId = null;
+        endId = null;
+
+        var rangeSeparator = search.Contains("..", StringComparison.Ordinal) ? ".."
+            : search.Contains('-') ? "-"
+            : null;
+        if (rangeSeparator is null)
+        {
+            if (!int.TryParse(search, NumberStyles.Integer, CultureInfo.InvariantCulture, out var id))
+                return false;
+            exactId = id;
+            return true;
+        }
+
+        var parts = search.Split(rangeSeparator, 2, StringSplitOptions.TrimEntries);
+        if (parts.Length != 2 ||
+            !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var lower) ||
+            !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var upper) ||
+            lower > upper)
+            return false;
+
+        startId = lower;
+        endId = upper;
+        return true;
+    }
+
+    private bool TryGetDateRange(string search, out DateTime start, out DateTime end)
+    {
+        start = default;
+        end = default;
+
+        if (TryParseDate(search, out var singleDate))
+        {
+            start = singleDate.Date;
+            end = start.AddDays(1);
+            return true;
+        }
+
+        if (search.Contains("..", StringComparison.Ordinal))
+        {
+            var parts = search.Split("..", 2, StringSplitOptions.TrimEntries);
+            return parts.Length == 2 && TrySetDateRange(parts[0], parts[1], out start, out end);
+        }
+
+        for (var separatorIndex = 1; separatorIndex < search.Length - 1; separatorIndex++)
+        {
+            if (search[separatorIndex] != '-')
+                continue;
+
+            var fromText = search[..separatorIndex].Trim();
+            var toText = search[(separatorIndex + 1)..].Trim();
+            if (TrySetDateRange(fromText, toText, out start, out end))
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool TrySetDateRange(string fromText, string toText, out DateTime start, out DateTime end)
+    {
+        start = default;
+        end = default;
+        if (!TryParseDate(fromText, out var from) || !TryParseDate(toText, out var to) || from.Date > to.Date)
+            return false;
+
+        start = from.Date;
+        end = to.Date.AddDays(1);
+        return true;
+    }
+
+    private bool TryParseDate(string text, out DateTime date)
+    {
+        var formats = new[]
+        {
+            "d", "D", "yyyy-MM-dd", "yyyy-M-d", "dd.MM.yyyy", "d.M.yyyy",
+            "MM/dd/yyyy", "M/d/yyyy"
+        };
+        text = text.Trim();
+        return DateTime.TryParseExact(text, formats, CultureState.Culture,
+                   DateTimeStyles.AllowWhiteSpaces, out date) ||
+               DateTime.TryParseExact(text, formats, CultureInfo.InvariantCulture,
+                   DateTimeStyles.AllowWhiteSpaces, out date);
+    }
+
+    private void OpenCreate()
+    {
+        editItem = new();
+        formOperation = Operation.Insert;
+        messageKey = null;
+    }
+
+    private void OpenUpdate(Entity item)
+    {
+        editItem = new() { Id = item.Id, Name = item.Name };
+        formOperation = Operation.Update;
+        messageKey = null;
+    }
+
+    private void CancelForm()
+    {
+        formOperation = null;
+        editItem = new();
+    }
+
+    private async Task SaveAsync(EditContext context)
+    {
+        if (busy || formOperation is not { } operation) return;
+        busy = true;
+        messageKey = null;
+        var saved = false;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            var entity = operation == Operation.Insert
+                ? new Entity()
+                : await db.ServiceUnits.FindAsync(editItem.Id)
+                    ?? throw new InvalidOperationException("ServiceUnit not found.");
+            entity.Name = editItem.Name?.Trim();
+            if (operation == Operation.Insert) db.ServiceUnits.Add(entity);
+            await db.SaveChangesAsync();
+
+            await LogService.WriteAsync(
+                operation.ToString(),
+                $"Municipality.ServiceUnit {operation}: Id {entity.Id}; Name {entity.Name}",
+                category: "EF.ServiceUnit");
+            saved = true;
+            formOperation = null;
+            editItem = new();
+        }
+        catch (Exception)
+        {
+            messageKey = operation == Operation.Insert ? "ServiceUnitCreateError" : "ServiceUnitUpdateError";
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        if (saved)
+        {
+            await LoadAsync(clearMessage: false);
+            if (messageKey is null)
+                messageKey = operation == Operation.Insert ? "ServiceUnitCreated" : "ServiceUnitUpdated";
+        }
+    }
+
+    private async Task DeleteAsync(Entity item)
+    {
+        if (busy) return;
+        var confirmation = await Modal.Show(
+            LR["ConfirmDeleteServiceUnit"].Value,
+            ModalType.Confirm,
+            title: LR["DeleteServiceUnitTitle"].Value);
+        if (!confirmation.Confirmed) return;
+
+        busy = true;
+        messageKey = null;
+        var deleted = false;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            var entity = await db.ServiceUnits.FindAsync(item.Id)
+                ?? throw new InvalidOperationException("ServiceUnit not found.");
+            db.ServiceUnits.Remove(entity);
+            await db.SaveChangesAsync();
+
+            await LogService.WriteAsync(
+                "Delete",
+                $"Municipality.ServiceUnit deleted: Id {entity.Id}; Name {entity.Name}",
+                category: "EF.ServiceUnit");
+            deleted = true;
+        }
+        catch (Exception)
+        {
+            messageKey = "ServiceUnitDeleteError";
+        }
+        finally
+        {
+            busy = false;
+        }
+
+        if (deleted)
+        {
+            await LoadAsync(clearMessage: false);
+            if (messageKey is null) messageKey = "ServiceUnitDeleted";
+        }
+    }
+}

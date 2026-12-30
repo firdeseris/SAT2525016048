@@ -1,0 +1,27 @@
+@implements IDisposable
+
+<section id="@Parent.PanelId(Key)" role="tabpanel" aria-labelledby="@Parent.TabId(Key)"
+         hidden="@(Parent.CurrentActiveKey != Key)" tabindex="0">
+    @if (Parent.CurrentActiveKey == Key)
+    {
+        @ChildContent
+    }
+</section>
+
+@code {
+    [CascadingParameter] public XTabControl Parent { get; set; } = default!;
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    internal ElementReference Header;
+
+    protected override void OnInitialized()
+    {
+        if (Parent is null || string.IsNullOrWhiteSpace(Key))
+            throw new InvalidOperationException("XTabPage, XTabControl içinde benzersiz bir Key ile kullanılmalıdır.");
+        Parent.Register(this);
+    }
+
+    public void Dispose() => Parent?.Unregister(this);
+}

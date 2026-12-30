@@ -1,0 +1,51 @@
+@using BlazorApp48.Components.Account.Shared
+@using ApiServices
+@implements IDisposable
+@inject NavMenuService menu
+@inject ApiSessionState ApiSession
+
+<Router AppAssembly="typeof(Program).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="routeData"
+                            DefaultLayout="typeof(Layout.MainLayout)">
+            <NotAuthorized Context="state">
+                @if (state.User.Identity?.IsAuthenticated == true)
+                {
+                    <h1>@LR["Access denied"]</h1>
+                    <p>@LR["No access to this page"]</p>
+                }
+                else
+                {
+                    <RedirectToLogin />
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
+        <FocusOnNavigate RouteData="routeData"
+                         Selector="h1" />
+    </Found>
+</Router>
+
+@code
+{
+    private bool disposed;
+
+    [Parameter] public string? ApiCookie { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ApiSession.CookieHeader = ApiCookie;
+        menu.Changed += OnAccessChanged;
+    }
+
+    private void OnAccessChanged()
+    {
+        if (!disposed)
+            _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        menu.Changed -= OnAccessChanged;
+    }
+}

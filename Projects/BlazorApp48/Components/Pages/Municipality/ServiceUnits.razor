@@ -1,0 +1,134 @@
+@page "/units"
+@attribute [NavMenuAuthorize("units")]
+@* Sayfa başlığı *@
+<XPageTitle Title="ServiceUnits"
+            Subtitle="@LR["LastLoad", (lastLoadMilliseconds ?? 0)]" />
+
+@* Listeleme: filtreleme, sıralama ve sayfalama *@
+<XFilter TItem="Entity"
+         Model="dbModel"
+         Fields="fields"
+         OnChanged="LoadAsync" />
+
+<XSort TItem="Entity"
+       Model="dbModel"
+       Fields="fields"
+       OnChanged="LoadAsync" />
+
+<XPager TItem="Entity"
+        Model="dbModel"
+        OnChanged="LoadAsync" />
+
+@* Kayıt formu *@
+@* Kayıt listesi ve tablo işlemleri *@
+<XTable TItem="Entity"
+        Model="dbModel"
+        Fields="fields"
+        OnNew="() => OpenFormAsync(Operation.Insert)"
+        OnUpdate="item => OpenFormAsync(Operation.Update, item)"
+        OnDelete="item => OpenFormAsync(Operation.Delete, item)"
+        OnSave="() => dbProvider.SetItemsAsync(dbModel)" />
+
+@using System.Diagnostics
+@using BlazorApp48.Components.XComponents
+@using FieldDefinitions
+@using DbModels
+@using DbProviders
+@using Helpers
+@using Entity=Entities.ServiceUnit
+@using Enums
+
+@inject IDbModel<Entity> dbModel
+@inject IDbProvider<Entity> dbProvider
+@inject ModalService modal
+
+@code
+{
+    #region Alan tanımları
+
+    // Alan tanımları sonradan değiştirilmediği için static ile tüm bileşen örneklerinde aynı dizi paylaşılır.
+    private static readonly FieldDefinition[] fields =
+    [
+        new(nameof(Entity.Id), "Id", "IdRangePlaceholder"),
+        new(nameof(Entity.Name), "ServiceUnitName", "ServiceUnitNamePlaceholder")
+    ];
+
+    #endregion
+
+    #region Veri yükleme
+
+    private double? lastLoadMilliseconds;
+
+    protected override Task OnInitializedAsync()
+    {
+        form = new XFormHelper<Entity>(dbModel);
+        dbModel.GetProcedure = "Municipality.Sp_Get_ServiceUnits";
+        dbModel.SetProcedure = "Municipality.Sp_Set_ServiceUnits";
+        return LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        form.Close();
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await dbProvider.GetItemsAsync(dbModel);
+        }
+        finally
+        {
+            stopwatch.Stop();
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    #endregion
+
+    #region XForm işlemleri
+
+    private XFormHelper<Entity> form = default!;
+
+    private async Task OpenFormAsync(Operation operation, Entity? item = null)
+    {
+        if (dbModel.IsBusy || form.Row is not null)
+            return;
+
+        form.Open(operation, item);
+        if (form.Row is not { } row)
+            return;
+
+        try
+        {
+            var result = await modal.Show<XForm<Entity>>(
+                new ModalOptions
+                {
+                    Title = LR["ServiceUnitOperation"].Value,
+                    Size = ModalSize.Small,
+                    ShowFooter = false
+                },
+                new()
+                {
+                    [nameof(XForm<Entity>.Item)] = row.Item,
+                    [nameof(XForm<Entity>.Fields)] = fields,
+                    [nameof(XForm<Entity>.Operation)] = operation,
+                    [nameof(XForm<Entity>.IsBusy)] = dbModel.IsBusy,
+                    [nameof(XForm<Entity>.OnSave)] = EventCallback.Factory.Create<Entity>(
+                        this,
+                        entity => modal.Close(true, entity)),
+                    [nameof(XForm<Entity>.OnClose)] = EventCallback.Factory.Create(
+                        this,
+                        () => modal.Close())
+                });
+
+            if (result.Confirmed && result.Value is Entity entity)
+                form.Save(entity);
+        }
+        finally
+        {
+            form.Close();
+        }
+    }
+
+    #endregion
+
+}

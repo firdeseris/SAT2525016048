@@ -1,0 +1,35 @@
+@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>@LR["Error"]</PageTitle>
+
+<h1 class="text-danger">@LR["Error"]</h1>
+<h2 class="text-danger">@LR["ErrorDescription"]</h2>
+
+@if (ShowRequestId)
+{
+    <p>
+        <strong>@LR["Request ID"]:</strong> <code>@RequestId</code>
+    </p>
+}
+
+<h3>@LR["DevelopmentMode"]</h3>
+<p>
+    @LR["DevelopmentModeDetails"]
+</p>
+<p>
+    <strong>@LR["DoNotEnableDevelopmentInProduction"]</strong>
+    @LR["DevelopmentModeMayExposeSensitiveData"]
+    @LR["EnableDevelopmentForLocalDebugging"]
+</p>
+
+@code{
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

@@ -1,0 +1,4 @@
+Timestamp,Level,Category,Operation,Message
+"2026-12-28T18:34:07.1384909Z","Information","API.ServiceRequest","Update","Kullanıcı: Sa | Municipality.ServiceRequest image updated: Id 3; Title Atıkların toplanması"
+"2026-12-28T18:41:05.8516658Z","Information","API.ServiceRequest","Update","Kullanıcı: Sa | Municipality.ServiceRequest image updated: Id 3; Title Atıkların toplanmasınn"
+"2026-12-28T18:41:18.9623698Z","Information","API.ServiceRequest","Update","Kullanıcı: Sa | Municipality.ServiceRequest image updated: Id 3; Title Atıkların toplanmasınn"

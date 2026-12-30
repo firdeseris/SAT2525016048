@@ -6,13 +6,13 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "BlazorApp: Derle",
-            "program": "${workspaceFolder}/BlazorApp/bin/Debug/net8.0/BlazorApp.dll",
-            "cwd": "${workspaceFolder}/BlazorApp",
+            "program": "${workspaceFolder}/_Other_Projects/BlazorApp/bin/Debug/net8.0/BlazorApp.dll",
+            "cwd": "${workspaceFolder}/_Other_Projects/BlazorApp",
             "args": [],
             "stopAtEntry": false,
             "console": "internalConsole",
             "launchSettingsProfile": "https",
-            "launchSettingsFilePath": "${workspaceFolder}/BlazorApp/Properties/launchSettings.json",
+            "launchSettingsFilePath": "${workspaceFolder}/_Other_Projects/BlazorApp/Properties/launchSettings.json",
             "serverReadyAction": {
                 "action": "openExternally",
                 "pattern": "\\bNow listening on:\\s+(https://\\S+)"
@@ -30,6 +30,23 @@
             "console": "internalConsole",
             "launchSettingsProfile": "https",
             "launchSettingsFilePath": "${workspaceFolder}/Projects/BlazorApp00/Properties/launchSettings.json",
+            "serverReadyAction": {
+                "action": "openExternally",
+                "pattern": "\\bNow listening on:\\s+(https://\\S+)"
+            }
+        },
+        {
+            "name": "BlazorApp48",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "BlazorApp48: Derle",
+            "program": "${workspaceFolder}/Projects/BlazorApp48/bin/Debug/net8.0/BlazorApp48.dll",
+            "cwd": "${workspaceFolder}/Projects/BlazorApp48",
+            "args": [],
+            "stopAtEntry": false,
+            "console": "internalConsole",
+            "launchSettingsProfile": "https",
+            "launchSettingsFilePath": "${workspaceFolder}/Projects/BlazorApp48/Properties/launchSettings.json",
             "serverReadyAction": {
                 "action": "openExternally",
                 "pattern": "\\bNow listening on:\\s+(https://\\S+)"

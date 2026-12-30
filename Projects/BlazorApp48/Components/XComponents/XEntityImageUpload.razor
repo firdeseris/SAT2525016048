@@ -1,0 +1,231 @@
+@using Entities
+@using FileStorage
+
+@typeparam TItem where TItem : IBaseEntity
+@inject UploadFileService Uploads
+@inject ModalService Modal
+@inject ILogger<XEntityImageUpload<TItem>> Logger
+
+<p>@Caption</p>
+
+<div class="my-3">
+    <img src="@(pendingDelete || string.IsNullOrWhiteSpace(Images.GetPath(Item)) ? "images/no-image.svg" : Images.GetPath(Item))"
+         alt="@LR["RequestAttachment"]"
+         width="120"
+         height="120"
+         style="object-fit:contain"
+         onerror="this.onerror=null;this.src='images/no-image.svg'" />
+
+    <button type="button"
+            class="btn btn-outline-danger ms-2"
+            disabled="@(busy || string.IsNullOrWhiteSpace(Images.GetPath(Item)))"
+            @onclick="MarkDelete">
+        @LR["RemoveAttachmentImage"]
+    </button>
+</div>
+
+<label class="d-block">
+    <input type="checkbox"
+           @bind="useApi"
+           disabled="@busy" />
+    @LR["UploadThroughApi"]
+</label>
+
+<UploadFiles @ref="upload"
+             AllowMultiple="false"
+             MaxFiles="1"
+             Accept=".png,.jpg,.jpeg"
+             Disabled="@busy"
+             OnSelectionChanged="Selection" />
+
+<div class="d-flex gap-2">
+    <button type="button"
+            class="btn btn-primary"
+            disabled="@(busy || (!pendingDelete && selectedCount == 0))"
+            @onclick="Save">
+        @LR["Save"]
+    </button>
+
+    <button type="button"
+            class="btn btn-secondary"
+            disabled="@busy"
+            @onclick="CancelAsync">
+        @LR["Cancel"]
+    </button>
+</div>
+
+@if (message is not null)
+{
+    <p class="mt-2"
+       role="status">@message</p>
+}
+
+@code
+{
+    [Parameter, EditorRequired]
+    public TItem Item { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public EntityImageService<TItem> Images { get; set; } = default!;
+
+    [Parameter]
+    public string? Caption { get; set; }
+
+    private UploadFiles? upload;
+
+    private int selectedCount;
+
+    private string? message;
+
+    private bool busy;
+
+    private bool useApi = true;
+
+    private bool pendingDelete;
+
+    private async Task CancelAsync()
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        await ClearAsync();
+        await Modal.Close();
+    }
+
+    private void Selection(int count)
+    {
+        selectedCount = count;
+        if (count > 0)
+        {
+            pendingDelete = false;
+        }
+    }
+
+    private async Task MarkDelete()
+    {
+        if (upload is not null)
+        {
+            await upload.ClearAsync();
+        }
+
+        pendingDelete = true;
+        message = LR["ImageWillBeRemovedOnSave"].Value;
+    }
+
+    private async Task ClearAsync()
+    {
+        if (upload is not null)
+        {
+            await upload.ClearAsync();
+        }
+
+        pendingDelete = false;
+        message = null;
+    }
+
+    private async Task Save()
+    {
+        if (busy || upload is null)
+        {
+            return;
+        }
+
+        var entity = Item;
+        busy = true;
+        UploadedFile? newFile = null;
+        string? oldPath = null;
+        var mode = useApi ? "API" : "Doğrudan";
+        var stage = "ImageUploadStage";
+        var removed = pendingDelete;
+        var saved = false;
+        try
+        {
+            if (!pendingDelete)
+            {
+                stage = "ImageUploadStage";
+                var files = await upload.UploadAsync(useApi);
+                newFile = files.SingleOrDefault();
+                if (newFile is null)
+                {
+                    return;
+                }
+
+                if (!newFile.Url.StartsWith("/uploads/images/", StringComparison.Ordinal))
+                {
+                    await Uploads.DeleteAsync(newFile.Url, useApi);
+                    message = LR["SelectImageForProfile"].Value;
+                    return;
+                }
+            }
+
+            stage = "SaveImagePathStage";
+            var saveResult = await Images.SaveAsync(entity.Id, newFile?.Url);
+            if (!saveResult.Saved)
+            {
+                if (newFile is not null)
+                {
+                    await Uploads.DeleteAsync(newFile.Url, useApi);
+                }
+
+                message = saveResult.Message;
+                return;
+            }
+
+            saved = true;
+            oldPath = saveResult.PreviousImagePath;
+            Images.SetPath(entity, newFile?.Url);
+            pendingDelete = false;
+            stage = "ClearFileSelectionStage";
+            await upload.ClearAsync();
+            message = removed
+                ? LR["RequestAttachmentRemoved"].Value
+                : useApi
+                    ? LR["RequestAttachmentSavedViaApi"].Value
+                    : LR["RequestAttachmentSavedDirectly"].Value;
+            if (!string.IsNullOrWhiteSpace(oldPath))
+            {
+                try
+                {
+                    await Uploads.DeleteAsync(oldPath, useApi);
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(
+                        ex,
+                        "Kayıt {EntityId} eski resim dosyası temizlenemedi. Aktarım: {Mode}",
+                        entity.Id,
+                        mode);
+                    message += $" {LR["OldFileCleanupFailed"].Value}";
+                }
+            }
+
+            await Modal.Close(true, message);
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(
+                ex,
+                "Kayıt {EntityId} resim işlemi başarısız. Aktarım: {Mode}, aşama: {Stage}",
+                entity.Id,
+                mode,
+                stage);
+            // Bağlantı kopması, veritabanı işleminin geri alındığını kanıtlamaz; yeni dosya körlemesine silinmez.
+            message = LR["ImageOperationFailed", mode, LR[stage].Value].Value;
+            if (saved)
+            {
+                message = LR["ImageSavedThenError", message].Value;
+            }
+
+            if (saved || stage == "SaveImagePathStage")
+            {
+                message += " " + LR["RefreshListBeforeRetry"].Value;
+            }
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

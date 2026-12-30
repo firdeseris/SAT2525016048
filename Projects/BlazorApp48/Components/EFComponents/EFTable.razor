@@ -1,0 +1,157 @@
+@typeparam TItem where TItem : class, IBaseEntity, new()
+@using DbContexts
+@using Entities
+@using EFClasses
+@using Enums
+@using Extensions
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<XDbContext> Factory
+
+<button class="btn btn-outline-success" type="button" @onclick="() => Open(Operation.Insert)" disabled="@Model.IsBusy">@LR["New"]</button>
+
+@if (Model.Message is not null)
+{
+    <p role="status">@Model.Message</p>
+}
+
+@if (operation.HasValue)
+{
+    <EditForm class="mb-3" Model="current" OnSubmit="Save">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <p>@LR["Id"]: @current.Id</p>
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@(Model.IsBusy || operation == Operation.Delete)">
+            @EditFields(current)
+        </fieldset>
+        <div>
+            <button class="btn @(operation == Operation.Insert ? "btn-success" : operation == Operation.Update ? "btn-warning" : "btn-danger")" type="submit" disabled="@Model.IsBusy">@(operation == Operation.Delete ? LR["Delete"].Value : LR["Save"].Value)</button>
+            <button class="btn btn-outline-secondary" type="button" @onclick="Cancel" disabled="@Model.IsBusy">@LR["Cancel"]</button>
+        </div>
+    </EditForm>
+}
+
+<table class="table">
+    <thead>
+        <tr>
+            @foreach (var column in Columns)
+            {
+                <th>@LR[column.Title]</th>
+            }
+            <th>@LR["Actions"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr @key="item.Id">
+                @foreach (var column in Columns)
+                {
+                    <td>@(column.Display is null ? column.Text(item) : LR[column.Text(item)].Value)</td>
+                }
+                <td>
+                    <button class="btn btn-outline-warning" @onclick="() => Open(Operation.Update, item.Id)" disabled="@Model.IsBusy">@LR["Update"]</button>
+                    <button class="btn btn-outline-danger" @onclick="() => Open(Operation.Delete, item.Id)" disabled="@Model.IsBusy">@LR["Delete"]</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnStateChanged { get; set; }
+    private IReadOnlyList<EFColumn<TItem>> Columns => Model.Columns;
+    [Parameter, EditorRequired] public RenderFragment<TItem> EditFields { get; set; } = default!;
+    [Parameter] public Func<IQueryable<TItem>, IQueryable<TItem>>? Include { get; set; }
+    [Parameter] public EventCallback BeforeEdit { get; set; }
+
+    private TItem current = new();
+    private Operation? operation;
+
+    protected override void OnInitialized() => Model.FilterProperty = Columns.First(column => column.Filterable).Property;
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Initialize() : Task.CompletedTask;
+
+    private async Task Initialize()
+    {
+        await ReloadAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void Cancel() { operation = null; current = new(); }
+
+    public async Task ReloadAsync()
+    {
+        if (Model.IsBusy) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
+        Cancel();
+        try { await Read(); }
+        catch (Exception) { Model.Message = LR["RecordsLoadError"].Value; }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
+    }
+
+    private async Task Read()
+    {
+        await using var db = await Factory.CreateDbContextAsync();
+        IQueryable<TItem> query = db.Set<TItem>().AsNoTracking();
+        if (Include is not null) query = Include(query);
+        query = EFQuery.Filter(query, Columns.Single(column => column.Property == Model.FilterProperty), Model.FilterValue);
+        Model.TotalCount = await query.CountAsync();
+        Model.TotalPages = Math.Max(1, (int)Math.Ceiling(Model.TotalCount / (double)Model.PageSize));
+        Model.PageNumber = Math.Clamp(Model.PageNumber, 1, Model.TotalPages);
+        Model.Items = await EFQuery.Sort(query, Columns.Single(column => column.Property == Model.SortProperty), Model.Descending)
+            .Skip((Model.PageNumber - 1) * Model.PageSize).Take(Model.PageSize).ToArrayAsync();
+    }
+
+    private async Task Open(Operation action, int id = 0)
+    {
+        if (Model.IsBusy) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
+        try
+        {
+            await BeforeEdit.InvokeAsync();
+            await using var db = await Factory.CreateDbContextAsync();
+            current = action == Operation.Insert ? new() : await db.Set<TItem>().AsNoTracking().SingleAsync(item => item.Id == id);
+            operation = action;
+        }
+        catch (Exception) { Model.Message = LR["RecordOpenError"].Value; }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
+    }
+
+    private async Task Save(EditContext context)
+    {
+        if (Model.IsBusy || !operation.HasValue || operation != Operation.Delete && !context.Validate()) return;
+        Model.IsBusy = true;
+        await OnStateChanged.InvokeAsync();
+        Model.Message = null;
+        var saved = false;
+        try
+        {
+            await using var db = await Factory.CreateDbContextAsync();
+            var entity = operation == Operation.Insert ? new TItem() : await db.Set<TItem>().SingleAsync(item => item.Id == current.Id);
+            if (operation == Operation.Delete)
+                db.Remove(entity);
+            else
+            {
+                EFQuery.CopyEditableValues(entity, current, Columns);
+                if (operation == Operation.Insert) db.Add(entity);
+            }
+            await db.SaveChangesAsync();
+            saved = true;
+            Cancel();
+            await Read();
+            Model.Message = LR["RecordSaved"].Value;
+        }
+        catch (Exception)
+        {
+            Model.Message = saved ? LR["RecordSavedListReloadError"].Value : LR["RecordSaveError"].Value;
+        }
+        finally { Model.IsBusy = false; await OnStateChanged.InvokeAsync(); }
+    }
+}

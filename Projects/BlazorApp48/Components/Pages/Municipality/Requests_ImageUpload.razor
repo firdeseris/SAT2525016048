@@ -1,0 +1,14 @@
+@using Entities
+@using FileStorage
+@inject RequestImageService Images
+
+<XEntityImageUpload TItem="ServiceRequest"
+                    Item="ServiceRequest"
+                    Images="Images"
+                    Caption="@($"{ServiceRequest.Id} - {ServiceRequest.Title} {ServiceRequest.Description}")" />
+
+@code
+{
+    [Parameter, EditorRequired]
+    public ServiceRequest ServiceRequest { get; set; } = default!;
+}

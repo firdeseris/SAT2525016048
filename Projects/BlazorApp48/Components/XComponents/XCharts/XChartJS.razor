@@ -1,0 +1,103 @@
+@using Charts
+@using System.Text.Json
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+<figure class="m-0">
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <figcaption class="h5 mb-3">@Title</figcaption>
+    }
+    @if (Series.Count == 0)
+    {
+        <p role="status">@LR["NoChartData"]</p>
+    }
+    else if (Type == ChartType.Pie && Series.Count != 1)
+    {
+        <p role="alert">@LR["PieChartSingleSeries"]</p>
+    }
+    else
+    {
+        <div style="position:relative;height:360px;min-width:0">
+            <canvas @ref="canvas" id="@id" role="img" aria-label="@Title"></canvas>
+        </div>
+    }
+    @if (error is not null)
+    {
+        <p class="text-danger" role="alert">@error</p>
+    }
+</figure>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChartSeries> Series { get; set; } = [];
+    [Parameter] public ChartType Type { get; set; } = ChartType.Bar;
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string XAxisLabel { get; set; } = "";
+    [Parameter] public string YAxisLabel { get; set; } = "";
+    [Parameter] public string LegendTitle { get; set; } = "";
+
+    private ElementReference canvas;
+    private readonly string id = "chart-" + Guid.NewGuid().ToString("N");
+    private IJSObjectReference? module;
+    private string? signature;
+    private string? error;
+    private bool pending;
+    private bool disposed;
+
+    private IReadOnlyList<ChartSeries> LocalizedSeries => Series.Select(series => new ChartSeries
+    {
+        Name = series.LocalizeName ? LR[series.Name].Value : series.Name,
+        Points = series.Points.Select(point => point with
+        {
+            Category = point.LocalizeCategory ? LR[point.Category].Value : point.Category
+        }).ToArray()
+    }).ToArray();
+
+    protected override void OnParametersSet()
+    {
+        var next = JsonSerializer.Serialize(new { Series = LocalizedSeries, Type, Title, XAxisLabel, YAxisLabel, LegendTitle });
+        if (signature == next) return;
+        signature = next;
+        error = null;
+        pending = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!pending || disposed) return;
+        pending = false;
+        try
+        {
+            module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/xchart-js.js");
+            if (disposed)
+            {
+                await module.DisposeAsync();
+                return;
+            }
+            if (LocalizedSeries.Count > 0 && (Type != ChartType.Pie || LocalizedSeries.Count == 1))
+                await module.InvokeVoidAsync(
+                    "draw", id, canvas, Type.ToString().ToLowerInvariant(), LocalizedSeries, XAxisLabel, YAxisLabel, LegendTitle);
+            else
+                await module.InvokeVoidAsync("remove", id);
+        }
+        catch (JSDisconnectedException) { }
+        catch (JSException)
+        {
+            if (disposed) return;
+            error = LR["ChartRenderError"].Value;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (module is null) return;
+        try
+        {
+            await module.InvokeVoidAsync("remove", id);
+            await module.DisposeAsync();
+        }
+        catch (JSDisconnectedException) { }
+    }
+}

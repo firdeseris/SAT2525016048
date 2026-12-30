@@ -1,0 +1,17 @@
+.trigger-log-responsive {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.trigger-log-responsive :deep(table) {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.trigger-log-responsive :deep(th),
+.trigger-log-responsive :deep(td) {
+    max-width: 22rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}

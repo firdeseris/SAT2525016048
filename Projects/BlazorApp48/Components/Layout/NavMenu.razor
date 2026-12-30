@@ -1,0 +1,124 @@
+@implements IDisposable
+@inject NavMenuService menu
+@inject UserAccessService access
+@inject AuthenticationStateProvider authentication
+@inject ILogger<NavMenu> logger
+@inject IConfiguration Configuration
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">@(Configuration["Site:Name"] ?? Environment.ApplicationName)</a>
+    </div>
+</div>
+
+<div class="nav-scrollable">
+    <nav class="flex-column"
+         aria-label="@LJ["MainMenu"]">
+        @if (error is not null)
+        {
+            <p class="text-warning px-3 py-2"
+               role="alert">@LJ[error]</p>
+        }
+        @foreach (var group in groups)
+        {
+            @if (group.Key.Length == 0)
+            {
+                @Links(group)
+            }
+            else
+            {
+                <details class="menu-group"
+                         open
+                         @key="group.Key">
+                    <summary class="list-group-item">@LJ[group.Key]</summary>
+                    <div class="list-group list-group-flush">@Links(group)</div>
+                </details>
+            }
+        }
+    </nav>
+</div>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private List<IGrouping<string, NavMenuItem>> groups = [];
+    private string? error;
+    private bool disposed;
+
+    protected override Task OnInitializedAsync()
+    {
+        menu.Changed += OnMenuChanged;
+        authentication.AuthenticationStateChanged += OnAuthenticationChanged;
+        // Account sayfaları statiktir; OnAfterRenderAsync çalışmaz.
+        return HttpContext?.Request.Path.StartsWithSegments("/Account") == true
+            ? LoadAsync() : Task.CompletedTask;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        await LoadAsync();
+        if (!disposed) StateHasChanged();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var principal = (await authentication.GetAuthenticationStateAsync()).User;
+            var roles = await access.GetRolesAsync(principal);
+            groups = (await menu.GetItemsAsync())
+                .Where(x => !string.Equals(x.Url, "requests-logs", StringComparison.OrdinalIgnoreCase)
+                    && x.ShowInMenu && NavMenuService.CanAccess(x, roles))
+                .GroupBy(x => x.Group).ToList();
+            error = null;
+        }
+        catch (Exception ex)
+        {
+            groups = [];
+            error = "MenuLoadError";
+            logger.LogError(ex, "The menu could not be loaded.");
+        }
+    }
+
+    private RenderFragment Links(IEnumerable<NavMenuItem> items) => @<text>
+        @foreach (var item in items)
+        {
+            <div class="nav-item"
+                 @key="item.Id"
+                 style="--menu-color: @item.Color">
+                <NavLink class="nav-link"
+                         href="@item.Url"
+                         Match="@(item.Url == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+                    @if (item.Icon.Length > 0)
+                    {
+                        <span class="me-1"
+                              aria-hidden="true">@item.Icon</span>
+                    }
+                    @LJ[item.Text]
+                </NavLink>
+            </div>
+        }
+    </text>;
+
+    private void OnAuthenticationChanged(Task<AuthenticationState> state) => OnMenuChanged();
+    private void OnMenuChanged()
+    {
+        if (!disposed)
+        {
+            _ = InvokeAsync(async () =>
+            {
+                await LoadAsync();
+                StateHasChanged();
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        menu.Changed -= OnMenuChanged;
+        authentication.AuthenticationStateChanged -= OnAuthenticationChanged;
+    }
+}

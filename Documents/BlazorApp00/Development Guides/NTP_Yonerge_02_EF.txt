@@ -1,0 +1,9 @@
+Yönerge 02 - Entity Framework
+
+Proje: BlazorApp00
+Kod ekleri: Yonerge_Dosyalar/NTP_Yonerge_02_EF
+
+Adım-01: EF sınıfları — Core/EFClasses içine EFColumn.cs ve EFQuery.cs ekle.
+Adım-02: EF bileşeni — Components/EFComponents içine EFTable.razor ekle.
+Adım-03: EF sayfaları — Components/Pages/School/EF içine EF_Departments.razor ve EF_Students.razor ekle.
+Adım-04: Menü — NavMenu_EF.razor.txt bağlantılarını Components/Layout/NavMenu.razor dosyasındaki nav öğesine ekle.

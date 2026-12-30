@@ -1,0 +1,55 @@
+Yönerge 16-1 - VS Code terminali (WinPS)
+
+Çalışma konumu: ana çalışma klasörü (Documents, Projects ve DbScripts'in bulunduğu kök).
+Bütün adımları aynı terminalde sırayla çalıştır. Hata veren komuttan sonra devam etme.
+Yedek adı tarih-saat ile otomatik oluşur; eski yedekler korunur.
+Uygulama ve veritabanına bağlı diğer sorgu pencereleri kapalı olmalıdır.
+Yedek alınırken dbo.TestTable bulunmamalıdır. Deneme tablosu yedekten sonra oluşturulur.
+
+Hazırlık
+$db = "BlazorApp48"
+$bak = "${db}_full_$(Get-Date -Format yyyyMMdd_HHmmss).bak"
+New-Item -ItemType Directory -Force -Path "DbScripts/$db", "Backups/$db" | Out-Null
+Copy-Item "Documents/BlazorApp00/Development Guides/Dev Guide 16-1 Database Backup and Restore/Dev Guide 16-1-0 Files/_DbScripts/*.sql" "DbScripts/$db/" -Force
+docker exec -u 0 mssql_1445 install -d -o mssql -g mssql -m 700 /var/opt/mssql/backup /var/opt/mssql/backup/restore
+
+Adım-01: Data SHRINK
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_1_Shrink_Data.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db" BackupFile="$bak"
+
+Adım-02: Log SHRINK
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_2_Shrink_Log.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db" BackupFile="$bak"
+
+Adım-03: FULL BACKUP ve VERIFYONLY     
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_3_Backup_Database.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db" BackupFile="$bak"
+
+Adım-04: Backups/BlazorApp48 klasörüne indir
+
+docker cp "mssql_1445:/var/opt/mssql/backup/$bak" "Backups/$db/$bak"
+
+Adım-05: Konteynere yükle ve okuma izni ver
+
+docker cp "Backups/$db/$bak" "mssql_1445:/var/opt/mssql/backup/restore/$bak"
+docker exec -u 0 mssql_1445 chown mssql:mssql "/var/opt/mssql/backup/restore/$bak"
+docker exec -u 0 mssql_1445 chmod 640 "/var/opt/mssql/backup/restore/$bak"
+
+Adım-06: Yedek sonrası deneme tablosu ve tüm kayıtlar
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_5_Insert_Restore_Test.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db"
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_6_Select_Restore_Test.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db"
+
+dbo.TestTable tablosunda Id değerleri 1, 2, 3 olan üç kayıt görülmelidir. Yeniden yedek alma.
+
+Adım-07: RESTORE ve CHECKDB
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_4_Restore_Database.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db" BackupFile="$bak"
+
+Adım-08: Aynı seçme sorgusuyla restore sonucunu karşılaştır
+
+Get-Content -Raw -Encoding UTF8 "DbScripts/$db/16_6_Select_Restore_Test.sql" | docker exec -i mssql_1445 /opt/mssql-tools18/bin/sqlcmd -S localhost,1433 -U sa -P "Oo_454545" -C -b -t 0 -d master -v Database="$db"
+
+Test tablosu bulunamadı. mesajı görülmelidir. Ekleme betiğini tekrar çalıştırma. 
+
+Sonuç: ONLINE / MULTI_USER, CHECKDB hatasız.

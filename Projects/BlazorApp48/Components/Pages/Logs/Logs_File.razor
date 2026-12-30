@@ -1,0 +1,9 @@
+@page "/logs_file"
+@attribute [NavMenuAuthorize("logs_file")]
+@using Logging
+@using BlazorApp48.Components.XComponents
+@inject LogReader logReader
+
+<XLogs TItem="LogEntry"
+       Title="FileLogs"
+       Load="logReader.ReadFileAsync" />

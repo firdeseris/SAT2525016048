@@ -1,0 +1,12 @@
+﻿Timestamp,Level,Category,Operation,Message
+"2026-12-18T10:39:11.6208947Z","Information","Requests_Logs","List","Kullanıcı: 1 | Talepler listelendi. Sayfa: 1, toplam: 0."
+"2026-12-18T11:31:30.3830856Z","Information","Requests_Logs","List","Kullanıcı: 1 | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T11:36:34.1285011Z","Information","Requests_Logs","List","Kullanıcı: 1 | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:19:21.1833866Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:27:10.0369441Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:32:49.7046116Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:32:56.9141183Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:32:58.9960059Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:35:13.3622683Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:35:16.5798030Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."
+"2026-12-18T12:35:33.9020622Z","Information","Requests_Logs","List","Kullanıcı: a | Talepler listelendi. Sayfa: 1, toplam: 4."

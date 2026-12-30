@@ -1,0 +1,191 @@
+@page "/requests-charts-scottplot"
+@attribute [NavMenuAuthorize("requests-charts-scottplot")]
+@using Charts
+@using DbModels
+@using FieldDefinitions
+@inject RequestChartDataService chartData
+@inject CultureState CultureState
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h2 mb-1">@LR["RequestCharts"]</h1>
+        <p class="text-muted mb-1">ScottPlot</p>
+        <p class="mb-0">@LR["ChartPageDescription"]</p>
+    </div>
+    <div class="d-flex gap-2">
+        <NavLink class="btn btn-outline-secondary" href="/requests-charts-js">
+            @LR["RequestChartsJS"]
+        </NavLink>
+        <button type="button" class="btn btn-primary" disabled="@isLoading" @onclick="LoadAsync">
+            @(isLoading ? LR["Loading"].Value : LR["Refresh"].Value)
+        </button>
+    </div>
+</div>
+
+@if (errorMessage is not null)
+{
+    <p class="alert alert-danger" role="alert">@LR["ChartDataLoadError"] @errorMessage</p>
+}
+
+<ul class="nav nav-tabs" role="tablist" aria-label="@LR["ChartType"]">
+    <li class="nav-item" role="presentation">
+        <button id="scottplot-chart-column-tab" type="button" role="tab"
+                class="@TabClass(ChartTab.Column)"
+                aria-controls="scottplot-chart-panel" aria-selected="@(activeTab == ChartTab.Column)"
+                @onclick="() => SelectTab(ChartTab.Column)">
+            @LR["Column"]
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button id="scottplot-chart-line-tab" type="button" role="tab"
+                class="@TabClass(ChartTab.Line)"
+                aria-controls="scottplot-chart-panel" aria-selected="@(activeTab == ChartTab.Line)"
+                @onclick="() => SelectTab(ChartTab.Line)">
+            @LR["Line"]
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button id="scottplot-chart-pie-tab" type="button" role="tab"
+                class="@TabClass(ChartTab.Pie)"
+                aria-controls="scottplot-chart-panel" aria-selected="@(activeTab == ChartTab.Pie)"
+                @onclick="() => SelectTab(ChartTab.Pie)">
+            @LR["Pie"]
+        </button>
+    </li>
+</ul>
+
+<div class="card shadow-sm rounded-top-0" id="scottplot-chart-panel" role="tabpanel" aria-labelledby="@ActiveTabId">
+    <div class="card-body">
+        <XChartScottPlot @key="activeTab"
+                         Series="@ActiveSeries"
+                         Type="@ActiveChartType"
+                         Title="@ActiveTitle"
+                         XAxisLabel="@ActiveXAxisLabel"
+                         YAxisLabel="@ActiveYAxisLabel"
+                         LegendTitle="@ActiveLegendTitle" />
+    </div>
+</div>
+
+<h2 class="h5 mt-4">@LR["ChartData"]</h2>
+<XTable @key="activeTab" TItem="ChartRow" Model="ActiveModel" Fields="fields"
+        ShowInlineActions="false" ShowFormActions="false" ShowSelection="false" />
+
+@code {
+    private enum ChartTab
+    {
+        Column,
+        Line,
+        Pie
+    }
+
+    private IReadOnlyList<ChartSeries> unitSeries = [];
+    private IReadOnlyList<ChartSeries> statusSeries = [];
+    private IReadOnlyList<ChartSeries> monthlySeries = [];
+    private readonly DbModel<ChartRow> unitModel = new();
+    private readonly DbModel<ChartRow> statusModel = new();
+    private readonly DbModel<ChartRow> monthModel = new();
+    private ChartTab activeTab = ChartTab.Column;
+    private bool isLoading;
+    private string? errorMessage;
+
+    private static readonly FieldDefinition[] fields =
+    [
+        new(nameof(ChartRow.Category), "Category", Filterable: false, Sortable: false),
+        new(nameof(ChartRow.SeriesName), "Series", Filterable: false, Sortable: false),
+        new(nameof(ChartRow.Value), "RequestCount", Filterable: false, Sortable: false)
+    ];
+
+    private IDbModel<ChartRow> ActiveModel => activeTab switch
+    {
+        ChartTab.Column => unitModel,
+        ChartTab.Line => monthModel,
+        ChartTab.Pie => statusModel,
+        _ => unitModel
+    };
+
+    private IReadOnlyList<ChartSeries> ActiveSeries => activeTab switch
+    {
+        ChartTab.Column => unitSeries,
+        ChartTab.Line => monthlySeries,
+        ChartTab.Pie => statusSeries,
+        _ => []
+    };
+
+    private ChartType ActiveChartType => activeTab switch
+    {
+        ChartTab.Column => ChartType.Bar,
+        ChartTab.Line => ChartType.Line,
+        ChartTab.Pie => ChartType.Pie,
+        _ => ChartType.Bar
+    };
+
+    private string ActiveTitle => activeTab switch
+    {
+        ChartTab.Column => LR["RequestsByUnit"].Value,
+        ChartTab.Line => LR["MonthlyRequestTrend"].Value,
+        ChartTab.Pie => LR["RequestStatusDistribution"].Value,
+        _ => LR["RequestCharts"].Value
+    };
+
+    private string ActiveXAxisLabel => activeTab switch
+    {
+        ChartTab.Column => LR["ServiceUnit"].Value,
+        ChartTab.Line => LR["Month"].Value,
+        _ => ""
+    };
+
+    private string ActiveYAxisLabel => activeTab == ChartTab.Pie ? "" : LR["RequestCount"].Value;
+    private string ActiveLegendTitle => activeTab == ChartTab.Pie ? LR["RequestStatus"].Value : "";
+    private string ActiveTabId => activeTab switch
+    {
+        ChartTab.Column => "scottplot-chart-column-tab",
+        ChartTab.Line => "scottplot-chart-line-tab",
+        ChartTab.Pie => "scottplot-chart-pie-tab",
+        _ => "scottplot-chart-column-tab"
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private string TabClass(ChartTab tab) => activeTab == tab ? "nav-link active" : "nav-link";
+
+    private void SelectTab(ChartTab tab) => activeTab = tab;
+
+    private async Task LoadAsync()
+    {
+        isLoading = true;
+        errorMessage = null;
+        try
+        {
+            var data = await chartData.GetAsync(CultureState.Culture);
+            unitSeries = data.ByUnit;
+            statusSeries = data.ByStatus;
+            monthlySeries = data.ByMonth;
+            SetTableRows(unitModel, unitSeries);
+            SetTableRows(statusModel, statusSeries);
+            SetTableRows(monthModel, monthlySeries);
+        }
+        catch (Exception)
+        {
+            unitSeries = [];
+            statusSeries = [];
+            monthlySeries = [];
+            errorMessage = LR["ChartDataLoadError"].Value;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void SetTableRows(DbModel<ChartRow> model, IReadOnlyList<ChartSeries> series)
+    {
+        model.Items = series.SelectMany(item => item.Points.Select(point => new DbItem<ChartRow>(new ChartRow
+        {
+            Category = point.LocalizeCategory ? LR[point.Category].Value : point.Category,
+            SeriesName = item.LocalizeName ? LR[item.Name].Value : item.Name,
+            Value = point.Value
+        }))).ToList();
+        model.Pagination.TotalRecordCount = model.Items.Count;
+        model.Pagination.TotalPageCount = model.Items.Count == 0 ? 0 : 1;
+    }
+}

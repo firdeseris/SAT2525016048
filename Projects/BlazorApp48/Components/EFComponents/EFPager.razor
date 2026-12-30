@@ -1,0 +1,34 @@
+@typeparam TItem
+@using EFClasses
+
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@Model.IsBusy">
+    <label class="form-label mb-0">@LR["PageSize"]
+        <select class="form-select" @bind="Model.PageSize" @bind:after="ResizeAsync">
+            @foreach (var size in new[] { 5, 10, 20, 50 })
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoAsync(Model.PageNumber - 1)" disabled="@(Model.PageNumber <= 1)">@LR["Previous"]</button>
+    <span class="align-self-center">@Model.PageNumber / @Model.TotalPages · @Model.TotalCount @LR["Records"]</span>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoAsync(Model.PageNumber + 1)" disabled="@(Model.PageNumber >= Model.TotalPages)">@LR["Next"]</button>
+</fieldset>
+
+@code
+{
+    [Parameter, EditorRequired] public EFModel<TItem> Model { get; set; } = default!;
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    private Task ResizeAsync()
+    {
+        Model.PageNumber = 1;
+        return OnChanged.InvokeAsync();
+    }
+
+    private Task GoAsync(int page)
+    {
+        Model.PageNumber = Math.Clamp(page, 1, Math.Max(1, Model.TotalPages));
+        return OnChanged.InvokeAsync();
+    }
+}

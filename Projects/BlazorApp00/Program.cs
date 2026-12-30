@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -55,11 +57,11 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = true;
         options.User.RequireUniqueEmail = true;
         options.Password.RequiredUniqueChars = 1;
-        options.Password.RequiredLength = 6;
-        options.Password.RequireDigit = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireNonAlphanumeric = true;
+        options.Password.RequiredLength = 1;
+        options.Password.RequireDigit = false;
+        options.Password.RequireLowercase = false;
+        options.Password.RequireUppercase = false;
+        options.Password.RequireNonAlphanumeric = false;
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
@@ -106,7 +108,7 @@ builder.Services.AddControllers();
 builder.Services.AddSingleton<FileStorage.FileUploadStore>();
 builder.Services.AddScoped<FileStorage.UploadFileService>();
 builder.Services.AddScoped<FileStorage.StudentImageService>();
- 
+
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 builder.Services.AddSingleton<Reports.ReportImageReader>();
 builder.Services.AddSingleton<Reports.ReportRenderer>();
@@ -114,6 +116,29 @@ builder.Services.AddSingleton<Reports.StudentReport>();
 builder.Services.AddSingleton<Reports.DepartmentReport>();
 
 builder.Services.AddSingleton<Charts.ScottPlotChartService>();
+
+// Aynı tarayıcıda iki sitenin oturum çerezleri birbirinin üzerine yazılmaz.
+var siteSuffix = builder.Configuration["Site:Suffix"] ?? "";
+var applicationName = $"{builder.Environment.ApplicationName}{siteSuffix}";
+foreach (var scheme in new[]
+{
+    IdentityConstants.ApplicationScheme,
+    IdentityConstants.ExternalScheme,
+    IdentityConstants.TwoFactorRememberMeScheme,
+    IdentityConstants.TwoFactorUserIdScheme
+})
+{
+    builder.Services.Configure<CookieAuthenticationOptions>(scheme, options =>
+    {
+        options.Cookie.Name = $"{applicationName}.{scheme}";
+    });
+}
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = $"{applicationName}.Antiforgery";
+});
+builder.Services.AddDataProtection().SetApplicationName(applicationName);
 
 var app = builder.Build();
 
@@ -127,7 +152,8 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (app.Configuration.GetValue("HttpsRedirection:Enabled", true))
+    app.UseHttpsRedirection();
 
 app.UseStaticFiles();
 var storage = app.Services.GetRequiredService<FileStorage.ExternalFileStorageService>();

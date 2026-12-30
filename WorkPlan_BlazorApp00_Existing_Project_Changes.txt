@@ -148,17 +148,17 @@ Tamamlanan Tarih    : 12.12.2026 00:13
 Planlanan Tarih     : 09.12.2026 13:00
 Tamamlanan Tarih    : 12.12.2026 00:38
 
-[ ] 28. Dev Guide 15-1 Docker — B veritabanını hazırla; yeni Projects konumuna uygun A/B ayarlarıyla imajı oluştur ve container'ları başlat. Kalıcı dosya bağlamaları ../../Files/BlazorApp00A ve ../../Files/BlazorApp00B üzerinden yapılır.
+[X] 28. Dev Guide 15-1 Docker — B veritabanını hazırla; yeni Projects konumuna uygun A/B ayarlarıyla imajı oluştur ve container'ları başlat. Kalıcı dosya bağlamaları ../../Files/BlazorApp00A ve ../../Files/BlazorApp00B üzerinden yapılır.
 Planlanan Tarih     : 09.12.2026 14:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 20.12.2026 19:35
 
-[ ] 29. Bitmiş uygulamayı kontrol et — Documents/BlazorApp00/User Guides altındaki 00–14 kullanım kılavuzlarını tamamlanmış projede izle. Kullanım kılavuzlarının uygulamanın son haliyle uyumlu olduğunu doğrula.
+[X] 29. Bitmiş uygulamayı kontrol et — Documents/BlazorApp00/User Guides altındaki 00–14 kullanım kılavuzlarını tamamlanmış projede izle. Kullanım kılavuzlarının uygulamanın son haliyle uyumlu olduğunu doğrula.
 Planlanan Tarih     : 09.12.2026 15:30
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 24.12.2026 04:00
 
-[ ] 30. Rapor ve sunumu hazırla — Proje sonuç raporu ile uygulama sunusunu Documents/BlazorApp00/Reports & Presentations altında tut.
+[X] 30. Rapor ve sunumu hazırla — Proje sonuç raporu ile uygulama sunusunu Documents/BlazorApp00/Reports & Presentations altında tut.
 Planlanan Tarih     : 09.12.2026 17:00
-Tamamlanan Tarih    : dd.MM.yyyy HH:mm
+Tamamlanan Tarih    : 24.12.2026 04:24
 
 UYGULAMA NOTLARI
 

@@ -1,0 +1,138 @@
+@page "/requests-reports"
+@attribute [NavMenuAuthorize("requests-reports")]
+@using Entities
+@using DbModels
+@using DbProviders
+@using Enums
+@using Extensions
+@using FieldDefinitions
+@using Reports
+@inject IDbProvider<ServiceRequest> Requests
+@inject IDbProvider<ServiceUnit> ServiceUnits
+@inject RequestReport Report
+@inject RequestImagePathReader ImagePaths
+
+<XPageTitle Title="RequestReports" />
+
+<fieldset disabled="@busy">
+    <XFilter TItem="ServiceRequest"
+             Model="model"
+             Fields="fields"
+             OnChanged="Load" />
+
+    <XSort TItem="ServiceRequest"
+           Model="model"
+           Fields="fields"
+           OnChanged="Load" />
+
+    <XPager TItem="ServiceRequest"
+            Model="model"
+            OnChanged="LoadPage" />
+</fieldset>
+
+<XReportActions TRow="RequestReportRow"
+                Report="Report"
+                ReadRows="Selected"
+                FileName="requests"
+                Disabled="@(busy || model.IsBusy || !model.HasSelection)"
+                OnBusyChanged="value => busy = value" />
+
+@if (message is not null)
+{
+    <p role="status">@message</p>
+}
+
+<XTable TItem="ServiceRequest"
+        Model="model"
+        Fields="fields"
+        ShowSelection="true"
+        ShowFormActions="false"
+        ShowInlineActions="false"
+        OnSelectionChanged="StateHasChanged" />
+
+<small>@LR["SelectedRequestsReportNote"]</small>
+
+@code
+{
+    private readonly DbModel<ServiceRequest> model = new()
+    {
+        GetProcedure = "Municipality.Sp_Get_Requests"
+    };
+
+    private readonly FieldDefinition[] fields =
+    [
+        new(nameof(ServiceRequest.Id), "Id", "IdRangePlaceholder"),
+        new(nameof(ServiceRequest.Title), "RequestTitle", "RequestTitlePlaceholder"),
+        new(nameof(ServiceRequest.Description), "Description", "RequestDescriptionPlaceholder"),
+        new(
+            nameof(ServiceRequest.Status),
+            "RequestStatus",
+            Options: Enum.GetValues<RequestStatus>()
+                .Select(status => new FieldOption(
+                    status.ToInt().ToString(),
+                    status.ToString()))
+                .ToArray()),
+        new(nameof(ServiceRequest.ServiceUnitId), "ServiceUnit", Options: [])
+    ];
+
+    private bool busy;
+
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Load();
+        try
+        {
+            var units = await DbReader.ReadAllAsync(ServiceUnits, "Municipality.Sp_Get_ServiceUnits");
+            fields[4] = fields[4] with
+            {
+                Options = units.Select(unit => new FieldOption(
+                    unit.Id.ToString(), unit.ToString())).ToArray()
+            };
+        }
+        catch (InvalidOperationException)
+        {
+            message = LR["ServiceUnitsLoadError"].Value;
+        }
+    }
+
+    private async Task Load()
+    {
+        model.Pagination.PageNumber = 1;
+        await LoadPage();
+    }
+
+    private async Task LoadPage()
+    {
+        await Requests.GetItemsAsync(model);
+        if (!model.IsError)
+            await ImagePaths.EnrichAsync(model.Items.Select(row => row.Item).ToArray());
+        message = model.IsError ? LR["RequestsLoadError"].Value : null;
+    }
+
+    private async Task<RequestReportRow[]> Selected()
+    {
+        var ids = model.Items.Where(x => x.Selected).Select(x => x.Item.Id).Distinct().ToArray();
+        if (ids.Length == 0)
+            throw new InvalidOperationException(LR["SelectRequestFirst"].Value);
+        var requests = await DbReader.ReadSelectedAsync(Requests, "Municipality.Sp_Get_Requests", ids);
+        await ImagePaths.EnrichAsync(requests);
+        var units = await DbReader.ReadSelectedAsync(
+            ServiceUnits,
+            "Municipality.Sp_Get_ServiceUnits",
+            requests.Where(x => x.ServiceUnitId.HasValue).Select(x => x.ServiceUnitId!.Value));
+        var names = units.ToDictionary(x => x.Id, x => x.Name);
+        var selectedOrder = ids.Select((id, index) => (id, index)).ToDictionary(x => x.id, x => x.index);
+        return requests.OrderBy(x => selectedOrder[x.Id])
+            .Select(request => new RequestReportRow
+            {
+                ImagePath = request.ImagePath,
+                Id = request.Id,
+                Title = request.Title,
+                Description = request.Description,
+                ServiceUnitName = request.ServiceUnitId is int id ? names.GetValueOrDefault(id, id.ToString()) : ""
+            })
+            .ToArray();
+    }
+}

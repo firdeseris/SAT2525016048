@@ -1,0 +1,25 @@
+@page "/counter"
+@attribute [NavMenuAuthorize("counter")]
+
+<PageTitle>@LR["Counter"]</PageTitle>
+
+<h1>
+    @LR["Counter"]
+</h1>
+
+<p role="status">@LR["CurrentCount", currentCount]</p>
+
+<button class="btn btn-primary"
+        @onclick="IncrementCount">
+    @LR["ClickMe"]
+</button>
+
+@code
+{
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+}

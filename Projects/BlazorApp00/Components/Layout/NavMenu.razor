@@ -3,11 +3,12 @@
 @inject UserAccessService access
 @inject AuthenticationStateProvider authentication
 @inject ILogger<NavMenu> logger
+@inject IConfiguration Configuration
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand"
-           href="">BlazorApp00</a>
+        <a class="navbar-brand" href="">@(Configuration["Site:Name"] ?? Environment.ApplicationName)</a>
     </div>
 </div>
 

@@ -1,0 +1,199 @@
+@page "/units-simple"
+@attribute [NavMenuAuthorize("units-simple")]
+@using DbModels
+@using DbProviders
+@using Entities
+@using Entity=Entities.ServiceUnit
+@using Enums
+@using Extensions
+@inject IDbModel<Entity> dbModel
+@inject IDbProvider<Entity> dbProvider
+
+
+<PageTitle>@LR["ServiceUnitsSimple"]</PageTitle>
+<h1>@LR["ServiceUnitsSimple"]</h1>
+
+@* GET ölçütleri: Where ve Pagination doğrudan DbModel üzerinde tutulur. *@
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@dbModel.IsBusy">
+    <legend class="float-none w-100 fs-6 mb-0">@LR["Filter"]</legend>
+    <label class="form-label mb-0">@LR["Id"]<input class="form-control" @bind='dbModel.Where["Id"]' /></label>
+    <label class="form-label mb-0">@LR["ServiceUnitName"]<input class="form-control" @bind='dbModel.Where["Name"]' /></label>
+    <button class="btn btn-info" type="button" @onclick="FilterAsync">@LR["Filter"]</button>
+</fieldset>
+
+<fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@dbModel.IsBusy">
+    <label class="form-label mb-0">@LR["SortField"]
+        <select class="form-select" @bind="dbModel.Pagination.OrderBy" @bind:after="FilterAsync">
+            @foreach (var field in sortFields)
+            {
+                <option value="@($"{field.Name} ASC")">@LR[field.Label] ↑</option>
+                <option value="@($"{field.Name} DESC")">@LR[field.Label] ↓</option>
+            }
+        </select>
+    </label>
+    <label class="form-label mb-0">@LR["PageSize"]
+        <select class="form-select" @bind="dbModel.Pagination.PageSize" @bind:after="FilterAsync">
+            @foreach (var size in new[] { 5, 10, 20, 50 })
+            {
+                <option value="@size">@size</option>
+            }
+        </select>
+    </label>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber - 1)" disabled="@(dbModel.Pagination.PageNumber <= 1)">@LR["Previous"]</button>
+    <span>@LR["PageSummaryFormat", dbModel.Pagination.TotalRecordCount, dbModel.Pagination.PageNumber, dbModel.Pagination.TotalPageCount]</span>
+    <button class="btn btn-outline-primary" type="button" @onclick="() => GoToPageAsync(dbModel.Pagination.PageNumber + 1)" disabled="@(dbModel.Pagination.PageNumber >= dbModel.Pagination.TotalPageCount)">@LR["Next"]</button>
+</fieldset>
+
+@* Form değişiklikleri önce DbModel.Items içine alınır. SET, Kaydet düğmesiyle çalışır. *@
+@if (formOperation is { } operation)
+{
+    <EditForm class="mb-3" @key="editItem" Model="editItem" OnSubmit="StageForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <fieldset class="d-flex flex-wrap align-items-end gap-2 mb-3" disabled="@(dbModel.IsBusy || operation == Operation.Delete)">
+            <legend class="float-none w-100 fs-6 mb-0">@operation.DisplayText(LR)</legend>
+            <label class="form-label mb-0">@LR["ServiceUnitName"]<InputText class="form-control" @bind-Value="editItem.Name" /></label>
+        </fieldset>
+        <button class="btn @(operation == Operation.Insert ? "btn-success" : operation == Operation.Update ? "btn-warning" : "btn-danger")" type="submit" disabled="@dbModel.IsBusy">@LR["ApplyToList"]</button>
+        <button class="btn btn-outline-secondary" type="button" @onclick="CloseForm" disabled="@dbModel.IsBusy">@LR["Cancel"]</button>
+    </EditForm>
+}
+
+<p>
+    <button class="btn btn-outline-success" type="button" @onclick="() => OpenForm(Operation.Insert)" disabled="@dbModel.IsBusy">@LR["New"]</button>
+    <button class="btn btn-primary" type="button" @onclick="SaveAsync" disabled="@(dbModel.IsBusy || !dbModel.HasChanges)">@LR["SaveToDatabase"]</button>
+    @LR["StagedChangesSaveNote"]
+</p>
+@if (!string.IsNullOrWhiteSpace(dbModel.Message))
+{
+    <p role="status">@dbModel.Message</p>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>@LR["Id"]</th><th>@LR["ServiceUnitName"]</th><th>@LR["PendingOperation"]</th><th>@LR["Actions"]</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var row in dbModel.Items)
+        {
+            <tr @key="row">
+                <td>@row.Item.Id</td>
+                <td>@row.Item.Name</td>
+                <td>@row.Operation?.DisplayText(LR)</td>
+                <td>
+                <button class="btn btn-outline-warning" type="button" @onclick="() => OpenForm(Operation.Update, row)" disabled="@dbModel.IsBusy">@LR["Update"]</button>
+                <button class="btn btn-outline-danger" type="button" @onclick="() => DeleteRow(row)" disabled="@dbModel.IsBusy">@LR["Delete"]</button>
+                    @if (row.Operation.HasValue)
+                    {
+                <button class="btn btn-outline-secondary" type="button" @onclick="() => Cancel(row)" disabled="@dbModel.IsBusy">@LR["Cancel"]</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code
+{
+    private static readonly (string Name, string Label)[] sortFields = [(nameof(Entity.Id), "Id"), (nameof(Entity.Name), "ServiceUnitName")];
+    private Operation? formOperation;
+    private DbItem<Entity>? formSource;
+    private Entity editItem = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        dbModel.GetProcedure = "Municipality.Sp_Get_ServiceUnits";
+        dbModel.SetProcedure = "Municipality.Sp_Set_ServiceUnits";
+        await LoadAsync();
+
+    }
+
+    // GET: UI -> DbModel (Where/Pagination) -> DbProvider -> UOW -> DB (SP).
+    // Dönüş: DB (SP) -> UOW (DataTable) -> DbProvider -> DbModel (Items/Pagination) -> UI.
+    private async Task LoadAsync()
+    {
+        if (dbModel.IsBusy) return;
+        CloseForm();
+        await dbProvider.GetItemsAsync(dbModel);
+    }
+
+    private Task FilterAsync()
+    {
+        dbModel.Pagination.PageNumber = 1;
+        return LoadAsync();
+    }
+
+    private Task GoToPageAsync(int page)
+    {
+        dbModel.Pagination.PageNumber = Math.Clamp(page, 1, Math.Max(1, dbModel.Pagination.TotalPageCount));
+        return LoadAsync();
+    }
+
+    // SET: UI -> DbModel.Items (Operation) -> DbProvider -> UOW -> DB (SP).
+    // DbProvider sonuç mesajını modele yazar; başarılı SET sonrasında GET ile listeyi yeniler.
+    private async Task SaveAsync()
+    {
+        if (dbModel.IsBusy) return;
+        await dbProvider.SetItemsAsync(dbModel);
+        if (!dbModel.IsError) CloseForm();
+    }
+
+    private void OpenForm(Operation operation, DbItem<Entity>? row = null)
+    {
+        if (dbModel.IsBusy) return;
+        formSource = row;
+        formOperation = row is not null && row.Original is null ? Operation.Insert : operation;
+        editItem = row is null ? new Entity() : Clone(row.Item);
+    }
+
+    private void StageForm(EditContext context)
+    {
+        if (dbModel.IsBusy || formOperation is null) return;
+        if (formOperation != Operation.Delete && !context.Validate()) return;
+        if (formSource is null)
+        {
+            dbModel.Items.Insert(0, new DbItem<Entity>(editItem, true));
+        }
+        else
+        {
+            formSource.Item = editItem;
+            formSource.Operation = formOperation;
+            formSource.Selected = true;
+        }
+        CloseForm();
+    }
+
+    private void CloseForm()
+    {
+        formOperation = null;
+        formSource = null;
+    }
+
+    private void DeleteRow(DbItem<Entity> row)
+    {
+        if (dbModel.IsBusy) return;
+        if (row.Original is null) Cancel(row);
+        else OpenForm(Operation.Delete, row);
+    }
+
+    private void Cancel(DbItem<Entity> row)
+    {
+        if (dbModel.IsBusy) return;
+        if (ReferenceEquals(formSource, row)) CloseForm();
+        if (row.Original is null) dbModel.Items.Remove(row);
+        else
+        {
+            row.Item = row.Original;
+            row.Operation = null;
+            row.Selected = false;
+        }
+    }
+
+    private static Entity Clone(Entity item) => new()
+    {
+        Id = item.Id,
+        Name = item.Name,
+        CreatedBy = item.CreatedBy,
+        CreatedDateTime = item.CreatedDateTime
+    };
+}

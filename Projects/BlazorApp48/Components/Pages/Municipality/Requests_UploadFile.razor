@@ -1,0 +1,170 @@
+@page "/requests-upload"
+@attribute [NavMenuAuthorize("requests-upload")]
+
+@* Sayfa başlığı *@
+<XPageTitle Title="RequestFiles"
+            Subtitle="@LR["LastLoad", (lastLoadMilliseconds ?? 0)]" />
+
+@* Listeleme: filtreleme, sıralama ve sayfalama *@
+<XFilter TItem="Entity"
+         Model="dbModel"
+         Fields="fields"
+         OnChanged="LoadAsync" />
+
+<XSort TItem="Entity"
+       Model="dbModel"
+       Fields="fields"
+       OnChanged="LoadAsync" />
+
+<XPager TItem="Entity"
+        Model="dbModel"
+        OnChanged="LoadAsync" />
+
+@* Kayıt listesi ve tablo işlemleri *@
+<XTable TItem="Entity"
+        Model="dbModel"
+        Fields="fields"
+        ShowSelection="true"
+        ShowFormActions="true"
+        ShowInlineActions="true"
+        OnNew="() => OpenFormAsync(Operation.Insert)"
+        OnUpdate="item => OpenFormAsync(Operation.Update, item)"
+        OnDelete="item => OpenFormAsync(Operation.Delete, item)"
+        OnSave="() => dbProvider.SetItemsAsync(dbModel)"
+        RowActionsTitle="SelectImage">
+    <RowActions Context="request">
+        <button type="button"
+                class="btn btn-sm btn-outline-primary"
+                title="@LR["UploadOrChooseImage"]"
+                aria-label="@LR["UploadOrChooseImage"]"
+                disabled="@(dbModel.IsBusy || dbModel.HasChanges || request.Id <= 0)"
+                @onclick="() => OpenImageAsync(request)">
+            <span aria-hidden="true">🖼️</span>
+        </button>
+    </RowActions>
+</XTable>
+
+@using System.Diagnostics
+@using BlazorApp48.Components.XComponents
+@using DbModels
+@using DbProviders
+@using Helpers
+@using Entities
+@using Entity=Entities.ServiceRequest
+@using Enums
+@using Extensions
+@using FieldDefinitions
+
+@inject ModalService Modal
+@inject IDbProvider<Entity> dbProvider
+@inject IDbProvider<ServiceUnit> unitProvider
+@inject RequestImagePathReader ImagePaths
+
+@code
+{
+    #region Alan tanımları
+
+    private readonly DbModel<Entity> dbModel = new();
+
+    private readonly DbModel<ServiceUnit> unitModel = new();
+
+    private readonly FieldDefinition[] fields =
+    [
+        new(nameof(Entity.Id), "Id", "IdRangePlaceholder"),
+        new(nameof(Entity.Title), "RequestTitle", "RequestTitlePlaceholder"),
+        new(nameof(Entity.Description), "Description", "RequestDescriptionPlaceholder"),
+        new(
+            nameof(Entity.Status),
+            "Status",
+            Options: Enum.GetValues<RequestStatus>()
+                .Select(status => new FieldOption(
+                    status.ToInt().ToString(),
+                    status.ToString()))
+                .ToArray()),
+        new(nameof(Entity.ServiceUnitId), "ServiceUnit", Options: [])
+    ];
+
+    #endregion
+
+    #region Veri yükleme
+
+    private double? lastLoadMilliseconds;
+
+    protected override async Task OnInitializedAsync()
+    {
+        form = new XFormHelper<Entity>(dbModel);
+        dbModel.GetProcedure = "Municipality.Sp_Get_Requests";
+        dbModel.SetProcedure = "Municipality.Sp_Set_Requests";
+        await LoadAsync();
+        await LoadServiceUnitsAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        form.Close();
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            await dbProvider.GetItemsAsync(dbModel);
+            if (!dbModel.IsError)
+                await ImagePaths.EnrichAsync(dbModel.Items.Select(row => row.Item).ToArray());
+        }
+        finally
+        {
+            stopwatch.Stop();
+            lastLoadMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+        }
+    }
+
+    private async Task LoadServiceUnitsAsync()
+    {
+        unitModel.GetProcedure = "Municipality.Sp_Get_ServiceUnits";
+        unitModel.Pagination.PageSize = 1000;
+        await unitProvider.GetItemsAsync(unitModel);
+        fields[4] = fields[4] with
+        {
+            Options = unitModel.Items
+                .Select(item => new FieldOption(item.Item.Id.ToString(), item.Item.ToString()))
+                .ToArray()
+        };
+    }
+
+    #endregion
+
+    #region XForm işlemleri
+
+    private XFormHelper<Entity> form = default!;
+
+    private Task OpenFormAsync(Operation operation, Entity? item = null) =>
+        XFormModal.ShowAsync(this, Modal, form, fields, operation, item, dbModel.IsBusy, LR["RequestOperation"].Value);
+
+    private async Task OpenImageAsync(Entity request)
+    {
+        if (dbModel.IsBusy || dbModel.HasChanges || request.Id <= 0)
+        {
+            return;
+        }
+
+        var result = await Modal.Show<Requests_ImageUpload>(
+            new ModalOptions
+            {
+                Title = LR["RequestImage"].Value,
+                ShowFooter = false
+            },
+            new()
+            {
+                [nameof(Requests_ImageUpload.ServiceRequest)] = request
+            });
+        if (result.Confirmed)
+        {
+            await LoadAsync();
+            if (!dbModel.IsError)
+            {
+                dbModel.Message = result.Value as string;
+            }
+        }
+    }
+
+    #endregion
+
+}

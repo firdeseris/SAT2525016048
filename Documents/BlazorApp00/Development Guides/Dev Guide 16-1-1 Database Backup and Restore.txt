@@ -1,0 +1,43 @@
+Yönerge 16-1 - Docker SQL Server: SHRINK, BACKUP ve RESTORE
+
+SQL ekleri: Dev Guide 16-1-0 Files/_DbScripts
+Terminal: Dev Guide 16-1-2 Terminal (Mac).txt, Dev Guide 16-1-2 Terminal (WinPS).txt, Dev Guide 16-1-2 Terminal (WinCMD).txt
+Proje yapısı: Dev Guide 16-1-3 Project Structure.txt
+
+Sunucu: localhost,1445
+Konteyner: mssql_1445
+Kullanıcı: sa
+Parola: Oo_454545
+
+VS Code ile ana çalışma klasörünü aç ve işletim sistemine uygun terminal dosyasını izle. Komutları aynı terminalde, adım adım çalıştır. Hata veren komuttan sonra devam etme. Ana makineye sqlcmd kurulması gerekmez; konteynerdeki sqlcmd kullanılır. Docker içinden bağlantı localhost,1433'tür; ana makinedeki karşılığı localhost,1445'tir.
+
+Hazırlık
+
+Terminalde DB değerini örnek proje için BlazorApp00, kendi projen için BlazorAppNN yap. NN, öğrenci numaranın son iki basamağıdır; örneğin son iki basamak 08 ise BlazorApp08 yaz.
+
+Yedekler ana çalışma klasöründeki Backups/BlazorApp00 veya Backups/BlazorAppNN altına indirilir. Dosya adında tarih-saat bulunur. SQL Server yedeği önce konteynerdeki /var/opt/mssql/backup içine yazar; kişiye özel tam yol gerekmez. SQL ekleri hazırlık komutlarıyla ilgili DbScripts klasörüne kopyalanır.
+
+Restore denemesinde dbo.TestTable(Id int IDENTITY(1,1)) kullanılır. Yedek alınırken bu tablo bulunmamalıdır. 16_5_Insert_Restore_Test.sql yedekten sonra tabloyu oluşturup üç kayıt ekler. 16_6_Select_Restore_Test.sql tablo varsa SELECT * FROM dbo.TestTable sorgusuyla tüm kayıtları, yoksa Test tablosu bulunamadı. mesajını gösterir. Seçme betiği veri değiştirmez; iki projede de aynı betikler kullanılabilir.
+
+SHRINK ve restore öncesinde çalışan uygulamayı durdur ve veritabanına bağlı diğer sorgu pencerelerini kapat.
+
+Adım-01: Data SHRINK — Veri dosyalarını küçült. Betik veri dosyalarını kendisi bulur; hedef 64 MB'tır.
+
+Adım-02: Log SHRINK — Log dosyalarını ayrı küçült. Bu okul/geliştirme betiği geçici SIMPLE kullanır, sonra önceki recovery modeline döner. Log yedek zinciri kesildiği için hemen Adım-03'teki normal FULL yedeği al. Kullanılan veri veya aktif log alanı hedef boyutun üzerinde kalabilir.
+
+Adım-03: FULL BACKUP — Yeni dosyaya tam yedek al ve VERIFYONLY ile doğrula.
+
+Adım-04: İndir — Yedeği konteynerden Backups/<proje adı> klasörüne kopyala. Konteynerdeki yedek korunur.
+
+Adım-05: Yükle — Yerel yedeği konteynerin restore klasörüne kopyala ve mssql okuma izinlerini ver.
+
+Adım-06: Deneme tablosu — Yedek alındıktan sonra 16_5_Insert_Restore_Test.sql betiğini bir kez çalıştır. Ardından 16_6_Select_Restore_Test.sql betiğini çalıştır; Id değerleri 1, 2, 3 olan üç kayıt görülmelidir. Bu aşamada tekrar yedek alma. Tablo zaten varsa ekleme betiği işlemi durdurur; mevcut tabloyu silmez.
+
+Adım-07: RESTORE — 16_4_Restore_Database.sql ile yedeği aynı sunucuda, aynı adlı veritabanına geri yükle. Bu işlem yedekten sonraki değişikliklerin üzerine yazar ve açık işlemleri geri alır. Betik önce yedeği doğrular, bağlantıları SINGLE_USER ile kapatır, restore sonrasında MULTI_USER'a döner ve CHECKDB çalıştırır. Sonuç ONLINE / MULTI_USER ve CHECKDB hatasız olmalıdır.
+
+Adım-08: Sonucu karşılaştır — Yalnızca 16_6_Select_Restore_Test.sql betiğini yeniden çalıştır. Test tablosu bulunamadı. mesajı görülmelidir. Böylece deneme tablosunun restore sonrasında kaldırıldığı ve veritabanının yedekteki yapısına döndüğü görülür. Ekleme betiğini tekrar çalıştırma.
+
+Kaynaklar
+https://learn.microsoft.com/en-us/sql/linux/migrate/tutorial-restore-backup-sql-server-container
+https://learn.microsoft.com/en-us/sql/t-sql/database-console-commands/dbcc-shrinkfile-transact-sql
+https://learn.microsoft.com/en-us/sql/relational-databases/databases/set-a-database-to-single-user-mode

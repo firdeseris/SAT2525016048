@@ -1,0 +1,39 @@
+Yönerge 15-1 - Docker ile A/B yayını
+
+Kod ekleri: Dev Guide 15-1-0 Files
+
+SQL ekleri: Dev Guide 15-1-0 Files/_DbScripts
+
+Terminal: Dev Guide 15-1-2 Terminal (Mac).txt, Dev Guide 15-1-2 Terminal (WinPS).txt, Dev Guide 15-1-2 Terminal (WinCMD).txt
+
+Proje yapısı: Dev Guide 15-1-3 Project Structure.txt
+
+Adım-01: Docker — Docker motorunu başlat.
+
+Adım-02: Yayın dosyaları — Proje klasörüne Dockerfile, docker-entrypoint.sh, .dockerignore ve docker-compose.yml ekle.
+
+Adım-03: Git ayarı — .gitignore.txt içindeki kuralları çalışma klasöründeki .gitignore dosyasına ekle.
+
+Adım-04: Compose ayarları — docker-compose.yml içinde name değerini blazorapp00, imaj adını blazorapp00:local yap. A ve B servislerinde container_name değerlerini sırasıyla blazorapp00-A ve blazorapp00-B olarak ayarla; proje, imaj ve konteyner adlarının blazorapp00 başlangıcını aynı küçük harflerle yaz. Site__Name değerlerini BlazorApp00-A ve BlazorApp00-B olarak ayarla.
+
+Yayın portları — Proje adının son iki basamağı NN olmak üzere A için 8NN1, B için 8NN2 kullan. BlazorApp00 için 8001/8002, BlazorApp08 için 8081/8082, BlazorApp99 için 8991/8992 olur. Compose dosyasındaki ports kayıtlarında ana makine portlarını bu kurala göre düzenle; konteyner portu 8080 olarak kalır. Örneğin BlazorApp00 için A eşlemesi 127.0.0.1:8001:8080, B eşlemesi 127.0.0.1:8002:8080 olur.
+
+Adım-05: SQL bağlantıları — Compose dosyasındaki SQL_PORTU, KULLANICI_ADI ve PAROLA alanlarını kendi SQL Server bilgilerinle doldur. A için BlazorApp00, B için BlazorApp00B veritabanını kullan. SQL Server ana makinedeyse sunucu adresini host.docker.internal,PORT biçiminde yaz.
+
+Adım-06: Veritabanı kopyası — _DbScripts/15_1_Copy_Database.sql ekini çalışma klasöründeki DbScripts/BlazorApp00 içine kopyala; kaynak adını BlazorApp00, hedef adını BlazorApp00B yap. SQL Server 2019 veya üzerindeki sysadmin bağlantısında dosyanın tamamını USE master ile çalıştır.
+
+Adım-07: Kalıcı dosyalar — Compose dosyasında A için ../../Files/BlazorApp00A:/app/Files, B için ../../Files/BlazorApp00B:/app/Files bağlamalarını kullan. Bu kısa volume tanımıyla Compose, ana makinede eksik olan BlazorApp00A ve BlazorApp00B klasörlerini yayın başlatılırken oluşturur; önceden elle oluşturman gerekmez.
+
+Uygulama ilk çalıştırmada her yayının kendi kalıcı kökünde App_Data, Languages ve StaticFiles alt klasörlerini oluşturur. InitData/App_Data ve InitData/Languages altındaki JSON dosyalarını, hedefte bulunmayan dosyalar için ilgili kalıcı klasöre kopyalar; mevcut dosyaların üzerine yazmaz. Temiz A/B kurulumunda elle klasör oluşturma veya A'dan B'ye dosya kopyalama gerekmez. Bu alt klasörler henüz yoksa hata sayma; Adım-08 ile devam et.
+
+A daha önce kullanılmışsa ve A'da değiştirilen menü/dil dosyalarını veya yüklenen dosyaları B'ye taşımak istiyorsan, B'nin ilk yayını öncesinde A içindeki mevcut App_Data, Languages ve StaticFiles klasörlerini B içine kopyala. Bu aktarım isteğe bağlıdır; boş kurulum için zorunlu değildir.
+
+Adım-08: Site ayarı — appsettings.json.txt ekindeki Site bölümünü mevcut appsettings.json dosyasına ekle.
+
+ navbar-brand bağlantısını ekteki bağlantıyla değiştir.
+
+Adım-10: Oturum ve HTTPS — Program.cs.txt ekindeki using satırlarını dosyanın başına, çerez ve DataProtection ayarlarını builder.Build çağrısından önce ekle. Mevcut app.UseHttpsRedirection() satırını ekteki koşullu blokla değiştir. 11-1 yönergesindeki ApiSessionState ve App/Routes oturum aktarımını koru; çerez adı mevcut Identity ayarından alındığı için A ve B yayınlarına ait adlar otomatik kullanılır.
+
+Adım-11: İmaj — Terminal dosyasındaki Adım-11 komutuyla Docker imajını oluştur.
+
+Adım-12: Yayın — Terminal dosyasındaki Adım-12 komutuyla A ve B servislerini başlat. Tarayıcıdan proje adına göre belirlediğin A ve B yayın portlarını kullan; BlazorApp00 için adresler http://localhost:8001 ve http://localhost:8002 olur. Konteyner içindeki uygulama portu 8080 olduğundan Api__BaseUrl değeri http://localhost:8080/ olarak kalır; burada yerel geliştirme için belirlenen 72NN veya 52NN portları kullanılmaz.

@@ -1,0 +1,42 @@
+@inherits LocalizedLayoutBase
+
+<div class="page">
+    <input id="sidebar-toggle"
+           type="checkbox"
+           class="sidebar-toggle visually-hidden"
+           aria-controls="app-sidebar" />
+
+    <div id="app-sidebar"
+         class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <label for="sidebar-toggle"
+                   class="sidebar-button btn btn-sm btn-outline-secondary flex-shrink-0"
+                   title="@LR["ToggleMenu"]">
+                <span aria-hidden="true">☰</span>
+                <span class="visually-hidden">@LR["ToggleMenu"]</span>
+            </label>
+            <div class="d-flex align-items-center gap-2 ms-auto"
+                 style="min-width: 0">
+                <LanguageSelectorResx />
+                <LanguageSelectorJson />
+                <UserMenu />
+            </div>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui">
+    @LR["UnhandledError"]
+    <a href="" class="reload">@LR["Reload"]</a>
+    <a class="dismiss" aria-label="@LR["Dismiss"]">🗙</a>
+</div>
+
+<XModal />

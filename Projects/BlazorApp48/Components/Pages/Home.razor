@@ -1,0 +1,17 @@
+@page "/"
+@attribute [NavMenuAuthorize("")]
+<PageTitle>@LR["AppTitle"]</PageTitle>
+
+<section class="mb-4">
+    <h1>@LR["AppTitle"]</h1>
+    <p class="lead">
+        @LR["HomeIntro"]
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" href="requests">@LR["ViewRequests"]</a>
+        <a class="btn btn-outline-primary" href="units">@LR["MunicipalUnits"]</a>
+    </div>
+</section>
+
+<Home_Operations_Resx />
+<Home_Operations_Json />

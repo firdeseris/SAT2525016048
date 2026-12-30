@@ -1,0 +1,35 @@
+@page "/ef_units_advanced"
+@attribute [NavMenuAuthorize("ef_units_advanced")]
+@using BlazorApp48.Components.EFComponents
+@using Entities
+@using EFClasses
+
+<PageTitle>@LR["EFServiceUnits"]</PageTitle>
+<h1>@LR["EFServiceUnits"]</h1>
+<EFFilter TItem="ServiceUnit" Model="model" OnChanged="LoadAsync" />
+<EFSort TItem="ServiceUnit" Model="model" OnChanged="LoadAsync" />
+<EFPager TItem="ServiceUnit" Model="model" OnChanged="LoadAsync" />
+<EFTable @ref="table" TItem="ServiceUnit" Model="model" OnStateChanged="Refresh">
+    <EditFields Context="entity">
+        <label class="form-label mb-0">
+            @LR["ServiceUnitName"]
+            <InputText class="form-control" @bind-Value="entity.Name" />
+        </label>
+    </EditFields>
+</EFTable>
+
+@code
+{
+    private static readonly EFColumn<ServiceUnit>[] columns =
+    [
+        new(nameof(ServiceUnit.Id), "Id"),
+        new(nameof(ServiceUnit.Name), "ServiceUnitName", Editable: true),
+        new(nameof(ServiceUnit.CreatedBy), "CreatedBy"),
+        new(nameof(ServiceUnit.CreatedDateTime), "CreatedDateTime", Filterable: false)
+    ];
+
+    private readonly EFModel<ServiceUnit> model = new() { Columns = columns };
+    private EFTable<ServiceUnit>? table;
+    private Task LoadAsync() => table?.ReloadAsync() ?? Task.CompletedTask;
+    private void Refresh() => StateHasChanged();
+}

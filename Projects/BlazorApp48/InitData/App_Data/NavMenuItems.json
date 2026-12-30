@@ -1,0 +1,310 @@
+﻿[
+    {
+        "id":  1,
+        "group":  "",
+        "text":  "Home",
+        "url":  "",
+        "icon":  "🏠",
+        "color":  "#d7d7d7",
+        "order":  0,
+        "showInMenu":  true,
+        "allowAnonymous":  true,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  17,
+        "group":  "Admin",
+        "text":  "NavMenu",
+        "url":  "manage/nav-menu-items",
+        "icon":  "⚙️",
+        "color":  "#ea868f",
+        "order":  11,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  18,
+        "group":  "Admin",
+        "text":  "UsersAndRoles",
+        "url":  "manage/users",
+        "icon":  "👤",
+        "color":  "#ea868f",
+        "order":  12,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  20,
+        "group":  "Admin",
+        "text":  "LanguageFiles",
+        "url":  "manage/languages",
+        "icon":  "🌐",
+        "color":  "#ea868f",
+        "order":  13,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  8,
+        "group":  "Logs",
+        "text":  "FileLogs",
+        "url":  "logs_file",
+        "icon":  "📄",
+        "color":  "#ffda6a",
+        "order":  21,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  9,
+        "group":  "Logs",
+        "text":  "DatabaseLogs",
+        "url":  "logs_db",
+        "icon":  "📄",
+        "color":  "#ffda6a",
+        "order":  22,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  10,
+        "group":  "Logs",
+        "text":  "TriggerLogs",
+        "url":  "logs_trigger",
+        "icon":  "📄",
+        "color":  "#ffda6a",
+        "order":  23,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  30,
+        "group":  "EF",
+        "text":  "EF Birimler",
+        "url":  "ef_units",
+        "icon":  "📚",
+        "color":  "#75b798",
+        "order":  29,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  2,
+        "group":  "EF",
+        "text":  "(EF) Birimler",
+        "url":  "ef_units_advanced",
+        "icon":  "📚",
+        "color":  "#75b798",
+        "order":  31,
+        "showInMenu":  false,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  31,
+        "group":  "EF",
+        "text":  "EF Talepler (Basit)",
+        "url":  "ef_requests_simple",
+        "icon":  "👥",
+        "color":  "#75b798",
+        "order":  30,
+        "showInMenu":  false,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  3,
+        "group":  "EF",
+        "text":  "(EF) Talepler",
+        "url":  "ef_requests",
+        "icon":  "👥",
+        "color":  "#75b798",
+        "order":  32,
+        "showInMenu":  false,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  28,
+        "group":  "Birimler",
+        "text":  "Birimler (Basit)",
+        "url":  "units-simple",
+        "icon":  "📚",
+        "color":  "#6edff6",
+        "order":  40,
+        "showInMenu":  false,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  4,
+        "group":  "Birimler",
+        "text":  "Birimler",
+        "url":  "units",
+        "icon":  "📚",
+        "color":  "#6edff6",
+        "order":  41,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  29,
+        "group":  "Örnekler",
+        "text":  "Talepler (Basit)",
+        "url":  "requests-simple",
+        "icon":  "👥",
+        "color":  "#6edff6",
+        "order":  145,
+        "showInMenu":  false,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  7,
+        "group":  "Talepler",
+        "text":  "Talepler",
+        "url":  "requests",
+        "icon":  "👥",
+        "color":  "#6edff6",
+        "order":  50,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  22,
+        "group":  "Belgeler ve Raporlar",
+        "text":  "Talep ekleri",
+        "url":  "requests-upload",
+        "icon":  "📄",
+        "color":  "#d7d7d7",
+        "order":  54,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+                      "SystemAdmin"
+                  ]
+    },
+    {
+        "id":  25,
+        "group":  "Belgeler ve Raporlar",
+        "text":  "Talep raporları",
+        "url":  "requests-reports",
+        "icon":  "📄",
+        "color":  "#d7d7d7",
+        "order":  55,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  23,
+        "group":  "Grafikler",
+        "text":  "Talep grafikleri (JS)",
+        "url":  "requests-charts-js",
+        "icon":  "📊",
+        "color":  "#d7d7d7",
+        "order":  56,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  24,
+        "group":  "Grafikler",
+        "text":  "Talep grafikleri (ScottPlot)",
+        "url":  "requests-charts-scottplot",
+        "icon":  "📊",
+        "color":  "#d7d7d7",
+        "order":  57,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  11,
+        "group":  "Örnekler",
+        "text":  "Counter",
+        "url":  "counter",
+        "icon":  "➕",
+        "color":  "#d7d7d7",
+        "order":  130,
+        "showInMenu":  true,
+        "allowAnonymous":  true,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  12,
+        "group":  "Örnekler",
+        "text":  "Weather",
+        "url":  "weather",
+        "icon":  "☀️",
+        "color":  "#d7d7d7",
+        "order":  140,
+        "showInMenu":  true,
+        "allowAnonymous":  true,
+        "roles":  [
+
+                  ]
+    },
+    {
+        "id":  13,
+        "group":  "Örnekler",
+        "text":  "Giriş gerekli",
+        "url":  "auth",
+        "icon":  "🔒",
+        "color":  "#d7d7d7",
+        "order":  150,
+        "showInMenu":  true,
+        "allowAnonymous":  false,
+        "roles":  [
+
+                  ]
+    }
+]

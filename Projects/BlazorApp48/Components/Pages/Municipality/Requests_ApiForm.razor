@@ -1,0 +1,122 @@
+@using ApiServices
+@using FieldDefinitions
+@using Entity = Entities.ServiceRequest
+
+@inject RequestApiService Api
+@inject ModalService Modal
+
+@if (message is not null)
+{
+    <p class="text-danger"
+       role="alert">@message</p>
+}
+
+@if (ready)
+{
+    <XForm TItem="Entity"
+           Item="request"
+           Fields="Fields"
+           Operation="Operation"
+           IsBusy="busy"
+           OnSave="SaveAsync"
+           OnClose="CloseAsync" />
+}
+else
+{
+    <button type="button"
+            class="btn btn-secondary"
+            disabled="@busy"
+            @onclick="CloseAsync">
+        @LR["Close"]
+    </button>
+}
+
+@code
+{
+    #region Parametreler
+
+    [Parameter]
+    public int ServiceRequestId { get; set; }
+
+    [Parameter]
+    public Operation Operation { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<FieldDefinition> Fields { get; set; } = [];
+
+    #endregion
+
+    #region Form durumu
+
+    private Entity request = new();
+
+    private bool busy;
+
+    private bool ready;
+
+    private string? message;
+
+    protected override async Task OnInitializedAsync()
+    {
+        busy = true;
+        try
+        {
+            // Güncelleme ve silmede tek talep API üzerinden yeniden okunur.
+            if (Operation != Operation.Insert)
+            {
+                request = await Api.GetAsync(ServiceRequestId);
+            }
+
+            ready = true;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or UnauthorizedAccessException)
+        {
+            message = exception.Message;
+        }
+        catch (Exception)
+        {
+            message = LR["RequestOperationFailed"].Value;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    #endregion
+
+    #region Kaydetme ve kapatma
+
+    private async Task SaveAsync(Entity entity)
+    {
+        if (busy)
+        {
+            return;
+        }
+
+        busy = true;
+        message = null;
+        try
+        {
+            var result = await Api.SaveAsync(entity, Operation);
+            await Modal.Close(true, result.Message);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or UnauthorizedAccessException)
+        {
+            message = exception.Message;
+        }
+        catch (Exception)
+        {
+            message = LR["RequestOperationFailed"].Value;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private Task CloseAsync() => busy ? Task.CompletedTask : Modal.Close();
+
+    #endregion
+
+}

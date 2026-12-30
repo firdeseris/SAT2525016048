@@ -1,0 +1,1566 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns0="preserve">
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="Welcome" xml:space="preserve">
+    <value>Welcome</value>
+  </data>
+  <data name="Insert" xml:space="preserve">
+    <value>Insert</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MainMenu" xml:space="preserve">
+    <value>Main menu</value>
+  </data>
+  <data name="MenuLoadError" xml:space="preserve">
+    <value>The menu could not be loaded.</value>
+  </data>
+  <data name="ToggleMenu" xml:space="preserve">
+    <value>Toggle menu</value>
+  </data>
+  <data name="Auth" xml:space="preserve">
+    <value>Authentication</value>
+  </data>
+  <data name="Authenticated" xml:space="preserve">
+    <value>You are authenticated</value>
+  </data>
+  <data name="Counter" xml:space="preserve">
+    <value>Counter</value>
+  </data>
+  <data name="Weather" xml:space="preserve">
+    <value>Weather</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorDescription" xml:space="preserve">
+    <value>An error occurred while processing your request.</value>
+  </data>
+  <data name="DevelopmentMode" xml:space="preserve">
+    <value>Development mode</value>
+  </data>
+  <data name="AppTitle" xml:space="preserve">
+    <value>Municipal Request and Complaint Tracking System</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="RequestsSimple" xml:space="preserve">
+    <value>Requests (Simple)</value>
+  </data>
+  <data name="EFRequests" xml:space="preserve">
+    <value>EF - Requests</value>
+  </data>
+  <data name="EFRequestsSimple" xml:space="preserve">
+    <value>EF Requests (Simple)</value>
+  </data>
+  <data name="EFServiceUnits" xml:space="preserve">
+    <value>EF - Service Units</value>
+  </data>
+  <data name="EFServiceUnitsSimple" xml:space="preserve">
+    <value>EF Service Units</value>
+  </data>
+  <data name="ServiceUnits" xml:space="preserve">
+    <value>Service units</value>
+  </data>
+  <data name="ServiceUnitsSimple" xml:space="preserve">
+    <value>Service units (Simple)</value>
+  </data>
+  <data name="RequestLogging" xml:space="preserve">
+    <value>Request logging</value>
+  </data>
+  <data name="RequestFiles" xml:space="preserve">
+    <value>Request attachments</value>
+  </data>
+  <data name="RequestReports" xml:space="preserve">
+    <value>Request reports</value>
+  </data>
+  <data name="RequestCharts" xml:space="preserve">
+    <value>Request charts</value>
+  </data>
+  <data name="ChartData" xml:space="preserve">
+    <value>Chart data</value>
+  </data>
+  <data name="FileLogs" xml:space="preserve">
+    <value>File logs</value>
+  </data>
+  <data name="DatabaseLogs" xml:space="preserve">
+    <value>Database logs</value>
+  </data>
+  <data name="TriggerLogs" xml:space="preserve">
+    <value>Trigger logs</value>
+  </data>
+  <data name="LanguageFiles" xml:space="preserve">
+    <value>Language files</value>
+  </data>
+  <data name="UsersAndRoles" xml:space="preserve">
+    <value>Users and roles</value>
+  </data>
+  <data name="NavMenu" xml:space="preserve">
+    <value>Navigation menu</value>
+  </data>
+  <data name="Admin" xml:space="preserve">
+    <value>Administration</value>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>Logs</value>
+  </data>
+  <data name="EF" xml:space="preserve">
+    <value>EF</value>
+  </data>
+  <data name="Birimler" xml:space="preserve">
+    <value>Service units</value>
+  </data>
+  <data name="(EF) Birimler" xml:space="preserve">
+    <value>(EF) Service units</value>
+  </data>
+  <data name="EF Talepler (Basit)" xml:space="preserve">
+    <value>EF Requests (Simple)</value>
+  </data>
+  <data name="(EF) Talepler" xml:space="preserve">
+    <value>(EF) Requests</value>
+  </data>
+  <data name="Birimler (Basit)" xml:space="preserve">
+    <value>Service units (Simple)</value>
+  </data>
+  <data name="Talepler (Basit)" xml:space="preserve">
+    <value>Requests (Simple)</value>
+  </data>
+  <data name="Talepler" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="Talep ekleri" xml:space="preserve">
+    <value>Request attachments</value>
+  </data>
+  <data name="Talep raporları" xml:space="preserve">
+    <value>Request reports</value>
+  </data>
+  <data name="Talep grafikleri (JS)" xml:space="preserve">
+    <value>Request charts (JS)</value>
+  </data>
+  <data name="Talep grafikleri (ScottPlot)" xml:space="preserve">
+    <value>Request charts (ScottPlot)</value>
+  </data>
+  <data name="Örnekler" xml:space="preserve">
+    <value>Examples</value>
+  </data>
+  <data name="Belgeler ve Raporlar" xml:space="preserve">
+    <value>Documents and reports</value>
+  </data>
+  <data name="Grafikler" xml:space="preserve">
+    <value>Charts</value>
+  </data>
+  <data name="Giriş gerekli" xml:space="preserve">
+    <value>Login required</value>
+  </data>
+  <data name="Access denied" xml:space="preserve">
+    <value>Access denied</value>
+  </data>
+  <data name="No access to this page" xml:space="preserve">
+    <value>You do not have permission to access this page.</value>
+  </data>
+  <data name="Confirm email" xml:space="preserve">
+    <value>Confirm email</value>
+  </data>
+  <data name="Confirm email change" xml:space="preserve">
+    <value>Confirm email change</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="AssociateAccount" xml:space="preserve">
+    <value>Associate your {0} account.</value>
+  </data>
+  <data name="Forgot password confirmation" xml:space="preserve">
+    <value>Forgot password confirmation</value>
+  </data>
+  <data name="Forgot your password?" xml:space="preserve">
+    <value>Forgot your password?</value>
+  </data>
+  <data name="Enter your email." xml:space="preserve">
+    <value>Enter your email.</value>
+  </data>
+  <data name="Locked out" xml:space="preserve">
+    <value>Locked out</value>
+  </data>
+  <data name="Invalid password reset" xml:space="preserve">
+    <value>Invalid password reset</value>
+  </data>
+  <data name="Invalid user" xml:space="preserve">
+    <value>Invalid user</value>
+  </data>
+  <data name="Two-factor authentication" xml:space="preserve">
+    <value>Two-factor authentication</value>
+  </data>
+  <data name="Recovery code verification" xml:space="preserve">
+    <value>Recovery code verification</value>
+  </data>
+  <data name="Register confirmation" xml:space="preserve">
+    <value>Register confirmation</value>
+  </data>
+  <data name="Resend email confirmation" xml:space="preserve">
+    <value>Resend email confirmation</value>
+  </data>
+  <data name="Reset password confirmation" xml:space="preserve">
+    <value>Reset password confirmation</value>
+  </data>
+  <data name="Reset password" xml:space="preserve">
+    <value>Reset password</value>
+  </data>
+  <data name="Reset your password." xml:space="preserve">
+    <value>Reset your password.</value>
+  </data>
+  <data name="Manage your account" xml:space="preserve">
+    <value>Manage your account</value>
+  </data>
+  <data name="Change your account settings" xml:space="preserve">
+    <value>Change your account settings</value>
+  </data>
+  <data name="Recovery codes" xml:space="preserve">
+    <value>Recovery codes</value>
+  </data>
+  <data name="Change password" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="Disable two-factor authentication (2FA)" xml:space="preserve">
+    <value>Disable two-factor authentication (2FA)</value>
+  </data>
+  <data name="Manage email" xml:space="preserve">
+    <value>Manage email</value>
+  </data>
+  <data name="Delete Personal Data" xml:space="preserve">
+    <value>Delete personal data</value>
+  </data>
+  <data name="Configure authenticator app" xml:space="preserve">
+    <value>Configure authenticator app</value>
+  </data>
+  <data name="Manage your external logins" xml:space="preserve">
+    <value>Manage your external logins</value>
+  </data>
+  <data name="Registered Logins" xml:space="preserve">
+    <value>Registered logins</value>
+  </data>
+  <data name="Add another service to log in." xml:space="preserve">
+    <value>Add another service to log in.</value>
+  </data>
+  <data name="Generate two-factor authentication (2FA) recovery codes" xml:space="preserve">
+    <value>Generate two-factor authentication (2FA) recovery codes</value>
+  </data>
+  <data name="Profile" xml:space="preserve">
+    <value>Profile</value>
+  </data>
+  <data name="Personal Data" xml:space="preserve">
+    <value>Personal data</value>
+  </data>
+  <data name="Reset authenticator key" xml:space="preserve">
+    <value>Reset authenticator key</value>
+  </data>
+  <data name="Set password" xml:space="preserve">
+    <value>Set password</value>
+  </data>
+  <data name="Set your password" xml:space="preserve">
+    <value>Set your password</value>
+  </data>
+  <data name="Two-factor authentication (2FA)" xml:space="preserve">
+    <value>Two-factor authentication (2FA)</value>
+  </data>
+  <data name="Authenticator app" xml:space="preserve">
+    <value>Authenticator app</value>
+  </data>
+  <data name="Log in" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="LastLoad" xml:space="preserve">
+    <value>Last load: {0:F2} ms</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ServiceUnitName" xml:space="preserve">
+    <value>Service unit name</value>
+  </data>
+  <data name="ServiceUnitCreated" xml:space="preserve">
+    <value>Service unit was created.</value>
+  </data>
+  <data name="ServiceUnitsLoadError" xml:space="preserve">
+    <value>Service units could not be loaded.</value>
+  </data>
+  <data name="ServiceUnitCreateError" xml:space="preserve">
+    <value>The service unit could not be created. Check the name and connection.</value>
+  </data>
+  <data name="Id" xml:space="preserve">
+    <value>Id</value>
+  </data>
+  <data name="FilterField" xml:space="preserve">
+    <value>Filter field</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="SortField" xml:space="preserve">
+    <value>Sort field</value>
+  </data>
+  <data name="SortDirection" xml:space="preserve">
+    <value>Sort direction</value>
+  </data>
+  <data name="Ascending" xml:space="preserve">
+    <value>Ascending</value>
+  </data>
+  <data name="Descending" xml:space="preserve">
+    <value>Descending</value>
+  </data>
+  <data name="PageSize" xml:space="preserve">
+    <value>Page size</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Records" xml:space="preserve">
+    <value>records</value>
+  </data>
+  <data name="New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="CreatedBy" xml:space="preserve">
+    <value>Created by</value>
+  </data>
+  <data name="CreatedDateTime" xml:space="preserve">
+    <value>Created date and time</value>
+  </data>
+  <data name="ServiceUnitUpdated" xml:space="preserve">
+    <value>Service unit was updated.</value>
+  </data>
+  <data name="ServiceUnitDeleted" xml:space="preserve">
+    <value>Service unit was deleted.</value>
+  </data>
+  <data name="ServiceUnitUpdateError" xml:space="preserve">
+    <value>The service unit could not be updated. Check the name and connection.</value>
+  </data>
+  <data name="ServiceUnitDeleteError" xml:space="preserve">
+    <value>The service unit could not be deleted.</value>
+  </data>
+  <data name="InvalidIdFilter" xml:space="preserve">
+    <value>Enter a valid ID.</value>
+  </data>
+  <data name="ConfirmDeleteServiceUnit" xml:space="preserve">
+    <value>Are you sure you want to delete this service unit?</value>
+  </data>
+  <data name="DeleteServiceUnitTitle" xml:space="preserve">
+    <value>Delete service unit</value>
+  </data>
+  <data name="ActionNew" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>New</value>
+  </data>
+  <data name="FilterValue" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Filter value</value>
+  </data>
+  <data name="Save" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Save</value>
+  </data>
+  <data name="List" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>List</value>
+  </data>
+  <data name="SelectAll" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select all</value>
+  </data>
+  <data name="ClearSelection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Clear selection</value>
+  </data>
+  <data name="InvertSelection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Invert selection</value>
+  </data>
+  <data name="Close" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Close</value>
+  </data>
+  <data name="FirstPage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>First page</value>
+  </data>
+  <data name="PreviousPage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Previous page</value>
+  </data>
+  <data name="NextPage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Next page</value>
+  </data>
+  <data name="LastPage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Last page</value>
+  </data>
+  <data name="SortFieldDirection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Sort field and direction</value>
+  </data>
+  <data name="All" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>All</value>
+  </data>
+  <data name="NoRecords" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>No records</value>
+  </data>
+  <data name="PageSummaryFormat" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Page {1} / {2} · {0:N0} records</value>
+  </data>
+  <data name="RecordsListed" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>{0} records listed.</value>
+  </data>
+  <data name="ShowReport" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Show report</value>
+  </data>
+  <data name="DownloadPdf" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Download PDF</value>
+  </data>
+  <data name="DownloadCsv" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Download CSV</value>
+  </data>
+  <data name="ReportCreateError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The report could not be created. Check the selection and connection.</value>
+  </data>
+  <data name="StartDate" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Start date</value>
+  </data>
+  <data name="EndDate" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>End date</value>
+  </data>
+  <data name="LogDateRangeNote" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Dates and times use Türkiye time. The end date is included.</value>
+  </data>
+  <data name="FilesWaitForSave" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Files stay in the browser until you save.</value>
+  </data>
+  <data name="MaximumFilesAndSize" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Up to {0} files; {1} MB per file.</value>
+  </data>
+  <data name="SelectedFile" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Selected file</value>
+  </data>
+  <data name="RemoveFromSelection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Remove from selection</value>
+  </data>
+  <data name="FileComponentNotReady" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The file component is not ready.</value>
+  </data>
+  <data name="RequestAttachment" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request attachment</value>
+  </data>
+  <data name="RemoveAttachmentImage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Remove attachment image</value>
+  </data>
+  <data name="UploadThroughApi" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Upload file through the API</value>
+  </data>
+  <data name="ImageWillBeRemovedOnSave" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The image will be removed when you save.</value>
+  </data>
+  <data name="SelectImageForProfile" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select an image for the profile.</value>
+  </data>
+  <data name="RequestAttachmentRemoved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The request attachment was removed.</value>
+  </data>
+  <data name="RequestAttachmentSavedViaApi" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The request attachment was uploaded through the API and saved.</value>
+  </data>
+  <data name="RequestAttachmentSavedDirectly" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The request attachment was uploaded directly and saved.</value>
+  </data>
+  <data name="OldFileCleanupFailed" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The old file could not be cleaned up</value>
+  </data>
+  <data name="ImageOperationFailed" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The {1} operation failed using {0}.</value>
+  </data>
+  <data name="ImageSavedThenError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The image was saved; {0}</value>
+  </data>
+  <data name="RefreshListBeforeRetry" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Refresh the list before trying again.</value>
+  </data>
+  <data name="ImageUploadStage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>file upload</value>
+  </data>
+  <data name="SaveImagePathStage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>image path save</value>
+  </data>
+  <data name="ClearFileSelectionStage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>file selection cleanup</value>
+  </data>
+  <data name="UpdateInForm" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Update in form</value>
+  </data>
+  <data name="DeleteInForm" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete in form</value>
+  </data>
+  <data name="NoChartData" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>No chart data to display.</value>
+  </data>
+  <data name="PieChartSingleSeries" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Provide one series to a pie chart.</value>
+  </data>
+  <data name="ChartRenderError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The chart could not be rendered.</value>
+  </data>
+  <data name="ChartPageDescription" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Explore request counts by service unit, status, and month.</value>
+  </data>
+  <data name="RequestChartsJS" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request charts (JS)</value>
+  </data>
+  <data name="RequestChartsScottPlot" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request charts (ScottPlot)</value>
+  </data>
+  <data name="ChartDataLoadError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Chart data could not be loaded:</value>
+  </data>
+  <data name="ChartType" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Chart type</value>
+  </data>
+  <data name="Column" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Column</value>
+  </data>
+  <data name="Line" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Line</value>
+  </data>
+  <data name="Pie" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Pie</value>
+  </data>
+  <data name="RequestsByUnit" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Requests by service unit</value>
+  </data>
+  <data name="MonthlyRequestTrend" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Monthly request trend (last 12 months)</value>
+  </data>
+  <data name="RequestStatusDistribution" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request status distribution</value>
+  </data>
+  <data name="ServiceUnit" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Service unit</value>
+  </data>
+  <data name="Month" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Month</value>
+  </data>
+  <data name="RequestCount" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request count</value>
+  </data>
+  <data name="RequestStatus" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request status</value>
+  </data>
+  <data name="Category" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Category</value>
+  </data>
+  <data name="Series" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Series</value>
+  </data>
+  <data name="RequestTitle" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request title</value>
+  </data>
+  <data name="Description" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Description</value>
+  </data>
+  <data name="ServiceUnitId" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Service unit ID</value>
+  </data>
+  <data name="StatusReceived" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Received</value>
+  </data>
+  <data name="StatusReviewing" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>In review</value>
+  </data>
+  <data name="StatusResolved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Resolved</value>
+  </data>
+  <data name="StatusRejected" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Rejected</value>
+  </data>
+  <data name="HomeIntro" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Record requests and complaints from residents, route them to the relevant municipal service unit, and track their status.</value>
+  </data>
+  <data name="ViewRequests" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>View requests</value>
+  </data>
+  <data name="MunicipalUnits" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Municipal service units</value>
+  </data>
+  <data name="OperationLabel" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Operation</value>
+  </data>
+  <data name="Value" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Value</value>
+  </data>
+  <data name="LocalizationKey" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Localization key</value>
+  </data>
+  <data name="LocalizationValue" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Localized value</value>
+  </data>
+  <data name="Color" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Color</value>
+  </data>
+  <data name="Symbol" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Symbol</value>
+  </data>
+  <data name="Translation" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Translation</value>
+  </data>
+  <data name="CurrentCount" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Current count: {0}</value>
+  </data>
+  <data name="ClickMe" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Click me</value>
+  </data>
+  <data name="WeatherDemoDescription" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>This component demonstrates showing weather data.</value>
+  </data>
+  <data name="Loading" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Loading...</value>
+  </data>
+  <data name="TemperatureC" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Temperature (°C)</value>
+  </data>
+  <data name="TemperatureF" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Temperature (°F)</value>
+  </data>
+  <data name="Summary" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Summary</value>
+  </data>
+  <data name="HelloUser" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Hello {0}!</value>
+  </data>
+  <data name="UnhandledError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>An unhandled error has occurred.</value>
+  </data>
+  <data name="Reload" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Reload</value>
+  </data>
+  <data name="Dismiss" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Dismiss</value>
+  </data>
+  <data name="Logout" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Log out</value>
+  </data>
+  <data name="ResxLanguage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>RESX language</value>
+  </data>
+  <data name="JsonLanguage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>JSON language</value>
+  </data>
+  <data name="NewUser" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>New user</value>
+  </data>
+  <data name="Roles" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Roles</value>
+  </data>
+  <data name="SearchUsers" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Search users</value>
+  </data>
+  <data name="UserNameOrEmail" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User name or email</value>
+  </data>
+  <data name="SearchAndRefresh" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Search and refresh</value>
+  </data>
+  <data name="UserName" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User name</value>
+  </data>
+  <data name="Email" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Email</value>
+  </data>
+  <data name="Status" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Status</value>
+  </data>
+  <data name="Locked" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Locked</value>
+  </data>
+  <data name="EmailNotConfirmed" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Email not confirmed</value>
+  </data>
+  <data name="Active" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Active</value>
+  </data>
+  <data name="Edit" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Edit</value>
+  </data>
+  <data name="UsersPageSummary" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Page {0} / {1} · {2} users</value>
+  </data>
+  <data name="EditUser" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Edit user: {0}</value>
+  </data>
+  <data name="UserSaved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User saved.</value>
+  </data>
+  <data name="ConfirmDeleteUser" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete user '{0}'?</value>
+  </data>
+  <data name="DeleteUser" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete user</value>
+  </data>
+  <data name="UserDeleted" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User deleted.</value>
+  </data>
+  <data name="RoleManagement" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Role management</value>
+  </data>
+  <data name="UserRolesFor" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Roles for {0}</value>
+  </data>
+  <data name="OperationCouldNotBeCompleted" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The operation could not be completed.</value>
+  </data>
+  <data name="Password" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Password</value>
+  </data>
+  <data name="LeaveBlankToKeepUnchanged" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>leave blank to keep unchanged</value>
+  </data>
+  <data name="EmailConfirmed" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Email confirmed</value>
+  </data>
+  <data name="AccountLocked" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Account locked</value>
+  </data>
+  <data name="UserSaveError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The user could not be saved.</value>
+  </data>
+  <data name="RoleName" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Role name</value>
+  </data>
+  <data name="Add" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Add</value>
+  </data>
+  <data name="Role" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Role</value>
+  </data>
+  <data name="ConfirmDeleteRolePrompt" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete this role?</value>
+  </data>
+  <data name="Yes" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Yes</value>
+  </data>
+  <data name="No" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>No</value>
+  </data>
+  <data name="RoleSaved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Role saved.</value>
+  </data>
+  <data name="RoleDeleted" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Role deleted.</value>
+  </data>
+  <data name="RoleOperationError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The role operation could not be completed.</value>
+  </data>
+  <data name="UserRoles" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User roles</value>
+  </data>
+  <data name="UserRolesUpdateError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>User roles could not be updated.</value>
+  </data>
+  <data name="NewMenu" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>New menu item</value>
+  </data>
+  <data name="SaveAll" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Save all</value>
+  </data>
+  <data name="Order" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Order</value>
+  </data>
+  <data name="Group" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Group</value>
+  </data>
+  <data name="Menu" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Menu</value>
+  </data>
+  <data name="Permissions" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Permissions</value>
+  </data>
+  <data name="Visible" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Visible</value>
+  </data>
+  <data name="Everyone" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Everyone</value>
+  </data>
+  <data name="SignedInUsers" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Signed-in users</value>
+  </data>
+  <data name="EditMenu" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Edit menu item: {0}</value>
+  </data>
+  <data name="ConfirmDeleteMenuItem" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete menu item '{0}'?</value>
+  </data>
+  <data name="DeleteMenu" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete menu item</value>
+  </data>
+  <data name="MenuPermissionsSaved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Menu and page permissions saved.</value>
+  </data>
+  <data name="Title" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Title</value>
+  </data>
+  <data name="URL" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>URL</value>
+  </data>
+  <data name="Icon" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Icon</value>
+  </data>
+  <data name="ShowInMenu" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Show in menu</value>
+  </data>
+  <data name="Public" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Public</value>
+  </data>
+  <data name="AllowedRoles" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Allowed roles</value>
+  </data>
+  <data name="ApplyToList" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Apply to list</value>
+  </data>
+  <data name="AddKey" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Add key</value>
+  </data>
+  <data name="EditSelected" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Edit selected</value>
+  </data>
+  <data name="DeleteSelected" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Delete selected</value>
+  </data>
+  <data name="KeyOrTranslation" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Key or translation</value>
+  </data>
+  <data name="LanguageCodePlaceholder" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Language code (e.g. it, en-US)</value>
+  </data>
+  <data name="NewLanguageCode" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>New language code</value>
+  </data>
+  <data name="AddLanguage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Add language</value>
+  </data>
+  <data name="SelectPage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select page</value>
+  </data>
+  <data name="SelectRow" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select row</value>
+  </data>
+  <data name="Key" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Key</value>
+  </data>
+  <data name="Done" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Done</value>
+  </data>
+  <data name="RecordsPageSummary" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Page {0} / {1} — {2} records</value>
+  </data>
+  <data name="LanguageFilesSaved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Language files saved. Refresh the page to display new languages and translations.</value>
+  </data>
+  <data name="NewLanguagePendingSave" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The new language will be created when you save. Enter translations in the edited rows.</value>
+  </data>
+  <data name="SelectServiceUnit" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select a service unit</value>
+  </data>
+  <data name="SaveToDatabase" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Save to database</value>
+  </data>
+  <data name="PendingOperation" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Pending operation</value>
+  </data>
+  <data name="StagedChangesSaveNote" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Staged changes are sent to the database when you save.</value>
+  </data>
+  <data name="RecordsLoadErrorFilterConnection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Records could not be read. Check the connection and filters.</value>
+  </data>
+  <data name="RecordsLoadError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Records could not be read. Check the filter and connection.</value>
+  </data>
+  <data name="RecordOpenError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The record could not be opened. Refresh the list.</value>
+  </data>
+  <data name="RecordSaved" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The record was saved.</value>
+  </data>
+  <data name="RecordSavedListReloadError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The record was saved, but the list could not be refreshed.</value>
+  </data>
+  <data name="RecordSaveError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The record could not be saved. Check the fields and connection.</value>
+  </data>
+  <data name="SelectRequestFirst" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Select a request for the report first.</value>
+  </data>
+  <data name="SelectedRequestsReportNote" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The report includes selected requests on the current page. Selection clears when the page, filter, or sort changes.</value>
+  </data>
+  <data name="RequestsLoadError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Requests could not be loaded.</value>
+  </data>
+  <data name="SaveOrCancelTableChangesFirst" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Save or cancel the pending table changes first.</value>
+  </data>
+  <data name="RequestOperation" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request operation</value>
+  </data>
+  <data name="RequestImage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Request image</value>
+  </data>
+  <data name="UploadOrChooseImage" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Upload or choose image</value>
+  </data>
+  <data name="RequestTitlePlaceholder" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>For example, road maintenance</value>
+  </data>
+  <data name="RequestDescriptionPlaceholder" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>For example, fill the pothole in the road</value>
+  </data>
+  <data name="ServiceUnitNamePlaceholder" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>For example, sanitation</value>
+  </data>
+  <data name="ServiceUnitOperation" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Service unit operation</value>
+  </data>
+  <data name="Clear" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Clear</value>
+  </data>
+  <data name="DateRangeFilterPlaceholder" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>YYYY-MM-DD to YYYY-MM-DD</value>
+  </data>
+  <data name="ImageUpload" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Image upload</value>
+  </data>
+  <data name="SaveImagePath" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Save image path</value>
+  </data>
+  <data name="ClearFileSelection" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Clear file selection</value>
+  </data>
+  <data name="LanguageCodeError" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>Enter a valid language code, such as tr, en or en-US.</value>
+  </data>
+  <data name="KeyCannotBeEmpty" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>The key cannot be empty.</value>
+  </data>
+  <data name="LanguageAlreadyExists" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>This language already exists.</value>
+  </data>
+  <data name="EF Birimler" ns0:space="http://www.w3.org/XML/1998/namespace">
+    <value>EF Service Units</value>
+  </data>
+  <data name="AcceptPolicyToEnableTwoFactor" xml:space="preserve">
+    <value>Accept the privacy and cookie policy to enable two-factor authentication.</value>
+  </data>
+  <data name="AccountLockedTryAgainLater" xml:space="preserve">
+    <value>Your account is locked. Please try again later.</value>
+  </data>
+  <data name="Add authenticator app" xml:space="preserve">
+    <value>Add authenticator app</value>
+  </data>
+  <data name="After scanning the QR code, enter the generated code below." xml:space="preserve">
+    <value>After scanning the QR code, enter the generated code below.</value>
+  </data>
+  <data name="Authenticator code" xml:space="preserve">
+    <value>Authenticator code</value>
+  </data>
+  <data name="AuthenticatorAppVerified" xml:space="preserve">
+    <value>Authenticator app verified.</value>
+  </data>
+  <data name="AuthenticatorLoginDescription" xml:space="preserve">
+    <value>Enter the code from your authenticator app.</value>
+  </data>
+  <data name="AuthenticatorSetupStepsIntro" xml:space="preserve">
+    <value>Follow these steps to set up two-factor authentication:</value>
+  </data>
+  <data name="BeforeUsingRecoveryCode" xml:space="preserve">
+    <value>Recovery codes let you regain access to your account. Each code can be used once.</value>
+  </data>
+  <data name="Change email" xml:space="preserve">
+    <value>Change email</value>
+  </data>
+  <data name="Click here to confirm your account" xml:space="preserve">
+    <value>Click here to confirm your account</value>
+  </data>
+  <data name="Confirm password" xml:space="preserve">
+    <value>Confirm password</value>
+  </data>
+  <data name="Confirmation link to change email sent. Please check your email." xml:space="preserve">
+    <value>A confirmation link to change your email was sent. Please check your email.</value>
+  </data>
+  <data name="CurrentBrowserForgottenStatus" xml:space="preserve">
+    <value>This browser will no longer be remembered. You will need a two-factor authentication code when signing in here.</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Delete data and close my account" xml:space="preserve">
+    <value>Delete my data and close my account</value>
+  </data>
+  <data name="DeletingPersonalDataWarning" xml:space="preserve">
+    <value>This permanently deletes your personal data and cannot be undone.</value>
+  </data>
+  <data name="DevelopmentModeDetails" xml:space="preserve">
+    <value>Development mode details</value>
+  </data>
+  <data name="DevelopmentModeMayExposeSensitiveData" xml:space="preserve">
+    <value>Development mode may show sensitive error information.</value>
+  </data>
+  <data name="Disable 2FA" xml:space="preserve">
+    <value>Disable two-factor authentication</value>
+  </data>
+  <data name="Disabling 2FA does not change authenticator keys." xml:space="preserve">
+    <value>Disabling two-factor authentication does not change authenticator keys.</value>
+  </data>
+  <data name="Disabling2faDoesNotChangeAuthenticatorKeys" xml:space="preserve">
+    <value>Disabling two-factor authentication does not reset authenticator keys.</value>
+  </data>
+  <data name="DoNotEnableDevelopmentInProduction" xml:space="preserve">
+    <value>Do not enable development mode in production.</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Download an authenticator app" xml:space="preserve">
+    <value>Download an authenticator app</value>
+  </data>
+  <data name="EmailChangeConfirmed" xml:space="preserve">
+    <value>Your email address has been changed.</value>
+  </data>
+  <data name="EmailChangeError" xml:space="preserve">
+    <value>The email address could not be changed.</value>
+  </data>
+  <data name="EmailConfirmationError" xml:space="preserve">
+    <value>Email confirmation could not be completed.</value>
+  </data>
+  <data name="EmailConfirmationUserLoadError" xml:space="preserve">
+    <value>Could not load the user for email confirmation.</value>
+  </data>
+  <data name="EmailConfirmedSuccessfully" xml:space="preserve">
+    <value>Your email address has been confirmed successfully.</value>
+  </data>
+  <data name="EnableDevelopmentForLocalDebugging" xml:space="preserve">
+    <value>Enable development mode for local debugging.</value>
+  </data>
+  <data name="Error finding user for unspecified email" xml:space="preserve">
+    <value>No user was found for the specified email address.</value>
+  </data>
+  <data name="Forget this browser" xml:space="preserve">
+    <value>Forget this browser</value>
+  </data>
+  <data name="GenerateNewRecoveryCodes" xml:space="preserve">
+    <value>Generate new recovery codes</value>
+  </data>
+  <data name="GenerateRecoveryCodes" xml:space="preserve">
+    <value>Generate recovery codes</value>
+  </data>
+  <data name="IncorrectPassword" xml:space="preserve">
+    <value>Incorrect password.</value>
+  </data>
+  <data name="InvalidAuthenticatorCode" xml:space="preserve">
+    <value>The authenticator code is invalid.</value>
+  </data>
+  <data name="InvalidEmailChangeConfirmationLink" xml:space="preserve">
+    <value>The email change confirmation link is invalid.</value>
+  </data>
+  <data name="InvalidLoginCredentials" xml:space="preserve">
+    <value>The email address or password is incorrect.</value>
+  </data>
+  <data name="InvalidRecoveryCode" xml:space="preserve">
+    <value>The recovery code is invalid.</value>
+  </data>
+  <data name="Learn how to" xml:space="preserve">
+    <value>Learn how to</value>
+  </data>
+  <data name="Log in using provider" xml:space="preserve">
+    <value>Log in using {0}</value>
+  </data>
+  <data name="Log in with a recovery code" xml:space="preserve">
+    <value>Log in with a recovery code</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="LosingDeviceWithoutRecoveryCodes" xml:space="preserve">
+    <value>If you lose your device and do not have recovery codes, you may lose access to your account.</value>
+  </data>
+  <data name="MustGenerateRecoveryCodes" xml:space="preserve">
+    <value>You must generate recovery codes before using two-factor authentication.</value>
+  </data>
+  <data name="New email" xml:space="preserve">
+    <value>New email</value>
+  </data>
+  <data name="New password" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="NewRecoveryCodesGenerated" xml:space="preserve">
+    <value>New recovery codes have been generated.</value>
+  </data>
+  <data name="NoEmailSenderConfigured" xml:space="preserve">
+    <value>No email sender is configured. {0}</value>
+  </data>
+  <data name="NoLocalPasswordDescription" xml:space="preserve">
+    <value>This account has no local password. Add a local password to sign in with only your email address and password.</value>
+  </data>
+  <data name="NoRecoveryCodesLeft" xml:space="preserve">
+    <value>You have no recovery codes left.</value>
+  </data>
+  <data name="Normally this would be emailed:" xml:space="preserve">
+    <value>Normally this would be emailed:</value>
+  </data>
+  <data name="Old password" xml:space="preserve">
+    <value>Old password</value>
+  </data>
+  <data name="OneRecoveryCodeLeft" xml:space="preserve">
+    <value>You have one recovery code left.</value>
+  </data>
+  <data name="PersonalDataDescription" xml:space="preserve">
+    <value>Your account contains personal data. You can download it or permanently delete your account.</value>
+  </data>
+  <data name="Phone number" xml:space="preserve">
+    <value>Phone number</value>
+  </data>
+  <data name="Please check your email to confirm your account." xml:space="preserve">
+    <value>Please check your email to confirm your account.</value>
+  </data>
+  <data name="Please choose your username." xml:space="preserve">
+    <value>Please choose your username.</value>
+  </data>
+  <data name="Please confirm your new password." xml:space="preserve">
+    <value>Please confirm your new password.</value>
+  </data>
+  <data name="Please confirm your password." xml:space="preserve">
+    <value>Please confirm your password.</value>
+  </data>
+  <data name="Please enter new email." xml:space="preserve">
+    <value>Please enter a new email address.</value>
+  </data>
+  <data name="Please enter the code." xml:space="preserve">
+    <value>Please enter the code.</value>
+  </data>
+  <data name="Please enter your new password." xml:space="preserve">
+    <value>Please enter your new password.</value>
+  </data>
+  <data name="Please enter your old password." xml:space="preserve">
+    <value>Please enter your old password.</value>
+  </data>
+  <data name="Please enter your password." xml:space="preserve">
+    <value>Please enter your password.</value>
+  </data>
+  <data name="Please enter your phone number." xml:space="preserve">
+    <value>Please enter your phone number.</value>
+  </data>
+  <data name="PrivacyAndCookiePolicyNotAccepted" xml:space="preserve">
+    <value>You have not accepted the privacy and cookie policy.</value>
+  </data>
+  <data name="PutRecoveryCodesInSafePlace" xml:space="preserve">
+    <value>Store your recovery codes in a safe place.</value>
+  </data>
+  <data name="Recovery code" xml:space="preserve">
+    <value>Recovery code</value>
+  </data>
+  <data name="RecoveryCodesLeft" xml:space="preserve">
+    <value>You have {0} recovery codes left.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Remember me</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="RemoveExternalLogin" xml:space="preserve">
+    <value>Remove {0}</value>
+  </data>
+  <data name="Request ID" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="RequestIdPlaceholder" xml:space="preserve">
+    <value>e.g. 2-7, 12, 18-24, 36</value>
+  </data>
+  <data name="Resend" xml:space="preserve">
+    <value>Resend</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Reset authenticator app" xml:space="preserve">
+    <value>Reset authenticator app</value>
+  </data>
+  <data name="Reset recovery codes" xml:space="preserve">
+    <value>Reset recovery codes</value>
+  </data>
+  <data name="ResetAuthenticatorWarning" xml:space="preserve">
+    <value>Resetting your authenticator app requires you to set up two-factor authentication again.</value>
+  </data>
+  <data name="Scan or enter your authenticator key" xml:space="preserve">
+    <value>Scan or enter your authenticator key</value>
+  </data>
+  <data name="SecondsShort" xml:space="preserve">
+    <value>sec</value>
+  </data>
+  <data name="SelectImage" xml:space="preserve">
+    <value>Select image</value>
+  </data>
+  <data name="Send verification email" xml:space="preserve">
+    <value>Send verification email</value>
+  </data>
+  <data name="Set up authenticator app" xml:space="preserve">
+    <value>Set up authenticator app</value>
+  </data>
+  <data name="Spaces and casing do not matter." xml:space="preserve">
+    <value>Spaces and casing do not matter.</value>
+  </data>
+  <data name="This action only disables 2FA." xml:space="preserve">
+    <value>This action only disables two-factor authentication.</value>
+  </data>
+  <data name="TwoFactorDisabledStatus" xml:space="preserve">
+    <value>Two-factor authentication has been disabled.</value>
+  </data>
+  <data name="UnitNumber" xml:space="preserve">
+    <value>Unit {0}</value>
+  </data>
+  <data name="Update password" xml:space="preserve">
+    <value>Update password</value>
+  </data>
+  <data name="UserNameChangeError" xml:space="preserve">
+    <value>Could not change the username.</value>
+  </data>
+  <data name="UserNotFoundById" xml:space="preserve">
+    <value>No user was found with this ID.</value>
+  </data>
+  <data name="Verification Code" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+  <data name="VerificationEmailSent" xml:space="preserve">
+    <value>A verification email was sent. Please check your email.</value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="YouCan" xml:space="preserve">
+    <value>You can:</value>
+  </data>
+  <data name="YouShould" xml:space="preserve">
+    <value>You should:</value>
+  </data>
+  <data name="Your email is unchanged." xml:space="preserve">
+    <value>Your email address has not changed.</value>
+  </data>
+  <data name="Your password has been reset. Please" xml:space="preserve">
+    <value>Your password has been reset. Please</value>
+  </data>
+  <data name="and" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="click here to log in" xml:space="preserve">
+    <value>click here to log in</value>
+  </data>
+  <data name="enable QR code generation" xml:space="preserve">
+    <value>enable QR code generation</value>
+  </data>
+  <data name="for" xml:space="preserve">
+    <value>for</value>
+  </data>
+  <data name="for email sender setup" xml:space="preserve">
+    <value>for email sender setup</value>
+  </data>
+  <data name="or" xml:space="preserve">
+    <value>or</value>
+  </data>
+  <data name="reset your authenticator keys." xml:space="preserve">
+    <value>reset your authenticator keys.</value>
+  </data>
+  <data name="these docs" xml:space="preserve">
+    <value>these docs</value>
+  </data>
+  <data name="ExternalLoginRemovalError" xml:space="preserve">
+    <value>The external login could not be removed.</value>
+  </data>
+  <data name="ExternalLoginRemoved" xml:space="preserve">
+    <value>The external login was removed.</value>
+  </data>
+  <data name="ExternalLoginInfoLoadError" xml:space="preserve">
+    <value>Could not load external login information.</value>
+  </data>
+  <data name="ExternalLoginAddError" xml:space="preserve">
+    <value>The external login could not be added. An external login can only be linked to one account.</value>
+  </data>
+  <data name="ExternalLoginAdded" xml:space="preserve">
+    <value>The external login was added.</value>
+  </data>
+  <data name="ExternalLoginAuthenticated" xml:space="preserve">
+    <value>You authenticated successfully with {0}.</value>
+  </data>
+  <data name="ExternalLoginRegistrationPrompt" xml:space="preserve">
+    <value>Enter your email address to finish registering.</value>
+  </data>
+  <data name="ExternalProviderSignInError" xml:space="preserve">
+    <value>Sign-in with the external provider failed.</value>
+  </data>
+  <data name="ExternalLoginAccountCreationError" xml:space="preserve">
+    <value>The external login account could not be created.</value>
+  </data>
+  <data name="ForgotPasswordConfirmationMessage" xml:space="preserve">
+    <value>Please check your email to reset your password.</value>
+  </data>
+  <data name="InvalidPasswordResetMessage" xml:space="preserve">
+    <value>The password reset link is invalid.</value>
+  </data>
+  <data name="RememberThisMachine" xml:space="preserve">
+    <value>Remember this machine</value>
+  </data>
+  <data name="AuthenticatorDeviceUnavailablePrompt" xml:space="preserve">
+    <value>Do not have access to your authenticator device? You can use this option:</value>
+  </data>
+  <data name="RecoveryCodeLoginDescription" xml:space="preserve">
+    <value>You requested to sign in with a recovery code. This login will not be remembered until you use an authenticator app code or disable two-factor authentication and sign in again.</value>
+  </data>
+  <data name="RecoveryCodesDeviceLossWarning" xml:space="preserve">
+    <value>If you lose your device and do not have recovery codes, you may lose access to your account.</value>
+  </data>
+  <data name="RecoveryCodesDoNotChangeAuthenticatorKey" xml:space="preserve">
+    <value>Generating new recovery codes does not change authenticator app keys. To change the key,</value>
+  </data>
+  <data name="AuthenticatorResetTwoFactorWarning" xml:space="preserve">
+    <value>This disables two-factor authentication until you verify your authenticator app. You may lose access to your account if you do not finish setup.</value>
+  </data>
+  <data name="AuthenticatorResetComplete" xml:space="preserve">
+    <value>Your authenticator app key has been reset. You must set up the app again with the new key.</value>
+  </data>
+  <data name="ProfilePhoneUpdateError" xml:space="preserve">
+    <value>The phone number could not be updated.</value>
+  </data>
+  <data name="ProfileUpdated" xml:space="preserve">
+    <value>Your profile has been updated.</value>
+  </data>
+  <data name="PasswordSet" xml:space="preserve">
+    <value>Your password has been set.</value>
+  </data>
+  <data name="NoExternalAuthenticationProviders" xml:space="preserve">
+    <value>No external authentication services are configured. See this</value>
+  </data>
+  <data name="ExternalAuthenticationSetupArticle" xml:space="preserve">
+    <value>guide to configuring external sign-in for an ASP.NET application</value>
+  </data>
+  <data name="PhoneInvalid" xml:space="preserve">
+    <value>Please enter a valid phone number.</value>
+  </data>
+  <data name="LogLoadError" xml:space="preserve">
+    <value>The logs could not be loaded.</value>
+  </data>
+  <data name="RequestOperationFailed" xml:space="preserve">
+    <value>The request operation failed. Please try again.</value>
+  </data>
+  <data name="RequestLoadError" xml:space="preserve">
+    <value>The request could not be loaded. Please try again.</value>
+  </data>
+  <data name="A current SystemAdmin session is required." xml:space="preserve">
+    <value>A current SystemAdmin session is required.</value>
+  </data>
+  <data name="You cannot lock your own account or remove its email confirmation." xml:space="preserve">
+    <value>You cannot lock your own account or remove its email confirmation.</value>
+  </data>
+  <data name="A password is required for a new user." xml:space="preserve">
+    <value>A password is required for a new user.</value>
+  </data>
+  <data name="You cannot delete your own account." xml:space="preserve">
+    <value>You cannot delete your own account.</value>
+  </data>
+  <data name="You cannot remove your own SystemAdmin role." xml:space="preserve">
+    <value>You cannot remove your own SystemAdmin role.</value>
+  </data>
+  <data name="Role names must contain 1-64 characters." xml:space="preserve">
+    <value>Role names must contain 1-64 characters.</value>
+  </data>
+  <data name="Role not found." xml:space="preserve">
+    <value>Role not found.</value>
+  </data>
+  <data name="A role assigned to a user cannot be renamed." xml:space="preserve">
+    <value>A role assigned to a user cannot be renamed.</value>
+  </data>
+  <data name="A role assigned to a user cannot be deleted." xml:space="preserve">
+    <value>A role assigned to a user cannot be deleted.</value>
+  </data>
+  <data name="The SystemAdmin role cannot be changed or deleted." xml:space="preserve">
+    <value>The SystemAdmin role cannot be changed or deleted.</value>
+  </data>
+  <data name="Remove this role from the menu permissions first." xml:space="preserve">
+    <value>Remove this role from the menu permissions first.</value>
+  </data>
+  <data name="One of the roles selected for the menu no longer exists in the database." xml:space="preserve">
+    <value>One of the roles selected for the menu no longer exists in the database.</value>
+  </data>
+  <data name="The menu file must contain a JSON array." xml:space="preserve">
+    <value>The menu file must contain a JSON array.</value>
+  </data>
+  <data name="Menu IDs must be positive and titles must contain 1-100 characters." xml:space="preserve">
+    <value>Menu IDs must be positive and titles must contain 1-100 characters.</value>
+  </data>
+  <data name="The URL must be an internal page path." xml:space="preserve">
+    <value>The URL must be an internal page path.</value>
+  </data>
+  <data name="The color must use the #RRGGBB format." xml:space="preserve">
+    <value>The color must use the #RRGGBB format.</value>
+  </data>
+  <data name="Public menu items cannot have role restrictions." xml:space="preserve">
+    <value>Public menu items cannot have role restrictions.</value>
+  </data>
+  <data name="Menu IDs and URLs must be unique." xml:space="preserve">
+    <value>Menu IDs and URLs must be unique.</value>
+  </data>
+  <data name="Management menu items cannot be deleted or have their URLs changed." xml:space="preserve">
+    <value>Management menu items cannot be deleted or have their URLs changed.</value>
+  </data>
+  <data name="RoleNotFound" xml:space="preserve">
+    <value>Role not found: {0}</value>
+  </data>
+  <data name="PasswordResetFailed" xml:space="preserve">
+    <value>The password could not be reset. Check the password requirements and try again.</value>
+  </data>
+  <data name="PasswordChangeFailed" xml:space="preserve">
+    <value>The password could not be changed. Check the password requirements and try again.</value>
+  </data>
+  <data name="PasswordSetFailed" xml:space="preserve">
+    <value>The password could not be set. Check the password requirements and try again.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>Your password has been changed.</value>
+  </data>
+  <data name="BytesShort" xml:space="preserve">
+    <value>bytes</value>
+  </data>
+  <data name="FileCountLimitExceeded" xml:space="preserve">
+    <value>The file count limit has been exceeded.</value>
+  </data>
+  <data name="FileSizeInvalid" xml:space="preserve">
+    <value>The file size is invalid.</value>
+  </data>
+  <data name="FileSelectionNotFound" xml:space="preserve">
+    <value>The file selection was not found.</value>
+  </data>
+  <data name="OperationInsertResult" xml:space="preserve">
+    <value>added</value>
+  </data>
+  <data name="OperationUpdateResult" xml:space="preserve">
+    <value>updated</value>
+  </data>
+  <data name="OperationDeleteResult" xml:space="preserve">
+    <value>deleted</value>
+  </data>
+  <data name="InvalidFilterOrSort" xml:space="preserve">
+    <value>The filter or sort order is invalid.</value>
+  </data>
+  <data name="EmptyOperationInfo" xml:space="preserve">
+    <value>Operation information cannot be empty.</value>
+  </data>
+  <data name="DuplicateRecordOperation" xml:space="preserve">
+    <value>More than one operation was submitted for the same record.</value>
+  </data>
+  <data name="RequestNotFound" xml:space="preserve">
+    <value>The request was not found.</value>
+  </data>
+  <data name="InvalidRequestImagePath" xml:space="preserve">
+    <value>A managed PNG image path is required.</value>
+  </data>
+  <data name="ImageSaved" xml:space="preserve">
+    <value>Image saved.</value>
+  </data>
+  <data name="FileUploadFailed" xml:space="preserve">
+    <value>The file could not be uploaded.</value>
+  </data>
+  <data name="FileDeleteFailed" xml:space="preserve">
+    <value>The file could not be deleted.</value>
+  </data>
+  <data name="AdministratorPermissionRequired" xml:space="preserve">
+    <value>Administrator permission is required.</value>
+  </data>
+  <data name="FileDeleted" xml:space="preserve">
+    <value>The file was deleted.</value>
+  </data>
+  <data name="InvalidApiBaseAddress" xml:space="preserve">
+    <value>The API base address must be a valid HTTP or HTTPS URL.</value>
+  </data>
+  <data name="InvalidApiRequestTarget" xml:space="preserve">
+    <value>The API request must target this application's own API address.</value>
+  </data>
+  <data name="ApiSignInRequired" xml:space="preserve">
+    <value>Sign in again to use the API.</value>
+  </data>
+  <data name="ApiSessionExpired" xml:space="preserve">
+    <value>The API session is invalid or expired. Sign in again.</value>
+  </data>
+  <data name="ApiPermissionDenied" xml:space="preserve">
+    <value>You do not have permission to access the API.</value>
+  </data>
+  <data name="ApiRequestFailed" xml:space="preserve">
+    <value>The API request failed (HTTP {0}).</value>
+  </data>
+  <data name="ApiRedirected" xml:space="preserve">
+    <value>The request is being redirected to {0}. Set Api:BaseUrl to the direct target address.</value>
+  </data>
+  <data name="ApiEmptyResponse" xml:space="preserve">
+    <value>The API response was empty.</value>
+  </data>
+  <data name="NoPositiveChartValues" xml:space="preserve">
+    <value>There are no positive values to display.</value>
+  </data>
+  <data name="IdRangePlaceholder" xml:space="preserve">
+    <value>e.g. 2-7, 12, 18-24, 36</value>
+  </data>
+  <data name="LogDate" xml:space="preserve">
+    <value>Date and time</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="OldValue" xml:space="preserve">
+    <value>Old value</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>New value</value>
+  </data>
+  <data name="ImagePath" xml:space="preserve">
+    <value>Attachment image</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Operation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="EmailAddressPlaceholder" xml:space="preserve">
+    <value>name@example.com</value>
+  </data>
+  <data name="VerificationCode" xml:space="preserve">
+    <value>Verification code</value>
+  </data>
+</root>

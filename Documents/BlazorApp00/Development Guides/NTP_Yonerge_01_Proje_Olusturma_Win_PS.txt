@@ -1,0 +1,28 @@
+Yönerge 01 - Proje oluşturma (Windows PowerShell)
+
+Proje: BlazorApp00
+Kod ekleri: Yonerge_Dosyalar/NTP_Yonerge_01_Proje_Olusturma
+Terminal: _Terminal_Komutlari_Win_PS.txt
+
+Adım-01: Hazırlık — Boş çalışma klasörünü VS Code ile aç. .NET 8 SDK, dotnet-ef 8, C# eklentisi ve SQL Server hazır olsun. Çalışma klasöründe global.json varsa sil.
+Adım-02: Proje — Terminal komutuyla BlazorApp00 projesini oluştur.
+Adım-03: Konum — BlazorApp00 klasörüne geç. Sonraki terminal komutlarını burada çalıştır.
+Adım-04: VS Code — Üst çalışma klasöründe .vscode oluştur. Dosyalar yoksa tasks.json.txt ve launch.json.txt eklerini .txt uzantılarını kaldırarak buraya koy. Dosyalar varsa tasks_Ekle.json.txt nesnesini tasks dizisine, launch_Ekle.json.txt nesnesini configurations dizisine ekle. Aynı BlazorApp00 kaydı varsa onu güncelle.
+Adım-05: Portlar — Properties/launchSettings.json içinde https profilinin applicationUrl değerini https://localhost:7200;http://localhost:5200, http profilininkini http://localhost:5200 yap.
+Adım-06: Sertifika — Terminal komutuyla geliştirme sertifikasına güven ver.
+Adım-07: Şablon migration — Yeni projenin henüz uygulanmamış Data/Migrations klasörünü kaldır.
+Adım-08: Core — Terminal komutuyla Core alt klasörlerini oluştur.
+Adım-09: Nitelikler — Core/Attributes içine ColorAttribute.cs, DisplayTextAttribute.cs ve SymbolAttribute.cs ekle.
+Adım-10: Arayüzler — Core/Entities/Interfaces içine IBaseEntity.cs, IBaseEntityCreated.cs, IBaseEntityName.cs ve IBaseEntityFirstAndLastName.cs ekle.
+Adım-11: Temel sınıf — Core/Entities/AbstractClasses içine BaseEntityCreated.cs ekle.
+Adım-12: Modeller — Core/Entities/School içine Department.cs ve Student.cs ekle.
+Adım-13: Enumlar — Core/Enums içine Gender.cs ve Operation.cs ekle.
+Adım-14: Uzantılar — Core/Extensions içine EnumExtensions.cs ekle.
+Adım-15: Veri bağlamı — Core/DbContexts içine XDbContext.cs ekle.
+Adım-16: Bağlantı — appsettings.json ekini mevcut ConnectionStrings bölümüne birleştir. Veritabanı adı BlazorApp00 olsun; sunucu, kullanıcı adı ve parolayı kendi SQL Server bilgilerinle doldur.
+Adım-17: Servis — Program.cs ekindeki using satırını başa, XDbContext fabrika kaydını ApplicationDbContext kaydından sonra ekle.
+Adım-18: Derleme — Dosya ve kod eklemeleri tamamlandıktan sonra BlazorApp00 klasöründe dotnet build çalıştır.
+Adım-19: Kimlik migration — ApplicationDbContext için Migrations/AppDb altında Migration1 oluştur.
+Adım-20: Okul migration — XDbContext için Migrations/XDb altında Migration1 oluştur.
+Adım-21: Kimlik tabloları — ApplicationDbContext migration'larını veritabanına uygula.
+Adım-22: Okul tabloları — XDbContext migration'larını aynı veritabanına uygula.

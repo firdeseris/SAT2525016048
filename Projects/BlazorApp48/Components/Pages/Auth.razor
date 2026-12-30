@@ -1,0 +1,13 @@
+@page "/auth"
+
+@attribute [NavMenuAuthorize("auth")]
+
+<PageTitle>@LR["Auth"]</PageTitle>
+
+<h1>
+    @LR["Authenticated"]
+</h1>
+
+<AuthorizeView>
+    @LR["HelloUser", context.User.Identity?.Name ?? ""]
+</AuthorizeView>

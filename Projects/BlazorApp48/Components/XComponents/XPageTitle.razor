@@ -1,0 +1,46 @@
+@* Tarayıcı ve sayfa başlığı *@
+<PageTitle>@LocalizedTitle</PageTitle>
+<h1>
+    @LocalizedTitle
+</h1>
+
+@* İsteğe bağlı alt başlık *@
+@if (!string.IsNullOrWhiteSpace(Subtitle))
+{
+    <p class="h6 small">@Localize(Subtitle)</p>
+}
+
+@* İsteğe bağlı açıklama *@
+@if (!string.IsNullOrWhiteSpace(Description))
+{
+    <p class="fst-italic"
+       style="font-size: 0.75rem">@Description</p>
+}
+
+@code
+{
+    #region Parametreler
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public bool UseJsonLocalization { get; set; }
+
+    private string LocalizedTitle => Localize(Title);
+
+    private string Localize(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return "";
+        return UseJsonLocalization ? LJ[value].Value : LR[value].Value;
+    }
+
+    #endregion
+
+}

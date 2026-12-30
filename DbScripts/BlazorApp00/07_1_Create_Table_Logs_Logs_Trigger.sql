@@ -1,4 +1,4 @@
-USE BlazorApp00
+USE BlazorApp48
 GO
 
 -- Uygulama Log Tablosu
@@ -32,23 +32,23 @@ end;
 go
 
 -- Çok Satırlı Tetikleyici
-create or alter trigger School.TR_Student_Logs
-on School.Student
+create or alter trigger Municipality.TR_ServiceRequest_Logs
+on Municipality.ServiceRequest
 after insert, update, delete
 as
 begin
     set nocount on;
 
     insert into dbo.Logs_Trigger (TableName, Operation, OldValue, NewValue)
-    select N'School.Student',
+    select N'Municipality.ServiceRequest',
         case when d.Id is null then 'INSERT'
              when i.Id is null then 'DELETE'
              else 'UPDATE' end,
         case when d.Id is not null then
-            (select d.Id, d.FirstName, d.LastName, d.Gender, d.DepartmentId, d.ImagePath, d.CreatedBy, d.CreatedDateTime
+            (select d.Id, d.Title, d.Description, d.Status, d.ServiceUnitId, d.ImagePath, d.CreatedBy, d.CreatedDateTime
              for json path, INCLUDE_NULL_VALUES, WITHOUT_ARRAY_WRAPPER) end,
         case when i.Id is not null then
-            (select i.Id, i.FirstName, i.LastName, i.Gender, i.DepartmentId, i.ImagePath, i.CreatedBy, i.CreatedDateTime
+            (select i.Id, i.Title, i.Description, i.Status, i.ServiceUnitId, i.ImagePath, i.CreatedBy, i.CreatedDateTime
              for json path, INCLUDE_NULL_VALUES, WITHOUT_ARRAY_WRAPPER) end
     from inserted i
         full join deleted d on d.Id = i.Id;

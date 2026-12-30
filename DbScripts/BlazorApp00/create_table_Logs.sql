@@ -1,5 +1,5 @@
 -- Veritabanı
-use BlazorApp;
+use BlazorApp48;
 go
 
 -- Uygulama Log Tablosu
@@ -33,15 +33,15 @@ end;
 go
 
 -- Çok Satırlı Tetikleyici
-create or alter trigger School.TR_Department_Logs
-on School.Department
+create or alter trigger Municipality.TR_ServiceUnit_Logs
+on Municipality.ServiceUnit
 after insert, update, delete
 as
 begin
     set nocount on;
 
     insert into dbo.Logs_Trigger (TableName, Operation, OldValue, NewValue)
-    select N'School.Department',
+    select N'Municipality.ServiceUnit',
         case when d.Id is null then 'INSERT'
              when i.Id is null then 'DELETE'
              else 'UPDATE' end,

@@ -1,0 +1,35 @@
+name: "blazorapp00"
+x-site: &site
+  image: "blazorapp00:local"
+  restart: unless-stopped
+  environment: &environment
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_HTTP_PORTS: 8080
+    HttpsRedirection__Enabled: "false"
+    ExternalFileStorage__RootPath: Files
+    Api__BaseUrl: http://localhost:8080/
+services:
+  A:
+    <<: *site
+    container_name: blazorapp00-A
+    ports:
+      - "127.0.0.1:8001:8080"
+    volumes:
+      - ../../Files/BlazorApp00A:/app/Files
+    environment:
+      <<: *environment
+      Site__Name: "BlazorApp00-A"
+      Site__Suffix: ""
+      ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1445;Database=BlazorApp00;User Id=sa;Password=Oo_454545;TrustServerCertificate=True"
+  B:
+    <<: *site
+    container_name: blazorapp00-B
+    ports:
+      - "127.0.0.1:8002:8080"
+    volumes:
+      - ../../Files/BlazorApp00B:/app/Files
+    environment:
+      <<: *environment
+      Site__Name: "BlazorApp00-B"
+      Site__Suffix: "B"
+      ConnectionStrings__DefaultConnection: "Server=host.docker.internal,1445;Database=BlazorApp00B;User Id=sa;Password=Oo_454545;TrustServerCertificate=True"

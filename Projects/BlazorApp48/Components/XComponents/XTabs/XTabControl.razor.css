@@ -1,0 +1,4 @@
+.x-tabs { min-width: 0; }
+.nav-tabs { gap: .25rem; }
+.nav-link { font-weight: 600; }
+.tab-content { min-width: 0; background: var(--bs-body-bg, #fff); }

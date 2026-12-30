@@ -1,0 +1,95 @@
+@implements IDisposable
+
+<CascadingValue Value="this">
+    <div class="x-tabs">
+        <div class="nav nav-tabs" role="tablist" aria-label="@Label">
+            @foreach (var tab in tabs)
+            {
+                <button @ref="tab.Header" id="@TabId(tab.Key)" type="button" role="tab"
+                        class="nav-link @(CurrentActiveKey == tab.Key ? "active" : "")"
+                        aria-selected="@(CurrentActiveKey == tab.Key ? "true" : "false")"
+                        aria-controls="@PanelId(tab.Key)" tabindex="@(CurrentActiveKey == tab.Key ? 0 : -1)"
+                        disabled="@tab.Disabled" @onclick="() => ActivateAsync(tab.Key)"
+                        @onkeydown="args => OnKeyDownAsync(tab, args)">
+                    @tab.Title
+                </button>
+            }
+        </div>
+        <div class="tab-content border border-top-0 rounded-bottom p-3">
+            @ChildContent
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string Label { get; set; } = "Sekmeler";
+    [Parameter] public string? ActiveKey { get; set; }
+    [Parameter] public EventCallback<string> ActiveKeyChanged { get; set; }
+
+    private readonly List<XTabPage> tabs = [];
+    private readonly string id = "tabs-" + Guid.NewGuid().ToString("N");
+    private string? lastParameterKey;
+    private bool disposed;
+    internal string? CurrentActiveKey { get; private set; }
+    internal string TabId(string key) => $"{id}-tab-{key}";
+    internal string PanelId(string key) => $"{id}-panel-{key}";
+
+    protected override void OnParametersSet()
+    {
+        if (ActiveKey != lastParameterKey)
+        {
+            CurrentActiveKey = ActiveKey;
+            lastParameterKey = ActiveKey;
+        }
+    }
+
+    internal void Register(XTabPage tab)
+    {
+        if (tabs.Any(item => item.Key == tab.Key))
+            throw new InvalidOperationException("Sekme anahtarları benzersiz olmalıdır.");
+        tabs.Add(tab);
+        if (CurrentActiveKey is null && !tab.Disabled)
+            CurrentActiveKey = tab.Key;
+        Refresh();
+    }
+
+    internal void Unregister(XTabPage tab)
+    {
+        tabs.Remove(tab);
+        if (CurrentActiveKey == tab.Key)
+            CurrentActiveKey = tabs.FirstOrDefault(item => !item.Disabled)?.Key;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (!disposed) _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task ActivateAsync(string key)
+    {
+        if (CurrentActiveKey == key || !tabs.Any(tab => tab.Key == key && !tab.Disabled)) return;
+        CurrentActiveKey = key;
+        await ActiveKeyChanged.InvokeAsync(key);
+    }
+
+    private async Task OnKeyDownAsync(XTabPage tab, KeyboardEventArgs args)
+    {
+        var available = tabs.Where(item => !item.Disabled).ToArray();
+        var index = Array.IndexOf(available, tab);
+        var target = args.Key switch
+        {
+            "ArrowRight" => (index + 1) % available.Length,
+            "ArrowLeft" => (index + available.Length - 1) % available.Length,
+            "Home" => 0,
+            "End" => available.Length - 1,
+            _ => -1
+        };
+        if (target < 0) return;
+        await ActivateAsync(available[target].Key);
+        await available[target].Header.FocusAsync();
+    }
+
+    public void Dispose() => disposed = true;
+}
