@@ -1,0 +1,2 @@
+Timestamp,Level,Category,Operation,Message
+"2026-12-31T09:11:33.7613098Z","Information","Localization","LanguageChanged","Kullanıcı: Sa | RESX: tr -> en"
