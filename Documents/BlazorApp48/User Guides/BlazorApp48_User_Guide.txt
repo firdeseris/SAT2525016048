@@ -1,0 +1,71 @@
+﻿BlazorApp48 – Belediye Talep ve Şikayet Takip Sistemi
+Kullanıcı Kılavuzu
+Hazırlayan: Firdes Eriş | Öğrenci no: 2525016048
+Bilgisayar Programcılığı, Manisa Celal Bayar Üniversitesi, Akhisar MYO
+Web Programlama / Proje Sonuç Teslimi | 31 Aralık 2026
+
+Bu kılavuz, kaynakta bulunan ekran akışlarını açıklar. Menü görünürlüğü kullanıcının rolüne göre değişebilir. Hesap/parola bilgileri bu belgede yer almaz. Uygulamaya daha önce tanımlanmış hesabınızla giriş yapın.
+
+1. Uygulamayı açma ve giriş yapma
+1) Geliştirme ortamında HTTPS adresi https://localhost:7248, HTTP adresi http://localhost:5248 olarak tanımlıdır. Yayın ortamında size verilen A veya B adresini kullanın.
+2) Uygulamadaki Oturum Aç bağlantısını açın ve size verilmiş hesabı kullanın. Bu kılavuz parola veya hesap bilgisi sağlamaz.
+3) Menüde yalnızca rolünüzün görebildiği ekranlar görünebilir. Bir ekran bağlantısı görünmüyorsa bu, HTTP API yetkisini tek başına açıklamaz; yönetim işlemleri için SystemAdmin rolü gerekir.
+
+2. Türkçe ve İngilizce seçme
+1) Üst menüdeki dil seçiciyi açın.
+2) Ekranın kullandığı kaynağa göre RESX veya JSON tabanlı TR/EN seçimini yapın.
+3) Metinlerin değiştiğini kontrol edin. RESX ve JSON ekranları aynı kaynak türünü kullanmayabilir; eksik çeviri varsa yöneticiye bildirin.
+
+3. Hizmet birimi yönetimi
+1) Hizmet Birimleri ekranını açın. Temel akış /units rotasındadır; projede ayrıca basit ve EF tabanlı alternatif ekranlar bulunur.
+2) Yeni kayıt için Yeni/Ekle düğmesini seçin, birim adını girin ve formu onaylayın.
+3) Listeden birimi açıp bilgiyi değiştirin, sonra kaydedin. Silme öncesinde o birime bağlı talepler bulunup bulunmadığını kontrol edin.
+4) /units saklı yordam akışında ekleme/değişiklik listeye uygulanabilir ve ardından Kaydet ile veritabanına gönderilir. EF ekranlarında form onayı doğrudan EF kaydını yapar.
+
+4. Talepleri görüntüleme ve yönetme
+1) Talepler ekranını açın. /requests ana akışını; /requests-modals modal işlemlerini; /requests-api API tabanlı görünümü; /requests-simple saklı yordam listesini sunar.
+2) Arama/filtre, sıralama ve sayfalama kontrollerini kullanarak kaydı bulun.
+3) Yeni talepte başlık ve açıklamayı girin, hizmet birimi seçin ve durum alanını belirleyin. Durum seçenekleri: Alındı, İnceleniyor, Çözüldü, Reddedildi.
+4) Talep formunu onaylayın. EF/API akışında kayıt doğrudan gönderilir. Saklı yordam akışında önce değişikliği listeye uygulayın, sonra tablodaki Kaydet işlemiyle veritabanına gönderin.
+5) Düzenlemede mevcut talebi açın, alanları değiştirin ve kaydedin. Silme işlemini yalnız yetkiniz varsa kullanın; kayıt kalıcı olarak kaldırılır.
+6) API rotaları GET /api/requests, GET /api/requests/{id}, POST /api/requests/query, POST /api/requests, PUT /api/requests/{id}, DELETE /api/requests/{id}, POST /api/requests/batch ve GET /api/requests/units şeklindedir. RequestsController oturum açma gerektirir. İstemci ekranı API ayrıntılarını kullanıcıdan gizleyebilir.
+
+5. Modal işlem kullanma
+1) /requests-modals ekranında Yeni veya Düzenle işlemini seçin.
+2) Açılan modalda talep bilgilerini girin/değiştirin ve formu onaylayın.
+3) Modalı iptal ederseniz form değişikliği gönderilmez. API/modal CRUD işlemleri için SystemAdmin rolü gereklidir.
+
+6. Talep görseli yükleme veya kaldırma
+1) /requests-upload ekranında talebi seçin ve görsel modalını açın.
+2) PNG, JPG veya JPEG dosyası seçin. Dosya başına sınır 5 MiB, görsel başına çözünürlük sınırı 16 milyon pikseldir.
+3) Yüklemeyi onaylayın. Sunucu resmi işler ve PNG olarak yeniden kodlar; kayıtlı yol talebe bağlanır.
+4) Görseli kaldırmak için kaldırma seçeneğini işaretleyip kaydedin.
+5) Genel files API yetkili HTTP işlemleriyle PDF kabul edebilir; uygulamada bağımsız kullanıcı PDF/belge yükleme sayfası bulunmadığından bu kılavuzda PDF yükleme adımı yoktur.
+
+7. PDF veya CSV raporu alma
+1) /requests-reports ekranını ya da ana talepler ekranındaki rapor eylemini açın.
+2) Mevcut yüklenmiş sayfada rapora alınacak talepleri seçin.
+3) Önizleme açıp alanları kontrol edin; PDF veya CSV indirme seçeneğini kullanın.
+4) Sayfa ya da filtreyi değiştirdikten sonra seçimleri yeniden kontrol edin. Rapor seçimi mevcut sayfa kapsamındadır; tüm sayfaların otomatik olarak tek rapora eklendiğini varsaymayın.
+
+8. Grafik inceleme
+1) Chart.js görünümü için /requests-charts-js, ScottPlot görünümü için /requests-charts-scottplot sayfasını açın.
+2) Ekrandaki yükle/yenile kontrolünü kullanın.
+3) Hizmet birimi, talep durumu ve son 12 aylık talep sayılarını ilgili grafiklerde inceleyin. Sütun, çizgi ve pasta görünümleri kullanılabilir.
+4) Grafik toplu sayıları gösterir; tek talebin ayrıntı raporu yerine geçmez.
+
+9. Logları inceleme
+1) Dosya logları için /logs_file, veritabanı logları için /logs_db, trigger kayıtları için /logs_trigger sayfasını açın. Talep işlemleri için /requests-logs rotası da projede bulunur.
+2) Başlangıç ve bitiş tarihini seçip listeyi yükleyin.
+3) Zaman ve kaynak alanlarını inceleyin. ServiceUnit ve ServiceRequest üzerinde INSERT, UPDATE veya DELETE işlemleri iki SQL tetikleyicisiyle Logs_Trigger tablosuna yazılır.
+4) Log içeriğini paylaşırken kişisel veya hassas bilgileri dışarı aktarmayın. Erişim ve saklama kurallarına uyun.
+
+10. A ve B yerel yayınları hakkında
+BlazorApp48-A host portu 8481, BlazorApp48-B host portu 8482 olarak tanımlıdır. A veritabanı BlazorApp48, B veritabanı BlazorApp48B olarak tanımlıdır; konteyner içi port 8080. A ve B veri alanları ayrıdır, değişiklikler otomatik eşitlenmez.
+
+Sorun giderme
+- Liste açılmazsa önce oturum durumunu, SQL bağlantısını ve ilgili SQL yordamlarının kurulu olduğunu kontrol edin.
+- Kayıt gönderilemiyorsa zorunlu alanı, hizmet birimi seçimini, rol yetkisini ve işlem mesajını kontrol edin.
+- Görsel reddedilirse dosya türünü, 5 MiB sınırını ve çözünürlüğü kontrol edin.
+- Rapor boşsa seçimleri ve mevcut sayfa filtresini kontrol edin.
+- Dil metni değişmiyorsa bulunduğunuz ekranın RESX mi JSON mu kullandığını kontrol edin.

@@ -118,7 +118,7 @@ Tamamlanan Tarih    : 30.12.2026 22:52
 Planlanan Tarih     : 22.12.2026 17:00
 Tamamlanan Tarih    : 24.12.2026 05:07
 
-UYGULAMA NOTLARI
+UYGULAMA NOTLARI 
 
 - Örnek projeyi yönergelerdeki yapısıyla tamamla. Kendi projen için uygularken işlemleri seçtiğin konuya ve veri yapısına uyarla.
 - Her geliştirme yönergesinden sonra projeyi derle ve ilgili ekranı dene.

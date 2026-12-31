@@ -1,0 +1,21 @@
+﻿Liste ve kayıt işlemleri
+
+Kapsam: /units, /units-simple, /requests, /requests-simple ve EF ekranlarındaki liste/form işlemleri. Ekranların gösterdiği filtre alanları birbirinden farklı olabilir.
+
+Adım-01: Filtrele — Ekranda bulunan alanlara ölçüt girip Filtrele düğmesini kullan. Talepler listesindeki ölçütler Id, başlık, açıklama, durum ve hizmet birimi alanlarını kapsar. Sonuç boşsa önce ölçütleri temizleyip yeniden listele.
+
+Adım-02: Sırala — SortField alanından sıralanacak sütunu, SortDirection alanından artan veya azalan yönü seç. Ekran listeyi seçime göre yeniden yükler.
+
+Adım-03: Sayfayı değiştir — PageSize alanından sayfa boyutunu seç. Previous ve Next düğmeleriyle sayfalar arasında gezin; sayfa özeti ve toplam kayıt sayısını kontrol et.
+
+Adım-04: Satır seç — Seçim kutusu bulunan tabloda rapora alınacak satırları işaretle. Toplu seçim yalnızca tabloda yüklenmiş mevcut sayfadaki kayıtları kapsar.
+
+Adım-05: Formla kayıt hazırla — Tablodaki New, Update veya Delete işlemini seç. Açılan formdaki alanları doldurup formun işlem düğmesiyle onayla. Formu Cancel/Kapat ile kapatırsan henüz onaylamadığın form değişikliği uygulanmaz.
+
+Adım-06: Tablo içinde düzenle — XTable ekranında New, Update veya Delete satır işlemlerini kullan. Bu işlemler tabloya bekleyen değişiklik ekleyebilir. Satırın Cancel düğmesiyle yalnız bekleyen değişikliği geri alabilirsin.
+
+Adım-07: Kaydet — Bekleyen satırları kontrol et ve tablonun Save/Kaydet düğmesine bas. Saklı yordam ekranlarında bazı formlar ApplyToList ile değişikliği listeye alır; ardından SaveToDatabase ile veritabanına gönderir. EF formu veya API formu kendi kayıt işlemini doğrudan tamamlar.
+
+Adım-08: İptal et — Bekleyen yeni satırı kaldırmak veya bekleyen güncellemeyi geri almak için satırdaki Cancel/İptal işlemini kullan. İptal, daha önce veritabanına kaydedilmiş değişikliği geri almaz.
+
+Adım-09: Sonucu izle — Başarı veya hata mesajını oku. Kaydetme başarılı olduğu hâlde liste yenilenemediyse kaydı yeniden göndermeden önce listeyi yenile. Kaydetmeden filtre, sayfa veya ekran değiştirmek bekleyen değişikliği kaybettirebilir.

@@ -1,0 +1,17 @@
+Öğrenci raporları
+
+İlgili ekran: Students Reports (/students-reports). Raporlar kayıtlı öğrenci bilgileriyle PDF ve CSV olarak oluşturulur.
+
+Adım-01: Öğrencileri listele — ID, ad, soyad, cinsiyet veya bölüm filtrelerini kullanıp Filtrele düğmesine bas. Sıralama alanı ve yönünü seç; sayfa boyutu ve sayfa düğmeleriyle rapora alacağın öğrencilere ulaş. Filtre veya sıralama değiştiğinde ilk sayfa yüklenir.
+
+Adım-02: Satır seç — Rapora alınacak öğrencilerin seçim kutularını işaretle. Başlıktaki toplu seçim düğmeleri yalnızca mevcut sayfadaki satırları kapsar.
+
+Adım-03: Seçimi kontrol et — Rapor mevcut sayfadaki seçili öğrencilerden, listedeki sırayla oluşur. Sayfa, filtre veya sıralama değişince seçim temizlenir. Liste yenilendiğinde yeniden seçim yap. Seçim yoksa rapor düğmeleri kullanılamaz.
+
+Adım-04: Önizle — Raporu göster düğmesine bas. PDF açılan pencerede görüntülenir. Pencereyi kapatarak öğrenci listesine dönebilirsin.
+
+Adım-05: İndir — PDF indir veya CSV indir düğmesine bas. Dosya students.pdf veya students.csv adıyla tarayıcının indirme konumuna kaydedilir.
+
+Adım-06: İçeriği doğrula — Öğrenci kimliği, ad, soyad ve bölüm bilgilerini kontrol et. PDF raporunda öğrenci resmi de yer alır. Başka bir ekranda yaptığın değişikliği kaydettikten sonra raporu yeniden oluştur.
+
+PDF önizlemesi açılmıyorsa PDF indir seçeneğini kullan. Rapor oluşturulamadı mesajında öğrenci seçimini kontrol et; sorun devam ederse mesajı yöneticiye bildir.

@@ -1,0 +1,26 @@
+# Git Komutları
+
+## Durumu kontrol etme
+git status
+git status --short
+
+## Değişiklikleri hazırlama
+git add <dosya-veya-klasor>
+git add .
+git diff --staged
+
+## Commit oluşturma
+git commit -m "Kısa açıklama"
+
+## Geçmişi ve farkları inceleme
+git log --oneline --decorate -10
+git diff
+
+## Branch işlemleri
+git branch --all
+git switch -c <branch-adi>
+git switch <branch-adi>
+
+## Uzak depoyla eşitleme
+git pull --rebase
+git push -u origin <branch-adi>

@@ -1,0 +1,15 @@
+﻿Talep sayısı grafikleri
+
+İlgili ekranlar: Requests Charts (JS) (/requests-charts-js) ve Requests Charts (ScottPlot) (/requests-charts-scottplot). İki ekran talep verilerinin toplu sayılarını gösterir.
+
+Adım-01: Grafik ekranını aç — Menüden Chart.js veya ScottPlot ekranını seç. Ekran verisini yükleyene kadar Loading/Yükleniyor göstergesi görülebilir.
+
+Adım-02: Görünümü seç — Column/Sütun görünümü talepleri hizmet birimine göre, Line/Çizgi görünümü aylık eğilimi, Pie/Pasta görünümü durum dağılımını gösterir. İki grafik ekranında da bu görünüm seçenekleri bulunur.
+
+Adım-03: Sayıları incele — Sütun grafiğinde hizmet birimi ve talep adedini, çizgide ay ve talep adedini, pastada talep durumlarını karşılaştır. Durum adları Alındı, İnceleniyor, Çözüldü ve Reddedildi olarak tanımlıdır.
+
+Adım-04: Yenile — Başka ekranda talep veya hizmet birimi değişikliği yaptıysan önce kaydet. Grafik ekranında Refresh/Yenile düğmesine basarak veriyi yeniden yükle.
+
+Adım-05: Sonucu kontrol et — Veri görünmüyorsa talep kayıtlarını, seçili A/B sitesini ve yenileme mesajını kontrol et. Chart.js ve ScottPlot aynı tür özet bilgileri farklı çizim bileşenleriyle sunar; grafik ekranları kayıt düzenleme formu değildir.
+
+Seçili talepler için PDF veya CSV almak üzere Requests Reports ekranını kullan.

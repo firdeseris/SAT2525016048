@@ -1,0 +1,17 @@
+Öğrenci resmi ve dosya seçimi
+
+İlgili ekran: Students Upload (/students-upload). SystemAdmin hesabı gerekir.
+
+Adım-01: Öğrenciyi hazırla — Öğrenciyi listede bul. Resim işlemi için öğrenci kaydedilmiş olmalı ve tabloda bekleyen değişiklik bulunmamalıdır. Önce kayıt işlemlerini kaydet veya iptal et.
+
+Adım-02: Resim penceresini aç — Satırın Resim seç sütunundaki düğmeye bas. Öğrencinin mevcut resmi veya varsayılan görsel görüntülenir.
+
+Adım-03: Dosya seç — PNG veya JPEG biçiminde tek bir resim seç. Dosya boyutu en çok 5 MiB (5 × 1024 × 1024 bayt), resmin piksel sayısı en çok 16 milyon olabilir. Seçimden çıkar düğmesiyle seçtiğin dosyayı kaldırabilirsin.
+
+Adım-04: Yöntemi seç ve kaydet — Normal gönderim yöntemini kullan veya Dosyayı API üzerinden gönder seçeneğini işaretle. Ardından Kaydet düğmesine bas. API işlemleri için oturum açılmış olmalıdır. Başarılı işlemden sonra listede öğrenci resmini kontrol et.
+
+Adım-05: Resmi kaldır — Resmi kaldır düğmesine bas. Kaldırma işlemini tamamlamak için Kaydet düğmesini kullan. Vazgeç, henüz kaydedilmemiş dosya seçimini veya kaldırma isteğini iptal eder.
+
+Adım-06: Sonucu kontrol et — Hata mesajında dosya biçimini, boyutunu ve oturumunu kontrol et. API yöntemi yeniden giriş istiyorsa çıkış yapıp tekrar giriş yap. Seçilen dosya, Kaydet işlemi tamamlanıncaya kadar öğrenci resmi olarak kaydedilmez. Bu ekran tek resim kabul eder; PDF yüklenmez.
+
+A ve B sitelerinin öğrenci resimleri ayrı tutulur. Bir sitedeki resmi diğerinde görmek için o sitede de resim işlemi yapmalısın.

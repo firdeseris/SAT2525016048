@@ -1,0 +1,21 @@
+Liste ve kayıt işlemleri
+
+Kapsam: Departments, Students, Students Modals ve Students Logs ekranlarındaki ortak tablo işlemleri. Simple ve EF ekranları, API formu ve yönetim ekranları için ilgili kılavuzu da oku.
+
+Adım-01: Filtrele — Aradığın alanları doldurup Filtrele düğmesine bas. Boş metin alanı veya Tümü seçeneği ilgili ölçütü sınırlamaz. ID alanında 2-7,12 gibi örnek biçimleri kullanarak aralık veya birden fazla kayıt arayabilirsin. EF ekranlarının ID filtresi tek bir sayısal değer alır.
+
+Adım-02: Sırala — Sıralama alanını ve yönünü seç. Seçimden sonra liste yenilenir.
+
+Adım-03: Sayfayı değiştir — Sayfa boyutunu seç; numaralar veya ilk, önceki, sonraki ve son sayfa düğmeleriyle gezin. Özet alanında sayfa ve toplam kayıt sayısını izle.
+
+Adım-04: Satır seç — Satırların seçim kutularını kullan. Başlıktaki düğmelerle yüklenmiş satırların tümünü seçebilir, seçimi kaldırabilir veya ters çevirebilirsin. Seçim yalnızca mevcut sayfadaki satırları kapsar.
+
+Adım-05: Formla kayıt hazırla — İşlemler sütunundaki Yeni, Güncelle veya Sil düğmesini kullan. Formdaki işlem düğmesi değişikliği listeye hazırlar. Kapat ile henüz listeye uygulanmamış form değişikliğinden vazgeçebilirsin.
+
+Adım-06: Tablo içinde düzenle — Üstteki Yeni düğmesiyle boş satır ekle. Satırdaki güncelleme işaretiyle alanları düzenle veya silme işaretiyle kaydı silinmek üzere hazırla. Başlıktaki toplu işlem düğmeleri seçili mevcut satırlara uygulanır.
+
+Adım-07: Kaydet — Bekleyen değişiklikleri kontrol edip tablonun Kaydet düğmesine bas. Formdan listeye alınan değişiklikler de bu işlemle kaydedilir. Modal veya loglu ekranda onay penceresi açılırsa işlemleri inceleyip onayla.
+
+Adım-08: İptal et — Bekleyen işlemin yanındaki İptal düğmesini kullan. Yeni satır listeden kaldırılır; mevcut kayıt özgün değerlerine döner. Toplu iptal seçili satırlara uygulanır. İptal, daha önce kaydedilmiş değişiklikleri geri almaz.
+
+Adım-09: Sonucu izle — Başarı veya hata mesajını oku. Kayıt tamamlandı; liste yenilenemedi mesajında kaydı yeniden göndermek yerine listeyi yenile. Kaydetmeden filtre, sıralama, sayfa veya ekran değiştirmek bekleyen değişiklikleri kaybettirebilir.

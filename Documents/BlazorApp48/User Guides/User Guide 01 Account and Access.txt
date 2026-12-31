@@ -1,0 +1,17 @@
+﻿Hesap ve erişim
+
+İlgili ekranlar: /Account/Login, /Account/Manage ve SystemAdmin için /manage/users. Yeni hesaplar yönetim ekranından oluşturulur.
+
+Adım-01: Hesabını edin — Kullanıcı adı ve ilk parola için SystemAdmin yetkili yöneticinle görüş. /Account/Register adresi kayıt formu sunmaz; /Account/Login sayfasına yönlendirir.
+
+Adım-02: Giriş yap — Sağ üstteki Login bağlantısını aç. UserName alanına kullanıcı adını, Password alanına parolanı gir. İstersen Remember me seçeneğini işaretle, ardından Login/Giriş yap düğmesine bas.
+
+Adım-03: Hesap durumunu kontrol et — Giriş yapılamıyorsa kullanıcı adını ve parolanı kontrol et. Hesap kilitli veya EmailConfirmed kapalıysa yöneticine başvur. Uygulama e-posta onay iletisi gönderen gerçek bir e-posta servisi kullanmaz.
+
+Adım-04: Hesap ayarlarını aç — Giriş yaptıktan sonra sağ üstteki kullanıcı menüsünü aç. /Account/Manage sayfası profil ve hesap yönetimi bağlantılarına götürür. Parola, e-posta ve iki aşamalı doğrulama işlemlerinde ilgili formdaki adımları izle.
+
+Adım-05: Parola yardımı al — Parolanı unuttuğunda SystemAdmin yöneticinden yardım iste. Projedeki IdentityNoOpEmailSender e-posta iletisi göndermez; Parolamı unuttum veya e-posta onay bağlantısının e-posta ulaştıracağını varsayma. Yönetici hesabı /manage/users içinden güncelleyebilir.
+
+Adım-06: Ekranlara eriş — Erişim reddedildi mesajında doğru A/B sitesinde ve doğru hesapla giriş yaptığını kontrol et. Gerekli menü veya rol izni için yöneticinle görüş. Bir bağlantının menüde gizlenmesi, sayfanın veya API'nin erişim kuralını tek başına belirlemez.
+
+Adım-07: Çıkış yap — İşin bittiğinde kullanıcı menüsündeki Logout düğmesine bas. A ve B sitelerinde ayrı oturum açtıysan her birinden ayrı çıkış yap.

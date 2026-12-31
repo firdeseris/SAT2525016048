@@ -1,0 +1,15 @@
+﻿EF kayıt ekranları
+
+İlgili ekranlar: EF ServiceUnits Simple (/ef_units), EF ServiceUnits Advanced (/ef_units_advanced), EF Requests Simple (/ef_requests_simple) ve EF Requests (/ef_requests).
+
+Adım-01: Ekran seç — EF menü grubundan hizmet birimi veya talep ekranını aç. Simple sürümleri filtre ve formu daha sade düzende gösterir; gelişmiş sayfalarda ortak filtre, sıralama, sayfalama ve tablo bileşenleri kullanılır.
+
+Adım-02: Listele — Ekranda bulunan ölçütleri girip Filter/Filtrele düğmesine bas. SortField, SortDirection ve PageSize alanlarıyla sıralama ve sayfa boyutunu değiştir. Previous ve Next düğmeleriyle gezin.
+
+Adım-03: Kayıt ekle — New/Yeni düğmesiyle formu aç. Hizmet biriminde Name alanını gir. Talepte Title, Description, Status ve ServiceUnit alanlarını doldur. Zorunlu alanlar için form doğrulamasını izle.
+
+Adım-04: Kaydet — Formdaki Save/Kaydet düğmesi EF işlemini tamamlar ve listeyi yeniler. EF formundan sonra saklı yordam ekranındaki SaveToDatabase adımı kullanılmaz.
+
+Adım-05: Güncelle veya sil — Satırdaki Update/Güncelle ya da Delete/Sil işlemini seç. Formda değişikliği onayla veya silmeyi tamamla. Hizmet birimi silme, CASCADE ilişkisi nedeniyle bağlı talepleri de silebilir.
+
+Adım-06: Karşılaştır — EF ekranları aynı BlazorApp48 veritabanındaki hizmet birimi ve talep kayıtlarını kullanır. Bir ekranda kaydedilen değişikliği diğer ekranda görmek için listeyi yeniden yükle.

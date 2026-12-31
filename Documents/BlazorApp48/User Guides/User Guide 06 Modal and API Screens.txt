@@ -1,0 +1,17 @@
+﻿Modal pencereler ve API ekranı
+
+İlgili ekranlar: Requests (/requests), Requests Modals (/requests-modals) ve Requests API (/requests-api). Bu yollar aynı talepler bileşenine gider. RequestsController oturum açmış kullanıcı gerektirir; UI üzerindeki form CRUD işlemleri SystemAdmin rolüne açıktır.
+
+Adım-01: Talep modalını aç — Talepler ekranında New/Yeni, Update/Güncelle veya Delete/Sil işlemini seç. Form sayfa üzerinde modal pencere olarak açılır. Kayıt, güncelleme ve silme formu API servisini kullanır.
+
+Adım-02: Modal değişikliğini kaydet — Talep alanlarını doldur veya değiştir. Formdaki Save/Kaydet ya da Delete/Sil düğmesi işlemi API üzerinden tamamlar ve listeyi yeniler. Modal form için ayrıca tablo Save düğmesine basılmaz.
+
+Adım-03: Bekleyen tablo değişikliğini tamamla — Tabloda inline işlemle hazırlanmış değişiklik varsa modal formu açmadan önce tablonun Save/Kaydet düğmesine bas veya değişikliği Cancel/İptal ile kaldır. Bekleyen değişiklik varken modal form yeni işlem başlatmaz.
+
+Adım-04: API ekranını aç — Yetkili hesabınla /requests-api veya /requests-modals adresini aç. Filtre, sıralama ve sayfalama alanlarıyla talep listesini düzenle. Liste istekleri için oturum açmış olmalısın.
+
+Adım-05: API güncelleme veya silme yap — Modal formda kaydı seç, alanları güncelle veya Delete işlemini başlatıp onayla. API hata mesajı görünürse işlem başarılı varsayma; listeyi yenileyip kaydın mevcut durumunu kontrol et.
+
+Adım-06: Doğrudan HTTP rotalarını bil — Talep işlemleri GET /api/requests, GET /api/requests/{id}, POST /api/requests/query, POST /api/requests, PUT /api/requests/{id}, DELETE /api/requests/{id} ve POST /api/requests/batch rotalarını kullanır. Birim seçenekleri GET /api/requests/units rotasındadır.
+
+Adım-07: Görsel rotası yetkisini kontrol et — POST /api/requests/{id}/image talep görseli API işlemidir ve SystemAdmin rolü ister. API yanıtında yetki veya bağlantı hatası varsa tekrar göndermeden önce girişini, rolünü ve talep listesindeki son durumu kontrol et.

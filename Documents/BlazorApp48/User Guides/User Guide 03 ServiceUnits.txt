@@ -1,0 +1,15 @@
+﻿Hizmet birimi yönetimi
+
+İlgili ekranlar: Hizmet Birimleri (/units), Hizmet Birimleri Simple (/units-simple), EF Simple (/ef_units) ve EF gelişmiş (/ef_units_advanced). Aynı site içindeki ekranlar aynı hizmet birimi kayıtlarını kullanır.
+
+Adım-01: Hizmet birimlerini bul — Menüden /units veya /units-simple ekranını aç. Id ya da birim adıyla filtrele; sıralama ve sayfalama alanlarıyla aradığın kayda ulaş.
+
+Adım-02: Hizmet birimi oluştur — New/Yeni işlemini aç ve Name/Birim adı alanını doldur. Ad zorunludur ve 1–100 karakter olmalıdır. Id veritabanında oluşturulur.
+
+Adım-03: Değişikliği kaydet — /units ekranında formdaki işlemle değişikliği listeye uygula, ardından tablonun Save/Kaydet düğmesine bas. /units-simple ekranında ApplyToList ile listeye alıp SaveToDatabase/Veritabanına kaydet düğmesini kullan. EF ekranlarında formun Save düğmesi kaydı doğrudan tamamlar.
+
+Adım-04: Hizmet birimini güncelle — Satırdaki Update/Güncelle işlemini aç, birim adını değiştir ve formu onayla. Saklı yordam ekranında listeye alınan değişikliği ayrıca kaydet; EF ekranında form onayı yeterlidir.
+
+Adım-05: Hizmet birimini sil — Delete/Sil işlemini seçip onayla. Birim silindiğinde FK_ServiceRequest_ServiceUnit ilişkisi CASCADE davranışıyla o birime bağlı talepleri de silebilir. Silmeden önce bağlı talepleri ve bu etkinin kabul edilebilir olup olmadığını kontrol et.
+
+Adım-06: Sonucu kontrol et — Hatalı bekleyen işlemi kaydetmeden Cancel/İptal ile kaldır. Kaydedilmiş değişikliği başka hizmet birimi ekranında görmek için listeyi yenile. EF Simple ekranı, filtre ve form işlemlerini daha sade düzende gösterir.

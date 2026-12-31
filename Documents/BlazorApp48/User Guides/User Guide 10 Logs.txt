@@ -1,0 +1,15 @@
+﻿İşlem kayıtları ve log inceleme
+
+İlgili ekranlar: Requests Logs (/requests-logs), FileLogs (/logs_file), DatabaseLogs (/logs_db) ve TriggerLogs (/logs_trigger). Menüde görünmeleri hesabın ve menü izinlerinin ayarlarına bağlıdır.
+
+Adım-01: Talep işlemi yap — /requests ekranında talep listele veya kayıt işlemi başlat. Tamamlanan talep API form işlemleri uygulama loguna yazılır. Tablodaki bekleyen değişiklikleri Save/Kaydet ile gönder.
+
+Adım-02: Log türünü seç — FileLogs dosyaya yazılan uygulama kayıtlarını, DatabaseLogs dbo.Logs tablosundaki kayıtları, TriggerLogs dbo.Logs_Trigger tablosundaki veritabanı tetikleyici kayıtlarını gösterir. Requests Logs ekranı talep işlemleri için ayrı liste sunar.
+
+Adım-03: Tarih aralığı ver — Başlangıç ve bitiş tarih alanlarını seçip ekrandaki yükleme/listeleme düğmesine bas. Log listesinin boş olması seçilen aralıkta kayıt olmayabileceği anlamına gelir.
+
+Adım-04: Saatleri yorumla — Ekranda gösterilen zaman ve tarih aralığını kontrol et. Farklı kaynakların kayıt biçimi ve alanları aynı olmayabilir; dosya, uygulama veritabanı ve trigger kayıtlarını birbirinin yerine değerlendirme.
+
+Adım-05: Kayıtları incele — İşlem, mesaj, kullanıcı ve zaman gibi gösterilen sütunları oku. Bu ekranlar logları incelemek içindir; log satırlarını düzenleme veya silme işlemi sunmaz.
+
+Adım-06: Kayıt yoksa kontrol et — Tarih aralığını, seçili A/B sitesini ve doğru log ekranını kontrol et. Okuma hatası mesajı varsa ekran adresi ve mesajla yöneticine başvur. Log içeriklerini paylaşırken hassas bilgileri dışarı aktarma.

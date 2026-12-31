@@ -1,0 +1,17 @@
+﻿Talep görseli ve dosya işlemleri
+
+İlgili ekranlar: Talepler (/requests) içindeki UploadOrChooseImage satır düğmesi ve Requests Upload (/requests-upload). Genel dosya uç noktası /api/files adresindedir; kaynakta bu uç nokta için ayrı bir yükleme sayfası yoktur.
+
+Adım-01: Talebi hazırla — Görseli bağlayacağın talep kayıtlı olmalı. Talepler tablosunda bekleyen değişiklik varsa önce Save/Kaydet veya Cancel/İptal ile tamamla. /requests ekranında görsel düğmesi kayıtlı talepte ve uygun yetkide kullanılabilir.
+
+Adım-02: Görsel penceresini aç — Talep satırındaki UploadOrChooseImage düğmesine veya /requests-upload ekranındaki görsel düğmesine bas. Modalda talebin başlığı ve mevcut resmi gösterilir; resim yoksa varsayılan görsel görünür.
+
+Adım-03: Dosya seç — Tek PNG, JPG veya JPEG resmi seç. Talep görseli ekranı tek dosya kabul eder. Dosya en çok 5 MiB, görsel boyutu en çok 16 milyon piksel olmalıdır. Sunucu geçerli görseli PNG olarak yeniden kodlar.
+
+Adım-04: Gönderim biçimini seç ve kaydet — Upload Through API seçeneği başlangıçta açıktır. API modu için SystemAdmin yetkisi gerekir. Gerekiyorsa bu seçeneği kapatıp doğrudan gönderim yöntemini kullan. Save/Kaydet ile yükleme ve talep görsel yolu güncellemesini tamamla.
+
+Adım-05: Resmi kaldır — Remove Attachment Image düğmesine bas. Ekran kaldırma işleminin kaydetme sonrasında yapılacağını bildirir. Save ile onayla; Cancel ile kaydedilmemiş yükleme veya kaldırma isteğinden vazgeç.
+
+Adım-06: Genel dosya API sınırını bil — Yetkili HTTP istemcileri /api/files uç noktasına PNG, JPEG veya PDF gönderebilir ya da yönetilen dosyayı silebilir. Uç nokta dosya başına 5 MiB sınırı uygular. Bu uç noktaya karşılık gelen bağımsız kullanıcı yükleme ekranı yoktur; talep görseli ekranı yalnız PNG/JPEG kabul eder.
+
+Hata mesajında dosya türünü, boyutunu, çözünürlüğü, oturumu ve API rolünü kontrol et. Görsel yolu güncellendikten sonra ekranda eski resim görünürse listeyi yenile; aynı yüklemeyi tekrar başlatmadan önce kaydın son durumuna bak.

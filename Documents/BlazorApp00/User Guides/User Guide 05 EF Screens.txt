@@ -1,0 +1,15 @@
+EF kayıt ekranları
+
+İlgili ekranlar: EF Departments (Simple) (/ef_departments_simple), EF Students (Simple) (/ef_students_simple), (EF) Departments (/ef_departments) ve (EF) Students (/ef_students).
+
+Adım-01: Ekran seç — EF menü grubundan bölüm veya öğrenci ekranını aç. Simple sürümleri sade bir görünüm, diğer EF ekranları ortak filtre, sıralama, sayfalama ve tablo düzeni sunar.
+
+Adım-02: Listele — Filtre alanlarını doldurup Listele veya Filtrele düğmesine bas. Sıralama alanı, yön ve sayfa boyutuyla listeyi düzenle. ID filtresine tek bir sayısal değer gir.
+
+Adım-03: Kayıt ekle — Yeni düğmesiyle formu aç. Bölüm için ad; öğrenci için ad, soyad, cinsiyet ve bölüm alanlarını doldur. Bölüm adı, öğrenci adı ve öğrenci bölüm seçimi zorunludur.
+
+Adım-04: Kaydet — Formdaki Kaydet düğmesi kaydı doğrudan tamamlar ve listeyi yeniler. Bu formdan sonra ayrıca tablo Kaydet işlemi yapılmaz.
+
+Adım-05: Güncelle veya sil — Satırdaki işlemi seç. Formdaki Kaydet veya Sil düğmesiyle onayla. Formu kapatmak henüz onaylanmamış işlemden vazgeçer. Bölüm silindiğinde bağlı öğrenciler de silinir; korumak istediğin öğrencileri önce başka bölüme taşıyıp kaydet.
+
+Adım-06: Karşılaştır — EF ve diğer kayıt ekranları aynı sitedeki bölüm ve öğrenci kayıtlarını kullanır. Bir ekranda kaydettiğin değişikliği diğerinde görmek için listeyi yeniden yükle.

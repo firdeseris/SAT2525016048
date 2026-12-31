@@ -1,0 +1,17 @@
+﻿Menü ve erişim izinleri
+
+İlgili ekran: NavMenu (/manage/nav-menu-items). Bu ekran SystemAdmin yetkili kullanıcı içindir.
+
+Adım-01: Menü kaydı aç — NewMenu ile yeni kayıt oluştur veya satırdaki Edit düğmesine bas. Title menü başlığı, Group grup adı, URL sayfa adresidir. Yalnız uygulamada bulunan geçerli bir route kullan.
+
+Adım-02: Görünümü düzenle — Icon, Color ve Order alanlarını ayarla. Order değeri menü sırasını belirler. ShowInMenu işareti bağlantının menüde görünüp görünmeyeceğini belirler.
+
+Adım-03: Erişimi belirle — Public işaretliyse sayfa anonim erişime açılır ve AllowedRoles seçimi kapatılır. Public kapalıyken AllowedRoles boşsa giriş yapmış kullanıcılar erişebilir; rol seçildiyse rollerden en az biri gerekir. SystemAdmin menü erişimi her zaman korunur. Sayfanın kendi işlem/API izinleri ayrıca geçerlidir.
+
+Adım-04: Listeye uygula — Menü formunda ApplyToList ile değişikliği geçici listeye al. Cancel ile modal değişikliğini iptal et. Bu adım tek başına kalıcı dosyayı güncellemez.
+
+Adım-05: Kalıcı kaydet — SaveAll ile listeye alınan ekleme, düzenleme ve silmeleri kaydet. Refresh kayıtlı listeyi yeniden yükler; kaydedilmemiş düzenlemeleri bırakır.
+
+Adım-06: Korunan bağlantıları kontrol et — Yönetim rotaları NavMenuService tarafından korunan URL’lerdir. Bazı korunan öğelerin URL ve erişim seçenekleri değiştirilemez, Delete düğmesi devre dışı olabilir. Aynı URL’yi birden fazla menü kaydına ekleme.
+
+Adım-07: Erişimi doğrula — ShowInMenu yalnızca menü görünürlüğünü etkiler. Sayfa rotası ve API erişimi için ilgili authorization/rol denetimleri geçerlidir. Yeni menü kaydında var olmayan route kullanma; kayıt sonrası hedef sayfayı yetkili ve kısıtlı hesaplarla kontrol et.

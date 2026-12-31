@@ -1,0 +1,47 @@
+﻿BlazorApp48 — Uygulama kullanım kılavuzu
+
+Bu kılavuzlar, BlazorApp48 Belediye Talep ve Şikayet Takip Sistemi kullanıcıları ve yöneticileri içindir. Hizmet birimi ve talep işlemleri, EF ekranları, modal ve API akışları, talep görselleri, PDF/CSV raporları, grafikler, loglar ve yönetim ekranları birlikte açıklanır. Görünen metinler seçili dile göre değişebilir.
+
+Adım-01: Uygulamayı aç — Geliştirme ortamında HTTPS adresi https://localhost:7248, HTTP adresi http://localhost:5248 olur. A ve B yerel yayınları http://localhost:8481 ve http://localhost:8482 adreslerinde çalışır.
+
+Adım-02: Giriş yap — Sağ üstteki Login bağlantısını aç. Kullanıcı adını ve parolanı yöneticinden al. Girişten sonra kullanıcı menüsünden hesap ayarlarına ulaşabilir, Logout ile çıkış yapabilirsin. /Account/Register yeni kayıt formu açmaz; giriş sayfasına yönlendirir.
+
+Adım-03: Menüden ekran seç — Sol menü hesabına ve menü ayarlarına açık ekranları gösterir. Üst çubuktaki menü düğmesiyle paneli açıp kapat. Kullanıcı, rol, menü ve dil yönetimi SystemAdmin yetkisi ister. API formu ve API üzerinden talep görseli işlemleri de SystemAdmin ile sınırlandırılmıştır.
+
+Adım-04: İş sırasını izle — Önce Hizmet Birimleri ekranında kayıt oluştur, sonra talepleri bu birimlere bağla. Taleplerde başlık, açıklama, durum ve birim bilgisini kullan. Rapor ve grafik ekranlarında kaydedilmiş talepleri incele.
+
+Adım-05: Kaydetme biçimini kontrol et — /units ve /requests-simple gibi saklı yordam ekranlarında form değişikliğini önce listeye uygula, sonra Kaydet veya Veritabanına kaydet düğmesiyle gönder. EF ekranlarında form onayı veritabanı işlemini tamamlar. /requests sayfasındaki yetkili modal formu API üzerinden kaydeder; tabloda bekleyen değişiklik varsa önce kaydet veya iptal et.
+
+Adım-06: Siteyi kontrol et — A ve B yayınlarında portlar, veritabanları ve dosya alanları ayrıdır. A yayını 8481 portunu ve BlazorApp48 veritabanını; B yayını 8482 portunu ve BlazorApp48B veritabanını kullanır. Bir sitedeki değişiklik diğerine kendiliğinden aktarılmaz.
+
+Adım-07: Sonucu doğrula — İşlem mesajını oku. Başka ekranda yapılan kaydı görmek için ilgili listeyi yenile. Bekleyen değişikliği kaydetmeden sayfa değiştirme; vazgeçeceksen formdaki Cancel veya satırdaki iptal işlemini kullan.
+
+Kılavuz dosyaları
+
+User Guide 01 Account and Access.txt — Hesap, giriş, hesap ayarları ve erişim.
+
+User Guide 02 List and Record Operations.txt — Filtre, sıralama, sayfalama, seçim ve bekleyen değişiklikler.
+
+User Guide 03 ServiceUnits.txt — Hizmet birimi kayıtları ve Simple ekranı.
+
+User Guide 04 Requests.txt — Talep kayıtları, durum, hizmet birimi ve silme.
+
+User Guide 05 EF Screens.txt — EF ile çalışan birim ve talep ekranları.
+
+User Guide 06 Modal and API Screens.txt — Talep modalı ve API işlemleri.
+
+User Guide 07 Images and Files.txt — Talep görseli yükleme/kaldırma ve dosya API sınırı.
+
+User Guide 08 Reports.txt — Seçili talepler için PDF ve CSV.
+
+User Guide 09 Charts.txt — Chart.js ve ScottPlot talep grafikleri.
+
+User Guide 10 Logs.txt — Talep, dosya, veritabanı ve trigger logları.
+
+User Guide 11 Users and Roles.txt — SystemAdmin için kullanıcı ve rol işlemleri.
+
+User Guide 12 Navigation and Permissions.txt — Menü kayıtları ve erişim izinleri.
+
+User Guide 13 Languages.txt — RESX/JSON dil seçimi ve JSON çeviri yönetimi.
+
+User Guide 14 Examples and Troubleshooting.txt — Örnek ekranlar ve sık karşılaşılan durumlar.

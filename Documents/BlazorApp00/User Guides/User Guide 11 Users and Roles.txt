@@ -1,0 +1,19 @@
+Kullanıcı ve rol yönetimi
+
+İlgili ekran: UsersAndRoles (/manage/users). Bu kılavuz SystemAdmin yetkili kullanıcı içindir. Öğrenci hesapları da bu ekrandan oluşturulur; kullanıcı ve rol formları pencere içinde açılır.
+
+Adım-01: Kullanıcıyı bul — UserNameOrEmail alanına kullanıcı adı veya e-posta yazıp SearchAndRefresh düğmesine bas. Previous ve Next ile sayfalar arasında gezin. Active kullanılabilir hesabı, Locked kilitli hesabı, EmailNotConfirmed e-posta onayı bulunmayan hesabı gösterir.
+
+Adım-02: Hesap oluştur — NewUser düğmesine bas. UserName, Email ve Password alanlarını doldur. Hesabın giriş yapabilmesi için EmailConfirmed seçeneğini işaretle ve AccountLocked seçeneğini kapalı tut. Save ile kaydet; Cancel ile vazgeç. Kullanıcıya girişte kullanacağı kullanıcı adını ve ilk parolasını ilet.
+
+Adım-03: Hesabı güncelle — Satırdaki Edit düğmesine bas. Parolayı korumak için Password alanını boş bırak; yeni parola belirlemek için bu alanı doldur. EmailConfirmed onayı ve AccountLocked kilidini gerektiğinde düzenle. Kendi hesabını güncellediğinde yeniden giriş yapman istenebilir.
+
+Adım-04: Rolleri yönet — Üstteki Roles düğmesiyle rol penceresini aç. Add ile rol oluştur, Edit ve Save ile adını değiştir. Delete işlemini Yes ile onayla veya No ile iptal et.
+
+Adım-05: Kullanıcıya rol ata — Kullanıcı satırındaki Roles düğmesine bas. Rolleri işaretleyip Save ile kaydet. Ekranları kullanması gereken kişiye uygun rolleri ata; SystemAdmin yönetim ekranlarına da erişim verir.
+
+Adım-06: Kullanıcı sil — Satırdaki Delete işlemini seçip onayla. Kendi hesabını silemez, kilitleyemez veya kendi e-posta onayını kaldıramazsın. Kendi SystemAdmin rolünü de kaldıramazsın.
+
+Adım-07: Rol sınırlarını kontrol et — SystemAdmin rolü değiştirilemez veya silinemez. Kullanıcıya atanmış rolün adı değiştirilemez ve rol silinemez. Menü izinlerinde kullanılan roller için önce ilgili menü izinlerini düzenle.
+
+Kullanıcı ve rol pencerelerindeki Save işlemleri doğrudan kaydeder; ayrıca SaveAll işlemi yapılmaz.

@@ -1,0 +1,17 @@
+Modal pencereler ve API ekranı
+
+İlgili ekranlar: Students Modals (/students-modals) ve Students API (/students-api). Students API ekranı SystemAdmin yetkisi gerektirir. API işlemleri için oturum açılmış olmalıdır.
+
+Adım-01: Modal öğrenci formunu aç — Students Modals ekranında Yeni, Güncelle veya Sil işlemini seç. Öğrenci formu sayfanın üzerinde bir pencere olarak açılır.
+
+Adım-02: Modal değişikliğini kaydet — Formu doldurup işlem düğmesine bas. Pencere kapandığında değişiklik tabloya hazırlanır. Tablonun Kaydet düğmesine bas; açılan onay penceresinde işlemleri kontrol edip onayla. Formu Kapat ile henüz listeye uygulanmamış değişiklikten vazgeçebilirsin.
+
+Adım-03: Hızlı ekle — Ad ile hızlı ekle düğmesine basıp 1–50 karakterlik öğrenci adını gir. Açılan formda bölüm ve diğer bilgileri tamamla. Formu onayladıktan sonra tablodan kaydet.
+
+Adım-04: API ekranını aç — SystemAdmin hesabıyla Students API ekranına gir. Filtre, sıralama ve sayfalama alanlarıyla öğrenci listesini düzenle.
+
+Adım-05: API formunu onayla — Yeni, Güncelle veya Sil formunun işlem düğmesi kaydı API üzerinden tamamlar. Başarılı işlemden sonra pencere kapanır ve liste yenilenir. Formdan tamamlanan bu işlem için ayrıca tablo Kaydet düğmesine basılmaz.
+
+Adım-06: Tablo içi API işlemlerini tamamla — API ekranında doğrudan tabloda hazırladığın ekleme, güncelleme ve silmeleri tablonun Kaydet düğmesiyle gönder. API formunu açmadan önce bekleyen tablo değişikliklerini kaydet veya iptal et.
+
+Adım-07: Hata mesajını kontrol et — Yeniden giriş yapın mesajı görünürse çıkış yapıp tekrar giriş yap. Bağlantı veya yetki hatasında işlemin sonucunu kontrol et. Yeni kayıt isteğini tekrar göndermeden önce öğrencinin kaydedilip kaydedilmediğini listeden doğrula. Erişim sorunu devam ederse yöneticiye ekran adresini ve mesajı bildir.

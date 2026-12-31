@@ -1,0 +1,15 @@
+﻿Talep yönetimi
+
+İlgili ekranlar: Requests (/requests, /requests-modals, /requests-api), Requests Simple (/requests-simple), EF Requests (/ef_requests) ve EF Requests Simple (/ef_requests_simple). Talep kaydı bir ServiceUnit kaydına bağlanır.
+
+Adım-01: Talebi bul — Id, Title/Başlık, Description/Açıklama, Status/Durum veya ServiceUnit/Hizmet Birimi ölçütlerini kullan. Filtrele, sırala ve sayfalama kontrolleriyle kaydı bul.
+
+Adım-02: Talep oluştur — New/Yeni işlemini aç. Title zorunludur ve 1–120 karakter; Description zorunludur ve 1–2000 karakter olmalıdır. Hizmet birimi seç. Durum seçenekleri Alındı, İnceleniyor, Çözüldü ve Reddedildi değerleridir.
+
+Adım-03: Talebi kaydet — /requests ekranındaki form işlemleri modal açar ve API üzerinden kaydeder; form CRUD işlemleri için SystemAdmin rolü gerekir. /requests-simple ekranında ApplyToList ile listeye al, sonra SaveToDatabase ile SQL veritabanına kaydet. EF ekranlarında form onayı doğrudan kaydeder.
+
+Adım-04: Talebi güncelle — Mevcut talepte Update/Güncelle işlemini seç. Başlık, açıklama, durum veya hizmet birimini değiştir. Modal API formunda Save/Kaydet ile işlemi tamamla; Simple saklı yordam ekranında listeye uyguladıktan sonra veritabanına kaydet.
+
+Adım-05: Talebi sil — Delete/Sil işlemini seç. Modal/API formunda silmeyi onayla; Simple ekranda silinecek satırı hazırla ve SaveToDatabase ile gönder. Talep silme kalıcıdır. Hizmet birimi silme işlemi bağlı talepleri de etkileyebileceği için birim kılavuzundaki uyarıyı dikkate al.
+
+Adım-06: Sonucu doğrula — İşlem mesajını kontrol et ve listeyi yenile. API formunda kayıt doğrudan tamamlanır; tablo içinde bekleyen değişiklik varsa modal formu açmadan önce kaydet veya iptal et. Başka sitede yapılan değişiklik bu A/B örneğine otomatik gelmez.

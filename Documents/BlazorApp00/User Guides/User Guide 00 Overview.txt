@@ -1,0 +1,47 @@
+BlazorApp00 — Uygulama kullanım kılavuzu
+
+Bu kılavuzlar, tamamlanmış BlazorApp00 uygulamasını kullanacak öğrenciler ve yöneticiler içindir. Bölüm ve öğrenci işlemleri, EF ekranları, modal pencereler, API ekranı, resim yükleme, raporlar, grafikler, loglar ve yönetim ekranları birlikte ele alınır. Ekranlarda görünen düğme ve alan adları kullanılmıştır; dil veya menü düzeni değiştirildiğinde bazı başlıklar farklı görünebilir.
+
+Adım-01: Uygulamayı aç — Öğretmenin veya yöneticinin verdiği adresi tarayıcıda aç. Yerel uygulama adresi https://localhost:7200, A ve B yayın adresleri http://localhost:8001 ve http://localhost:8002 olur.
+
+Adım-02: Giriş yap — Sağ üstteki Login bağlantısını kullan. Kullanıcı adını ve parolanı yöneticinden al. Girişten sonra kullanıcı adına tıklayarak hesap ayarlarına, Logout düğmesiyle çıkış işlemine ulaşabilirsin.
+
+Adım-03: Menüden ekran seç — Sol menü hesabına açık ekranları gösterir. Üst çubuktaki ☰ düğmesiyle menüyü açıp kapat. Kullanıcı, menü ve dil yönetimi ile API ve resim yükleme ekranları SystemAdmin yetkisi gerektirir. Log ekranları da başlangıç menü ayarlarında bu role ayrılmıştır.
+
+Adım-04: İş sırasını izle — Önce bölümleri oluştur, sonra öğrencileri bu bölümlere bağla. Rapor ve grafik ekranlarında kaydedilmiş kayıtları incele. Aynı sitedeki farklı bölüm ve öğrenci ekranları aynı veriler üzerinde çalışır.
+
+Adım-05: Kaydetme biçimini kontrol et — Departments, Students, Simple, modal ve loglu kayıt ekranlarında değişiklik önce listeye hazırlanır; ardından tablonun Kaydet veya Veritabanına kaydet düğmesine basılır. EF ekranları ve API formu kaydı form onayıyla tamamlar. Menü ve dil yönetiminde listeye alınan değişiklikler ayrıca topluca kaydedilir.
+
+Adım-06: Siteyi kontrol et — Üstteki BlazorApp00-A veya BlazorApp00-B başlığı hangi yayını kullandığını gösterir. İki yayının kayıtları, menüleri, çevirileri, resimleri ve oturumları ayrıdır. Birindeki değişiklik diğerine kendiliğinden aktarılmaz.
+
+Adım-07: Sonucu doğrula — İşlem mesajını oku. Başka bir ekranda yapılan kaydı görmek için açık listeyi yenile. Kaydedilmemiş değişiklikleri bırakmadan önce kaydet veya iptal et.
+
+Kılavuz dosyaları
+
+User Guide 01 Account and Access.txt — Hesap edinme, giriş, hesap ayarları ve erişim.
+
+User Guide 02 List and Record Operations.txt — Filtre, sıralama, sayfalama, seçim ve bekleyen değişiklikler.
+
+User Guide 03 Departments.txt — Bölüm kayıtları ve Simple ekranı.
+
+User Guide 04 Students.txt — Öğrenci kayıtları ve Simple ekranı.
+
+User Guide 05 EF Screens.txt — Simple ve ortak bileşenli EF ekranları.
+
+User Guide 06 Modal and API Screens.txt — Modal pencereler, hızlı ekleme ve API ekranı.
+
+User Guide 07 Images and Files.txt — Öğrenci resmi seçme, yükleme ve kaldırma.
+
+User Guide 08 Reports.txt — Seçili öğrenciler için PDF ve CSV.
+
+User Guide 09 Charts.txt — ChartJS ve ScottPlot grafik ekranları.
+
+User Guide 10 Logs.txt — İşlem kayıtları ve tarih aralığıyla inceleme.
+
+User Guide 11 Users and Roles.txt — Yönetici için kullanıcı ve rol işlemleri.
+
+User Guide 12 Navigation and Permissions.txt — Yönetici için menü düzeni ve erişim izinleri.
+
+User Guide 13 Languages.txt — Dil seçimi ve yönetici için çeviri işlemleri.
+
+User Guide 14 Examples and Troubleshooting.txt — Örnek ekranlar ve sık karşılaşılan durumlar.

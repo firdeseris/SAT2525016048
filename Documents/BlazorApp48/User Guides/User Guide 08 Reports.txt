@@ -1,0 +1,15 @@
+﻿Talep raporları
+
+İlgili ekranlar: Requests Reports (/requests-reports) ve Requests (/requests) araç çubuğundaki rapor işlemleri. Rapor seçili talep alanlarından PDF ve CSV üretir.
+
+Adım-01: Talepleri listele — /requests-reports ekranında Id, Title, Description, Status veya ServiceUnit ölçütlerini kullanıp filtrele. Sıralama ve sayfa boyutuyla rapora alacağın kayıtları bul.
+
+Adım-02: Satır seç — Raporlanacak talep satırlarının seçim kutularını işaretle. Toplu seçim yalnız mevcut sayfada görünen kayıtları kapsar.
+
+Adım-03: Seçimi kontrol et — Rapor seçili taleplerden oluşturulur. Filtre veya sayfa değişiminden sonra ekrandaki seçimleri yeniden kontrol edip gerekirse tekrar seç. Hiç kayıt seçilmediyse rapor düğmeleri devre dışıdır.
+
+Adım-04: Önizle — Show Report/Raporu Göster düğmesine bas. PDF önizlemesi modal pencerede açılır. Pencereyi kapatıp listeye dönebilirsin.
+
+Adım-05: İndir — Download PDF/PDF İndir veya Download CSV/CSV İndir düğmesini seç. Tarayıcı dosyayı requests.pdf ya da requests.csv adıyla indirir.
+
+Adım-06: İçeriği doğrula — Talep Id, başlık, açıklama ve hizmet birimi bilgisini kontrol et. Beklediğin kayıt yoksa mevcut sayfayı ve seçim kutularını kontrol edip raporu yeniden oluştur.

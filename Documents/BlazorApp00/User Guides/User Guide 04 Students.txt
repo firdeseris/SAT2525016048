@@ -1,0 +1,17 @@
+Öğrenci yönetimi
+
+İlgili ekranlar: Students (/students) ve Students (Simple) (/students-simple). Aynı sitedeki EF, modal, loglu ve API öğrenci ekranları da bu kayıtlar üzerinde çalışır.
+
+Adım-01: Öğrenciyi bul — ID, ad, soyad, cinsiyet veya bölüm filtrelerini kullan. Listeyi filtrele, sırala ve sayfalar arasında gezin.
+
+Adım-02: Öğrenci oluştur — Yeni işlemini aç. Ad, soyad ve cinsiyet bilgilerini girip bölüm seç. Ad zorunludur ve 1–50 karakter olmalıdır; bölüm seçimi de zorunludur. Bölüm listesi boşsa önce bölüm oluşturup kaydet.
+
+Adım-03: Öğrenciyi kaydet — Students ekranında formdaki işlem düğmesiyle değişikliği listeye al; ardından tablonun Kaydet düğmesine bas. Simple ekranında sırasıyla Listeye uygula ve Veritabanına kaydet düğmelerini kullan.
+
+Adım-04: Bilgileri güncelle — Satırdaki Güncelle işlemiyle öğrenci bilgilerini düzenle. Formu onayladıktan sonra listeye alınan değişikliği ayrıca kaydet.
+
+Adım-05: Öğrenciyi sil — Satırı silinmek üzere hazırla. Yanlış satır seçtiysen kaydetmeden İptal düğmesini kullan; doğruysa kaydet ve sonucu kontrol et.
+
+Adım-06: Öğrenci resmini düzenle — Resim yükleme veya kaldırma işlemi için SystemAdmin hesabıyla Students Upload ekranını kullan. Adımlar User Guide 07 Images and Files.txt dosyasındadır.
+
+Kaydedilmiş bir değişikliği başka öğrenci ekranında görmek için o listeyi yenile. A ve B sitelerindeki kayıtlar birbirinden ayrıdır.

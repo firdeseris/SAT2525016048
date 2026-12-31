@@ -1,0 +1,21 @@
+﻿Örnek ekranlar ve sık karşılaşılan durumlar
+
+İlgili ekranlar: Home (/), Counter (/counter), Weather (/weather) ve Auth (/auth).
+
+Adım-01: Ana sayfayı incele — Home ekranındaki RESX/JSON örnek alanlarında çeviri ve bileşen davranışlarını gözlemle. Bu sayfadaki örnek alanları hizmet birimi veya talep kaydı değildir.
+
+Adım-02: Sayacı kullan — Counter ekranındaki artırma düğmesine bas. Sayaç değerinin değişmesi belediye kayıtlarında değişiklik yapmaz.
+
+Adım-03: Hava durumu örneğini aç — Weather ekranı örnek hava durumu değerleri gösterir; güncel hava tahmini veya belediye talep verisi olarak değerlendirme.
+
+Adım-04: Oturum ve erişimi kontrol et — Auth ekranında oturum açma durumunu kontrol et. Menü eksikse doğru A/B sitesinde giriş yapıp yapmadığını ve hesabının rol/menü izinlerini yöneticinle kontrol et.
+
+Adım-05: Liste boşsa — Filtre ölçütlerini temizleyip yeniden listele. Talep oluştururken hizmet birimi seçeneği yoksa önce /units ekranında hizmet birimi oluşturup kaydet. Diğer A/B sitesinde kayıt oluşturulmadığını kontrol et.
+
+Adım-06: Kayıt görünmüyorsa — Saklı yordam ekranında form işleminin ApplyToList ile listeye alındığını ve SaveToDatabase ile gönderildiğini kontrol et. EF ve API formunda form onayının tamamlanıp tamamlanmadığını kontrol et. Kaydedildi ama liste yenilenemedi mesajında aynı kaydı tekrar ekleme; listeyi yenile.
+
+Adım-07: Giriş yapılamıyorsa — UserName, parola, hesap kilidi ve e-posta onay durumunu yöneticinle kontrol et. Yeni hesap açma, parola sıfırlama veya erişim izni için SystemAdmin yöneticisine başvur. Uygulama e-posta gönderimi sağlamaz.
+
+Adım-08: Görsel veya rapor açılmıyorsa — Görselde PNG/JPEG türü, 5 MiB sınırı, piksel sayısı ve API modu için SystemAdmin rolünü kontrol et. Rapor için mevcut sayfada talep seçildiğini doğrula. PDF önizlemesi açılmazsa PDF indirmeyi dene.
+
+Adım-09: Genel hata çıkarsa — Mesajı, ekran adresini, A/B site adını, zamanı ve yaptığın işlemi not et. Kaydedilmemiş değişiklikleri kontrol ettikten sonra sayfayı yenile. Sorun sürerse bu bilgileri yöneticine ilet.

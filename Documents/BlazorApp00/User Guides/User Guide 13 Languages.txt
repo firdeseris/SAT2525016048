@@ -1,0 +1,19 @@
+Dil seçimi ve çeviri yönetimi
+
+İlgili alanlar: Üst çubuktaki RESX ve JSON dil seçicileri, LanguageFiles (/manage/languages) ve ana sayfadaki işlem tabloları. Dil seçimini kullanıcılar, çeviri yönetimini SystemAdmin yetkili yönetici yapar.
+
+Adım-01: Dil seç — Üst çubuktaki RESX veya JSON listesinden dil seç. Sayfa yenilenir. İki seçici aynı tarayıcı dil tercihini kullanır. Ekran değiştirmeden önce bekleyen kayıt işlemlerini tamamla.
+
+Adım-02: Görünümü kontrol et — Ana sayfadaki işlem tablolarını ve menü başlıklarını incele. Çevirisi tanımlanmış alanlar seçilen dile göre değişir; sabit yazılmış ekran metinleri aynı kalabilir.
+
+Adım-03: Çeviri ekranını aç — SystemAdmin hesabıyla LanguageFiles ekranına gir. Key sütunu çeviri anahtarıdır; diğer sütunlar dillerin karşılıklarını gösterir. Bu ekran JSON çevirilerini yönetir. RESX işlem tablosunun çevirileri buradan düzenlenmez.
+
+Adım-04: Ara ve sırala — KeyOrTranslation alanıyla anahtar veya çeviri ara. Sütun başlığına tıklayarak sırala. Previous, Next ve sayfa boyutuyla listede gezin.
+
+Adım-05: Çeviri düzenle — Edit veya seçili satırlar için EditSelected düğmesine bas. Değerleri düzenleyip Done ile düzenleme görünümünü kapat. Değişiklikleri kalıcılaştırmak için üstteki Save düğmesine ayrıca bas.
+
+Adım-06: Anahtar ekle veya sil — AddKey ile satır ekle; benzersiz, boş olmayan bir Key ve çevirilerini yaz. Delete veya DeleteSelected ile satırları silinmek üzere hazırla. Ardından Save ile kaydet.
+
+Adım-07: Dil ekle — LanguageCode alanına it veya en-US gibi geçerli bir kod yazıp AddLanguage düğmesine bas. Açılan sütuna çevirileri gir ve Save ile kaydet. Mevcut bir dil kodu tekrar eklenemez.
+
+Adım-08: Sonucu görüntüle — Kaydettikten sonra sayfayı yenileyerek JSON seçicisinde yeni dili ve menüde çevirileri kontrol et. Refresh kayıtlı çevirileri yeniden yükler ve kaydedilmemiş düzenlemeleri bırakır. A ve B sitelerinin çevirileri ayrı tutulur.

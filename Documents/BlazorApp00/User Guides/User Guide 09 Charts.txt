@@ -1,0 +1,15 @@
+Öğrenci sayısı grafikleri
+
+İlgili ekranlar: Students Charts (JS) (/students-charts-js) ve Students Charts (ScottPlot) (/students-charts-scottplot). İki ekran aynı sitedeki kayıtlı öğrenci sayılarını gösterir.
+
+Adım-01: Grafik ekranını aç — Menüden JS veya ScottPlot seçeneğini aç. Grafikler öğrenci sayılarını bölüm ve cinsiyete göre karşılaştırır.
+
+Adım-02: Görünümü seç — Bar sekmesiyle sütun, Line sekmesiyle çizgi, Pie sekmesiyle pasta grafiklerini görüntüle. Pasta görünümünde her seri ayrı grafik olarak sunulur.
+
+Adım-03: Sayıları incele — Grafik verileri tablosunda kategori, seri ve öğrenci sayısı değerlerini karşılaştır. Pasta grafiğinde pozitif değerler gösterilir.
+
+Adım-04: Yenile — Başka bir ekranda öğrenci veya bölüm kaydını değiştirdikten sonra kaydet ve grafik ekranında Yenile düğmesine bas.
+
+Adım-05: Sonucu kontrol et — Veri yoksa bölüm ve öğrenci kayıtlarını ve üstteki A/B site adını kontrol et. JS ve ScottPlot aynı verileri farklı çizim araçlarıyla sunar; grafik ekranları öğrenci kayıtlarını değiştirmez.
+
+Seçili öğrencilerin PDF veya CSV listesini almak için Students Reports ekranını kullan.

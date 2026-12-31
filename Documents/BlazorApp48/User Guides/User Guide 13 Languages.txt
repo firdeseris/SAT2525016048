@@ -1,0 +1,19 @@
+﻿Dil seçimi ve çeviri yönetimi
+
+İlgili alanlar: Üst çubuktaki RESX ve JSON dil seçicileri ile JSON çeviri yönetimi (/manage/languages). Dil seçimini kullanıcılar, JSON çeviri dosyalarını SystemAdmin yetkili yönetici yönetir.
+
+Adım-01: Dil seç — Üst çubuktaki RESX veya JSON seçicisinden dil seç. JSON dosyalarında tr ve en kaynakları bulunur. Dil seçimini ekran başlıkları ve çeviri anahtarları kullanan metinlerde kontrol et.
+
+Adım-02: Görünümü kontrol et — Menü başlıklarını ve ekrandaki çevrilebilir alanları incele. RESX ve JSON farklı kaynaklardır; her sayfanın her sabit metni iki kaynakla da çevrilmeyebilir.
+
+Adım-03: Çeviri ekranını aç — SystemAdmin hesabıyla /manage/languages sayfasına gir. Bu ekran JSON dil dosyalarını gösterir ve yönetir. RESX kaynaklarını bu ekrandan değiştiremezsin.
+
+Adım-04: Ara ve sırala — KeyOrTranslation alanıyla anahtar veya çeviri metni ara. Sütun başlığına tıklayarak sırala. Previous, Next ve PageSize kontrolleriyle listede gezin.
+
+Adım-05: Çeviri düzenle — Satırları seçip EditSelected düğmesine bas veya satırdaki Edit işlemini kullan. Değerleri düzenleyip Done ile düzenleme görünümünü kapat. Değişiklikleri kalıcılaştırmak için Save düğmesine ayrıca bas.
+
+Adım-06: Anahtar ekle veya sil — AddKey ile boş satır oluştur. Boş olmayan ve benzersiz bir Key ile dil karşılıklarını gir. Delete veya DeleteSelected ile satırları silinmek üzere işaretle; sonra Save ile kaydet.
+
+Adım-07: Dil ekle — NewLanguageCode alanına uygulamanın kabul ettiği bir kültür kodunu yazıp AddLanguage düğmesine bas. Yeni dil sütununa karşılıkları gir ve Save ile kalıcılaştır. Var olan kodu yeniden ekleme.
+
+Adım-08: Sonucu görüntüle — Save işleminden sonra Refresh ile kayıtlı JSON çevirilerini yeniden yükle. JSON seçicisinde eklediğin dili ve menü/metin karşılıklarını kontrol et. A ve B sitelerinin dil çalışma dosyaları ayrıdır.

@@ -1,0 +1,21 @@
+Örnek ekranlar ve sık karşılaşılan durumlar
+
+İlgili ekranlar: Home (/), Counter (/counter), Weather (/weather) ve AuthRequired (/auth).
+
+Adım-01: Ana sayfayı incele — RESX ve JSON işlem tablolarında işlem adlarını, sayısal değerleri, renkleri, simgeleri ve çevirileri karşılaştır. Bu tablolar öğrenci veya bölüm kaydı oluşturmaz.
+
+Adım-02: Sayacı kullan — Counter ekranındaki artırma düğmesine bas. Ekrandaki sayaç değişir; bölüm ve öğrenci kayıtları etkilenmez.
+
+Adım-03: Hava durumu örneğini aç — Weather örnek hava verilerini gösterir. Bu değerler güncel hava tahmini değildir.
+
+Adım-04: Oturum ve erişimi kontrol et — AuthRequired ekranı giriş yapan kullanıcıya selamlama gösterir. Menü eksikse veya Erişim reddedildi mesajı varsa doğru hesapla ve doğru A/B sitesinde giriş yaptığını kontrol et; gereken izin için yöneticiyle görüş.
+
+Adım-05: Liste boşsa — Filtreleri temizleyip yeniden listele. Öğrenci eklerken bölüm bulunamıyorsa önce bölüm oluşturup kaydet. Verilerin başka A/B sitesinde oluşturulmadığını kontrol et.
+
+Adım-06: Kayıt görünmüyorsa — Formdaki işlemin listeye uygulanmış ve tablonun Kaydet düğmesiyle tamamlanmış olduğunu kontrol et. EF ve API formunda form onayı kaydı tamamlar. Kayıt tamamlandı; liste yenilenemedi mesajında aynı kaydı yeniden ekleme; listeyi yenile.
+
+Adım-07: Giriş yapılamıyorsa — Kullanıcı adı ve parolanı kontrol et. Yeni hesap, hesap kilidi, e-posta onayı veya unutulan parola için SystemAdmin yetkili yöneticiye başvur. Bu uygulamada yeni kullanıcı hesaplarını yönetici açar.
+
+Adım-08: Resim veya rapor açılamıyorsa — Resim için kaydedilmiş öğrenci, PNG/JPEG biçimi ve dosya boyutunu; rapor için mevcut sayfada öğrenci seçildiğini kontrol et. PDF önizlemesi yerine PDF indir seçeneğini dene. API erişim hatası sürerse yöneticiye mesajı bildir.
+
+Adım-09: Genel hata çıkarsa — Mesajı, ekran adresini, site adını, zamanı ve yaptığın işlemi not al. Kaydedilmemiş değişiklikleri kontrol ettikten sonra Reload ile yeniden yükle. Sorun sürerse bu bilgileri yöneticine ilet.

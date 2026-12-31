@@ -1,0 +1,15 @@
+Bölüm yönetimi
+
+İlgili ekranlar: Departments (/departments) ve Departments (Simple) (/departments-simple). İki ekran aynı sitedeki bölüm kayıtlarını kullanır.
+
+Adım-01: Bölümleri bul — Menüden bölüm ekranını aç. ID veya bölüm adıyla filtrele; sıralama ve sayfalama alanlarıyla aradığın kayda ulaş.
+
+Adım-02: Bölüm oluştur — Yeni işlemini açıp bölüm adını gir. Bölüm adı zorunludur ve 1–100 karakter olmalıdır. ID, kayıt tamamlandığında oluşur.
+
+Adım-03: Değişikliği kaydet — Departments ekranında formdaki işlem düğmesiyle değişikliği listeye uygula; ardından tablonun Kaydet düğmesine bas. Simple ekranında sırasıyla Listeye uygula ve Veritabanına kaydet düğmelerini kullan.
+
+Adım-04: Bölümü güncelle — Satırdaki Güncelle işlemiyle adı değiştir. Formu onayladıktan sonra listeye alınan değişikliği ayrıca kaydet.
+
+Adım-05: Bölüm sil — Bölümü silinmek üzere hazırla ve kaydet. Bölüm silindiğinde ona bağlı öğrenciler de silinir. Öğrencileri koruyacaksan önce başka bir bölüme taşı ve öğrenci değişikliklerini kaydet.
+
+Adım-06: Sonucu kontrol et — Bekleyen yanlış işlemi İptal ile kaldır. Kaydedilmiş değişikliği diğer bölüm ekranında görmek için o ekranı yeniden listele. Simple ekranı aynı kayıt işlemlerini daha sade bir görünümle sunar.

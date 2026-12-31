@@ -1,0 +1,15 @@
+İşlem kayıtları ve log inceleme
+
+İlgili ekranlar: Students Logs (/students-logs), FileLogs (/logs_file), DatabaseLogs (/logs_db) ve TriggerLogs (/logs_trigger). Log görüntüleme ekranları başlangıç menü ayarlarında SystemAdmin rolüne açıktır.
+
+Adım-01: İşlem yap — Students Logs ekranında öğrenci listele veya kayıt işlemi hazırla. Kayıt için tablonun Kaydet düğmesine basıp onay penceresindeki işlemleri onayla. Bu ekran yapılan işlemleri uygulama loglarına da yazar.
+
+Adım-02: Log türünü seç — FileLogs dosyaya yazılan uygulama kayıtlarını, DatabaseLogs veritabanındaki uygulama kayıtlarını, TriggerLogs öğrenci kayıtlarındaki değişikliklerin tetikleyici kayıtlarını gösterir.
+
+Adım-03: Tarih aralığı ver — Başlangıç ve Bitiş tarihlerini seçip Listele düğmesine bas. İlk açılışta bugünün kayıtları listelenir. Başlangıç tarihi bitiş tarihinden sonra olamaz.
+
+Adım-04: Saatleri yorumla — Tarih ve saatler Türkiye saatine göredir. Bitiş günü aralığa dahildir.
+
+Adım-05: Kayıtları incele — İşlem, mesaj, kullanıcı ve zaman gibi sütunları kontrol et. Bu ekranlarda loglar görüntülenir; düzenleme veya silme işlemi bulunmaz.
+
+Adım-06: Kayıt yoksa kontrol et — Tarih aralığını ve A/B site adını kontrol et. Kaynaklar farklı olduğundan aynı işlem her log listesinde aynı biçimde görünmeyebilir. Okuma hatası varsa ekrandaki mesajı yöneticiye bildir.
