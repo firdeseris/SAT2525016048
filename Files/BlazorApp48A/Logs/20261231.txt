@@ -1,2 +1,6 @@
 Timestamp,Level,Category,Operation,Message
 "2026-12-31T09:11:33.7613098Z","Information","Localization","LanguageChanged","Kullanıcı: Sa | RESX: tr -> en"
+"2026-12-31T10:43:31.9250471Z","Information","Localization","LanguageChanged","Kullanıcı: Sa | RESX: tr -> en"
+"2026-12-31T10:45:38.9940841Z","Information","Localization","LanguageChanged","Kullanıcı: Sa | JSON: en -> tr"
+"2026-12-31T10:45:48.9051328Z","Information","API.ServiceRequest","Update","Kullanıcı: Sa | Municipality.ServiceRequest image updated: Id 4; Title Kaldırıma araç park edilmesi"
+"2026-12-31T10:46:09.7651858Z","Information","API.ServiceRequest","Delete","Kullanıcı: Sa | Municipality.ServiceRequest Delete: Id 4; API form"
