@@ -6,6 +6,7 @@
 @using EFClasses
 @using Enums
 @using Extensions
+@using Logging
 @using Microsoft.EntityFrameworkCore
 @inject IDbContextFactory<XDbContext> Factory
 
@@ -55,7 +56,9 @@
         new(nameof(ServiceRequest.ServiceUnitId), "ServiceUnitId", Editable: true),
         new("ServiceUnit.Name", "ServiceUnit"),
         new(nameof(ServiceRequest.CreatedBy), "CreatedBy"),
-        new(nameof(ServiceRequest.CreatedDateTime), "CreatedDateTime", Filterable: false)
+        new(nameof(ServiceRequest.CreatedDateTime), "CreatedDateTime", Filterable: false,
+            Display: request => LogDates.ToLocal(DateTime.SpecifyKind(request.CreatedDateTime, DateTimeKind.Utc))
+                .ToString("yyyy-MM-dd HH:mm:ss"))
     ];
     private ServiceUnit[] units = [];
     private static IQueryable<ServiceRequest> IncludeServiceUnit(IQueryable<ServiceRequest> query) => query.Include(request => request.ServiceUnit);

@@ -8,6 +8,11 @@ public class ServiceRequest : BaseEntityCreated, IBaseEntityTitleDescription
 
 {
 
+    public ServiceRequest()
+    {
+        CreatedDateTime = DateTime.UtcNow;
+    }
+
     // Özellikler
 
     [LocalizedRequired("RequestTitleRequired")]

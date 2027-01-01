@@ -10,81 +10,85 @@
 {
     <p class="text-danger" role="alert">@LR["ServiceUnitsLoadError"] @unitLoadError</p>
 }
-@if (dbModel.Message is not null)
-{
-    <p class="@(dbModel.IsError ? "text-danger" : "text-success")" role="status">@dbModel.Message</p>
-}
 
 <XFilter TItem="Entity"
          Model="dbModel"
          Fields="fields"
          OnChanged="FilterAsync" />
-
 <XSort TItem="Entity"
        Model="dbModel"
        Fields="fields"
        OnChanged="LoadAsync" />
-
 <XPager TItem="Entity"
         Model="dbModel"
         OnChanged="LoadAsync" />
 
-<XTable TItem="Entity"
-        Model="dbModel"
-        Fields="fields"
-        ShowSelection="true"
-        ShowFormActions="true"
-        ShowInlineActions="true"
-        OnSelectionChanged="StateHasChanged"
-        OnNew="() => OpenFormAsync(Operation.Insert)"
-        OnUpdate="item => OpenFormAsync(Operation.Update, item)"
-        OnDelete="item => OpenFormAsync(Operation.Delete, item)"
-        OnSave="SaveAsync"
-        RowActionsTitle="SelectImage">
-    <ToolbarActions>
-        <XReportActions TRow="RequestReportRow"
-                        Report="requestReport"
-                        ReadRows="SelectedReportRowsAsync"
-                        FileName="requests"
-                        Compact="true"
-                        Disabled="@(reportBusy || dbModel.IsBusy || !dbModel.HasSelection)"
-                        OnBusyChanged="value => reportBusy = value" />
-    </ToolbarActions>
-    <RowActions Context="request">
-        <button type="button"
-                class="btn btn-sm btn-outline-primary"
-                title="@LR["UploadOrChooseImage"]"
-                aria-label="@LR["UploadOrChooseImage"]"
-                disabled="@(dbModel.IsBusy || dbModel.HasChanges || request.Id <= 0 || !canUseApi)"
-                @onclick="() => OpenImageAsync(request)">
-            <span aria-hidden="true">🖼️</span>
-        </button>
-    </RowActions>
-</XTable>
+<div class="table-responsive w-100">
+    <XTable TItem="Entity"
+            Model="dbModel"
+            Fields="fields"
+            ShowSelection="true"
+            ShowFormActions="true"
+            ShowInlineActions="true"
+            OnSelectionChanged="StateHasChanged"
+            OnSave="SaveDbAsync"
+            OnNew="() => OpenApiFormAsync(Operation.Insert)"
+            OnUpdate="item => OpenApiFormAsync(Operation.Update, item)"
+            OnDelete="DeleteApiAsync"
+            RowActionsTitle="SelectImage"
+            BackgroundColor="secondary">
+        <ToolbarActions>
+            <XReportActions TRow="RequestReportRow"
+                            Report="requestReport"
+                            ReadRows="SelectedReportRowsAsync"
+                            FileName="requests"
+                            Compact="true"
+                            Disabled="@(reportBusy || dbModel.IsBusy || !dbModel.HasSelection)"
+                            OnBusyChanged="value => reportBusy = value" />
+        </ToolbarActions>
+        <RowActions Context="request">
+            <button type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    title="@LR["UploadOrChooseImage"]"
+                    aria-label="@LR["UploadOrChooseImage"]"
+                    disabled="@(dbModel.IsBusy || dbModel.HasChanges || request.Id <= 0 || !canUseApi)"
+                    @onclick="() => OpenImageAsync(request)">
+                <span aria-hidden="true">🖼️</span>
+            </button>
+        </RowActions>
+    </XTable>
+</div>
 
 @using System.Diagnostics
 @using BlazorApp48.Components.XComponents
 @using ApiServices
 @using DbModels
+@using DbProviders
 @using IdentityManagement
 @using Entities
 @using Entity = Entities.ServiceRequest
 @using Enums
 @using Extensions
 @using FieldDefinitions
-@using Reports
+@using Logging
 @using Microsoft.AspNetCore.Components.Authorization
+@using Modals
+@using Reports
 
 @inject ModalService modal
 @inject AuthenticationStateProvider authentication
 @inject UserAccessService access
 @inject RequestApiService api
+@inject IDbProvider<Entity> dbProvider
+@inject IDbProvider<ServiceUnit> unitProvider
+@inject RequestImagePathReader imagePathReader
 @inject RequestReport requestReport
-@inject Logging.LogService logService
+@inject LogService logService
 
 @code
 {
     private readonly DbModel<Entity> dbModel = new();
+    private readonly DbModel<ServiceUnit> unitModel = new();
     private bool canUseApi;
     private bool reportBusy;
     private double? lastLoadMilliseconds;
@@ -112,22 +116,26 @@
         var principal = (await authentication.GetAuthenticationStateAsync()).User;
         canUseApi = (await access.GetRolesAsync(principal))?.Contains("SystemAdmin") == true;
 
+        dbModel.GetProcedure = "Municipality.Sp_Get_Requests";
+        dbModel.SetProcedure = "Municipality.Sp_Set_Requests";
+        unitModel.GetProcedure = "Municipality.Sp_Get_ServiceUnits";
+        unitModel.Pagination.PageSize = 1000;
+
         await LoadServiceUnitsAsync();
         await LoadAsync();
     }
 
-    private Task FilterAsync()
-    {
-        dbModel.Pagination.PageNumber = 1;
-        return LoadAsync();
-    }
-
     private async Task LoadAsync()
     {
+        if (dbModel.IsBusy)
+            return;
+
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            await api.GetItemsAsync(dbModel);
+            await dbProvider.GetItemsAsync(dbModel);
+            await imagePathReader.EnrichAsync(dbModel.Items.Select(row => row.Item).ToArray());
+            ConvertCreatedDatesToLocal(dbModel);
         }
         finally
         {
@@ -136,12 +144,22 @@
         }
     }
 
+    private Task FilterAsync()
+    {
+        dbModel.Pagination.PageNumber = 1;
+        return LoadAsync();
+    }
+
     private async Task LoadServiceUnitsAsync()
     {
         unitLoadError = null;
         try
         {
-            var units = await api.GetServiceUnitsAsync();
+            await unitProvider.GetItemsAsync(unitModel);
+            if (unitModel.IsError)
+                throw new InvalidOperationException(unitModel.Message);
+
+            var units = unitModel.Items.Select(row => row.Item).ToArray();
             serviceUnitNames = units.ToDictionary(unit => unit.Id, unit => unit.Name ?? unit.Id.ToString());
             fields[4] = fields[4] with
             {
@@ -176,7 +194,7 @@
         }).ToArray());
     }
 
-    private async Task SaveAsync()
+    private async Task SaveDbAsync()
     {
         if (dbModel.IsBusy || !dbModel.HasChanges)
             return;
@@ -186,28 +204,28 @@
             .Select(row => (Operation: row.Operation!.Value, Id: row.Item.Id, Title: row.Item.Title))
             .ToArray();
 
-        var saved = await api.SetItemsAsync(dbModel);
-        if (!saved)
-            return;
-
+        await dbProvider.SetItemsAsync(dbModel);
+        var saveMessage = dbModel.Message;
         foreach (var change in changes)
         {
-            var id = change.Id > 0 ? $"Id {change.Id}; " : "";
             await logService.WriteAsync(
                 change.Operation.ToString(),
-                $"Municipality.ServiceRequest {change.Operation}: {id}Title {change.Title}",
-                category: "API.ServiceRequest");
+                FormatOperation(change.Operation, change.Id, change.Title, saveMessage),
+                dbModel.IsError,
+                category: "DB.UnitOfWork.ServiceRequest");
         }
+
+        if (dbModel.IsError)
+            return;
+
+        await LoadAsync();
+        dbModel.Message = saveMessage;
     }
 
-    private async Task OpenFormAsync(Operation operation, Entity? item = null)
+    private async Task OpenApiFormAsync(Operation operation, Entity? item = null)
     {
-        if (dbModel.IsBusy)
+        if (dbModel.IsBusy || !canUseApi)
             return;
-
-        if (!canUseApi)
-            return;
-
         if (dbModel.HasChanges)
         {
             dbModel.Message = LR["SaveOrCancelTableChangesFirst"].Value;
@@ -215,7 +233,7 @@
             return;
         }
 
-        var apiResult = await modal.Show<Requests_ApiForm>(
+        var result = await modal.Show<Requests_ApiForm>(
             new ModalOptions { Title = LR["RequestOperation"].Value, ShowFooter = false },
             new()
             {
@@ -223,18 +241,60 @@
                 [nameof(Requests_ApiForm.Operation)] = operation,
                 [nameof(Requests_ApiForm.Fields)] = fields
             });
-        if (!apiResult.Confirmed)
+        if (!result.Confirmed)
             return;
 
-        var id = item is null ? "" : $"Id {item.Id}; ";
         await logService.WriteAsync(
             operation.ToString(),
-            $"Municipality.ServiceRequest {operation}: {id}API form",
+            FormatOperation(operation, item?.Id ?? 0, item?.Title, result.Value as string),
             category: "API.ServiceRequest");
 
         await LoadAsync();
-        if (!dbModel.IsError)
-            dbModel.Message = apiResult.Value as string;
+        if (!dbModel.IsError && result.Value is string message)
+            dbModel.Message = message;
+    }
+
+    private async Task DeleteApiAsync(Entity item)
+    {
+        if (dbModel.IsBusy || !canUseApi)
+            return;
+        if (dbModel.HasChanges)
+        {
+            dbModel.Message = LR["SaveOrCancelTableChangesFirst"].Value;
+            dbModel.IsError = true;
+            return;
+        }
+
+        var confirmation = await modal.Show(
+            LR["ConfirmDeleteRequest"].Value,
+            ModalType.Confirm,
+            title: LR["Delete"].Value);
+        if (!confirmation.Confirmed)
+            return;
+
+        try
+        {
+            var result = await api.SaveAsync(item, Operation.Delete);
+            await logService.WriteAsync(
+                Operation.Delete.ToString(),
+                FormatOperation(Operation.Delete, item.Id, item.Title, result.Message),
+                category: "API.ServiceRequest");
+            await LoadAsync();
+            if (!dbModel.IsError)
+                dbModel.Message = result.Message;
+        }
+        catch (Exception exception)
+        {
+            dbModel.IsError = true;
+            dbModel.Message = exception is HttpRequestException or UnauthorizedAccessException
+                ? exception.Message
+                : LR["RequestOperationFailed"].Value;
+            await logService.WriteAsync(
+                Operation.Delete.ToString(),
+                FormatOperation(Operation.Delete, item.Id, item.Title, dbModel.Message),
+                isError: true,
+                category: "API.ServiceRequest");
+        }
     }
 
     private async Task OpenImageAsync(Entity request)
@@ -245,7 +305,6 @@
         Entity currentRequest;
         try
         {
-            // ImagePath is the image update's concurrency token; use its latest value.
             currentRequest = await api.GetAsync(request.Id);
         }
         catch (Exception)
@@ -261,16 +320,32 @@
             {
                 [nameof(Requests_ImageUpload.ServiceRequest)] = currentRequest
             });
-        if (result.Confirmed)
-        {
-            await logService.WriteAsync(
-                "Update",
-                $"Municipality.ServiceRequest image updated: Id {request.Id}; Title {request.Title}",
-                category: "API.ServiceRequest");
-            await LoadAsync();
-            if (!dbModel.IsError)
-                dbModel.Message = result.Value as string;
-        }
+        if (!result.Confirmed)
+            return;
+
+        await logService.WriteAsync(
+            "Update",
+            $"Municipality.ServiceRequest image updated: Id {request.Id}; Title {request.Title}",
+            category: "API.ServiceRequest");
+        await LoadAsync();
+        if (!dbModel.IsError && result.Value is string message)
+            dbModel.Message = message;
     }
 
+    private static string FormatOperation(Operation operation, int id, string? title, string? detail)
+    {
+        var idText = id > 0 ? $"Id {id}; " : "";
+        var titleText = title is null ? "" : $"Title {title}; ";
+        var detailText = string.IsNullOrWhiteSpace(detail) ? "" : detail;
+        return $"Municipality.ServiceRequest {operation}: {idText}{titleText}{detailText}";
+    }
+
+    private static void ConvertCreatedDatesToLocal(DbModel<Entity> model)
+    {
+        foreach (var row in model.Items)
+        {
+            var utc = DateTime.SpecifyKind(row.Item.CreatedDateTime, DateTimeKind.Utc);
+            row.Item.CreatedDateTime = LogDates.ToLocal(utc);
+        }
+    }
 }

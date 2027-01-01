@@ -46,6 +46,7 @@
     "ConfirmDeleteMenuItem": "'{0}' menü öğesini silmek istiyor musunuz?",
     "ConfirmDeleteRolePrompt": "Bu rolü silmek istiyor musunuz?",
     "ConfirmDeleteServiceUnit": "Bu birimi silmek istediğinizden emin misiniz?",
+    "ConfirmDeleteRequest": "Bu talebi silmek istediğinizden emin misiniz?",
     "ConfirmDeleteUser": "{0} kullanıcısını silmek istiyor musunuz?",
     "Counter": "Sayaç",
     "CreatedBy": "Oluşturan",

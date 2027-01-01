@@ -7,31 +7,40 @@ public sealed class LogService(FileLogger fileLogger, DbLogger dbLogger, ILogger
 {
     public async Task WriteAsync(string operation, string message, bool isError = false, string category = "Log")
     {
+        var timestamp = DateTime.UtcNow;
         var userName = await GetUserNameAsync();
         var entry = new LogEntry
         {
+            Timestamp = timestamp,
             Level = isError ? "Error" : "Information",
             Operation = operation,
             Message = $"Kullanıcı: {userName} | {message}",
             Category = string.IsNullOrWhiteSpace(category) ? "Log" : category,
         };
 
-        // Bir log hedefindeki hata diğer hedefe yazmayı ve asıl işlemi engellemez.
-        try { await fileLogger.WriteAsync(entry); }
-        catch (Exception ex) { logger.LogError(ex, "FileLogger yazma hatası"); }
-
+        // Database logs are visible in the Logs screen as soon as the operation completes.
+        Exception? dbWriteError = null;
         try { await dbLogger.WriteAsync(entry); }
         catch (Exception ex)
         {
+            dbWriteError = ex;
             logger.LogError(ex, "DbLogger yazma hatası");
+        }
+
+        try { await fileLogger.WriteAsync(entry); }
+        catch (Exception ex) { logger.LogError(ex, "FileLogger yazma hatası"); }
+
+        if (dbWriteError is not null)
+        {
             try
             {
                 await fileLogger.WriteAsync(new LogEntry
                 {
+                    Timestamp = timestamp,
                     Level = "Error",
                     Category = entry.Category,
                     Operation = "DbLogger",
-                    Message = $"Kullanıcı: {userName} | {ex.Message}"
+                    Message = $"Kullanıcı: {userName} | {dbWriteError.Message}"
                 });
             }
             catch (Exception fileError) { logger.LogError(fileError, "FileLogger yazma hatası"); }

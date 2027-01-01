@@ -46,6 +46,7 @@
     "ConfirmDeleteMenuItem": "Delete menu item '{0}'?",
     "ConfirmDeleteRolePrompt": "Delete this role?",
     "ConfirmDeleteServiceUnit": "Are you sure you want to delete this service unit?",
+    "ConfirmDeleteRequest": "Are you sure you want to delete this request?",
     "ConfirmDeleteUser": "Delete user '{0}'?",
     "Counter": "Counter",
     "CreatedBy": "Created by",

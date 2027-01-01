@@ -79,7 +79,7 @@ begin
         insert into Municipality.ServiceRequest (Title, Description, Status, ServiceUnitId, ImagePath, CreatedDateTime)
         select t.Title, t.Description, coalesce(t.Status, 0), t.ServiceUnitId,
             case when t.HasImagePath = 1 then nullif(t.ImagePath, N'') else null end,
-            getdate()
+            sysutcdatetime()
         from @temp t
         where t.OperationType = 1
 

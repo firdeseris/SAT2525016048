@@ -210,20 +210,6 @@
                   ]
     },
     {
-        "id":  22,
-        "group":  "Belgeler ve Raporlar",
-        "text":  "Talep ekleri",
-        "url":  "requests-upload",
-        "icon":  "📄",
-        "color":  "#d7d7d7",
-        "order":  54,
-        "showInMenu":  true,
-        "allowAnonymous":  false,
-        "roles":  [
-                      "SystemAdmin"
-                  ]
-    },
-    {
         "id":  25,
         "group":  "Belgeler ve Raporlar",
         "text":  "Talep raporları",
